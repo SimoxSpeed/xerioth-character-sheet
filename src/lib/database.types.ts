@@ -1333,6 +1333,38 @@ export type Database = {
           },
         ]
       }
+      user_settings: {
+        Row: {
+          font: string
+          quantity_control: Database["public"]["Enums"]["quantity_control"]
+          theme: Database["public"]["Enums"]["ui_theme"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          font?: string
+          quantity_control?: Database["public"]["Enums"]["quantity_control"]
+          theme?: Database["public"]["Enums"]["ui_theme"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          font?: string
+          quantity_control?: Database["public"]["Enums"]["quantity_control"]
+          theme?: Database["public"]["Enums"]["ui_theme"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       weapons: {
         Row: {
           category: string
@@ -1434,6 +1466,7 @@ export type Database = {
       journal_visibility: "private" | "master"
       member_role: "player" | "master"
       power_kind: "miracle" | "spell" | "mental"
+      quantity_control: "pill" | "hover" | "spin" | "scrub"
       roll_outcome: "success" | "failure" | "critical_failure"
       thread_status: "open" | "answered" | "closed"
       thread_target:
@@ -1443,6 +1476,7 @@ export type Database = {
         | "power"
         | "item"
         | "journal"
+      ui_theme: "light" | "dark"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1608,6 +1642,7 @@ export const Constants = {
       journal_visibility: ["private", "master"],
       member_role: ["player", "master"],
       power_kind: ["miracle", "spell", "mental"],
+      quantity_control: ["pill", "hover", "spin", "scrub"],
       roll_outcome: ["success", "failure", "critical_failure"],
       thread_status: ["open", "answered", "closed"],
       thread_target: [
@@ -1618,6 +1653,7 @@ export const Constants = {
         "item",
         "journal",
       ],
+      ui_theme: ["light", "dark"],
     },
   },
 } as const

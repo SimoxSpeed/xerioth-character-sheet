@@ -6,10 +6,10 @@ import { AuthProvider } from './features/auth/AuthProvider'
 import { App } from './App'
 import { ToastProvider } from './components/Toast'
 import './styles/global.less'
-import { applyFont, readStoredFont } from './styles/fonts'
+import { applySettings, readLocalSettings } from './features/settings/preferences'
 
-// Prima del primo disegno, per non far "saltare" i caratteri.
-applyFont(readStoredFont())
+// Prima del primo disegno, per non far "saltare" tema e caratteri (dopo l'accesso valgono quelli dell'account).
+applySettings(readLocalSettings())
 
 const queryClient = new QueryClient({
   defaultOptions: {

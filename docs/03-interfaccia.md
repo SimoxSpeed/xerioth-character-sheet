@@ -1,6 +1,6 @@
 # 03 — Interfaccia
 
-Lingua: italiano. Pensata per il **tavolo da gioco**: portatile e telefono hanno la stessa importanza (navigazione in basso su telefono). Tema scuro di default, tema chiaro opzionale. Stili scritti in **LESS**.
+Lingua: italiano. Pensata per il **tavolo da gioco**: portatile e telefono hanno la stessa importanza (navigazione in basso su telefono). Tema chiaro di default, tema scuro dalle Impostazioni. Stili scritti in **LESS**.
 
 ---
 
@@ -15,6 +15,7 @@ Lingua: italiano. Pensata per il **tavolo da gioco**: portatile e telefono hanno
 | `/invito/:id` | **Invito**: nome della campagna e pulsante "Chiedi di entrare". Se c'è già una richiesta: "In attesa" o "Richiesta rifiutata"; se si è già membri: link alla home; se l'invito non vale più: "Invito scaduto" / "Invito revocato" / "Invito già usato". Senza accesso passa da `/accesso` e torna qui | tutti |
 | `/personaggi/:id` | **Scheda personaggio** | proprietario, Master |
 | `/campagne/:id/master` | **Pannello Master** (Fase 2) | Master |
+| `/impostazioni` | **Impostazioni** dell'utente: tema, caratteri, stile della quantità nell'inventario (vedi "Impostazioni") | tutti |
 | `/compendio` | Allineamenti, divinità, razze, classi, catalogo capacità e requisiti, armi e armature (cataloghi del database, sola lettura) | tutti |
 | `/mondo/...` | Pagine informative a moduli (Fase 3), es. `/mondo/pantheon`, `/mondo/png/sereena` | in base alla visibilità |
 | `/campagne/:id/nuovo-personaggio` | **Creazione personaggio** a passi (vedi sotto) | membri della campagna |
@@ -107,7 +108,7 @@ La scheda è **sempre modificabile**, come una scheda di carta con la matita in 
 
 **Avanzamento**: ogni barra (caratteristiche, capacità, poteri, allenamenti) ha il pulsante **−/+** per togliere o aggiungere punti; il valore resta anche modificabile direttamente. Ovunque il **−** sta a sinistra e il **+** a destra.
 
-**Caratteri**: si scelgono dall'intestazione (icona "T"), la scelta resta nel browser. Coppie titoli / testo (`src/styles/fonts.ts`): **Manuale** (Alegreya SC / Alegreya Sans, predefinito), Classico (Cinzel / Inter), Pergamena (Cormorant SC / EB Garamond), Grimorio (Uncial Antiqua / Spectral), Nitido (Marcellus SC / Source Sans 3). I numeri sono sempre allineati.
+**Caratteri**: si scelgono nelle **Impostazioni**. Coppie titoli / testo (`src/styles/fonts.ts`): **Manuale** (Alegreya SC / Alegreya Sans, predefinito), Classico (Cinzel / Inter), Pergamena (Cormorant SC / EB Garamond), Grimorio (Uncial Antiqua / Spectral), Nitido (Marcellus SC / Source Sans 3). I numeri sono sempre allineati.
 
 ### 2. Capacità
 Interruttore **Raggruppa** (la scelta resta nel browser): acceso, gruppi per **caratteristica** (titolo con valore e modificatore, testo semplice); spento, elenco unico in ordine alfabetico con la sigla della caratteristica accanto al nome. Filtro rapido per caratteristica (ABI, COS…) e ricerca. Niente somma e niente stima dei giorni (stanno in *Allenamenti*).
@@ -164,6 +165,45 @@ Un solo inventario con due categorie: **Oggetti utilizzabili** ed **Equipaggiame
 
 ### 6. Tiri
 **Tiro libero**, storico del personaggio e tiri del gruppo.
+
+---
+
+## Impostazioni
+
+Pagina `/impostazioni`, aperta dall'**ingranaggio** nell'intestazione, che non ha più il cambio tema e la scelta dei caratteri. Le impostazioni sono **dell'utente**: valgono per tutte le schede e su tutti i dispositivi. Il Master vede le schede dei giocatori con le **sue** impostazioni.
+
+In fondo alla pagina, sempre a vista (scorre solo il contenuto sopra), **Ripristina** a sinistra; **Indietro** e **Salva ed esci** a destra. Le scelte si vedono subito sulla pagina come anteprima (tema, caratteri, righe di prova), ma valgono nell'app solo dopo **Salva ed esci**. Uscendo dalla pagina senza salvare torna l'aspetto salvato.
+- **Ripristina**: rimette le scelte salvate, restando sulla pagina. Attivo solo se qualcosa è cambiato.
+- **Indietro**: torna alla pagina precedente (alla home se Impostazioni è stata aperta direttamente); se qualcosa è cambiato chiede prima "Uscire senza salvare le modifiche?".
+- **Salva ed esci**: salva e torna alla pagina precedente. Attivo solo se qualcosa è cambiato.
+
+- **Aspetto**:
+  - **Tema**: Scuro / Chiaro.
+  - **Caratteri**: le coppie titoli / testo, ognuna con un'anteprima scritta in quei caratteri.
+- **Inventario → Quantità**: i quattro stili, ognuno su un riquadro con righe di prova (Afrodisiaco a 20.000, Pozione del Ritorno a 0, Spada a 1) da usare subito, per provarli prima di scegliere. Le righe di prova non toccano le schede.
+
+**Da dove vengono le impostazioni:**
+1. Dopo l'accesso l'app **non si mostra** finché non ha letto le impostazioni dell'account, come succede con i cataloghi.
+2. Se la lettura riesce, valgono quelle dell'account e la **copia nel browser** si aggiorna.
+3. Se la lettura non riesce, o se l'utente non ha ancora salvato niente, valgono quelle della copia nel browser.
+4. Se anche il browser non ha niente, valgono i **predefiniti**: tema **chiaro**, quantità **A · Pillola unica**, caratteri **Manuale**.
+5. **Salva ed esci** scrive nell'account; solo se riesce le nuove impostazioni valgono nell'app e aggiornano la copia nel browser. Se non riesce compare "Impostazioni non salvate" e si resta sulla pagina con le scelte fatte, pronte per riprovare.
+6. Senza accesso (`/accesso`, `/privacy`, dopo l'uscita) valgono la copia nel browser o i predefiniti. Su quelle pagine il cambio tema resta e aggiorna solo il browser.
+
+### Stili della quantità
+
+Uguale in tutti gli stili:
+- **separatore delle migliaia** (20.000);
+- **colonna a larghezza fissa e numero allineato a destra**, con cifre di uguale larghezza: niente si sposta quando cambia il numero di cifre;
+- un clic sul numero lo fa **scrivere** (i punti delle migliaia sono ammessi): Invio conferma, Esc annulla, le frecce ↑↓ cambiano il valore mentre si scrive;
+- **scatti grandi**: Maiusc+clic su −/+ cambia di 10, Ctrl+clic di 100 (anche con le frecce mentre si scrive).
+
+| Stile | Aspetto | Note |
+|---|---|---|
+| **A · Pillola unica** (predefinito) | `[− │ 20.000 │ +]` in un solo contorno | tutto sempre a vista |
+| **B · −/+ al passaggio** | "× 20.000"; − e + in cerchi (icone centrate) ai lati quando il mouse è sulla riga o il controllo ha il focus | su schermi touch i −/+ sono sempre visibili |
+| **C · Frecce verticali** | casella con ▲▼ impilate sul bordo destro, come nei fogli di calcolo | la più stretta |
+| **D · Maniglia** | maniglia ↔ a sinistra del numero: trascinando cambia di 1 ogni 6 px (Maiusc ×10, Ctrl ×100) | niente −/+; il numero si scrive col clic |
 
 ---
 
@@ -258,6 +298,7 @@ src/
     journal/       diario
     threads/       domande al Master
     masterEdits/   modifiche del Master: motivazione, segni, storico
+    settings/      impostazioni dell'utente: SettingsGate, pagina, copia nel browser
     dice/          lanciatore e registro
     compendium/    compendio
     master/        pannello Master

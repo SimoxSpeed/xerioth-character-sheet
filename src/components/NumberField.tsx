@@ -13,6 +13,13 @@ interface NumberFieldProps {
   placeholder?: string
   className?: string
   disabled?: boolean
+  /** Mentre si scrive, le frecce ↑↓ cambiano il valore (Maiusc ×10, Ctrl ×100). */
+  arrowKeys?: boolean
+}
+
+/** Scatto con i tasti modificatori: Maiusc ×10, Ctrl (o Cmd) ×100. */
+export function stepSize(event: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }): number {
+  return event.ctrlKey || event.metaKey ? 100 : event.shiftKey ? 10 : 1
 }
 
 /**
@@ -29,6 +36,7 @@ export function NumberField({
   placeholder = '—',
   className,
   disabled,
+  arrowKeys = false,
 }: NumberFieldProps) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
@@ -67,6 +75,14 @@ export function NumberField({
       commit()
     }
     if (event.key === 'Escape') setEditing(false)
+    if (arrowKeys && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      event.preventDefault()
+      const current = Number(draft.replace(/\./g, '').replace(',', '.')) || 0
+      let next = current + (event.key === 'ArrowUp' ? 1 : -1) * stepSize(event)
+      if (min !== undefined) next = Math.max(min, next)
+      if (max !== undefined) next = Math.min(max, next)
+      setDraft(String(next))
+    }
   }
 
   if (editing) {

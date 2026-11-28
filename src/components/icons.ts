@@ -62,6 +62,11 @@ export {
   Copy as CopyIcon,
   UserMinus as RemoveMemberIcon,
   UserPlus as InviteIcon,
+  // Impostazioni e quantità
+  Settings as SettingsIcon,
+  ChevronUp as StepUpIcon,
+  ChevronDown as StepDownIcon,
+  MoveHorizontal as ScrubIcon,
 } from 'lucide-react'
 export type { LucideIcon } from 'lucide-react'
 export { GoogleIcon } from './GoogleIcon'

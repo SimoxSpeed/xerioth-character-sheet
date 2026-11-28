@@ -217,6 +217,17 @@ Al massimo **una richiesta `pending`** per utente e campagna (indice unico parzi
 
 **Rimozione di un giocatore**: si cancella la sua riga di `campaign_members`. **I personaggi restano**: il Master continua a vederli, il giocatore no finché non rientra (vedi §3).
 
+### 2.1c Impostazioni dell'utente
+
+**`user_settings`**: una riga per utente, creata al primo salvataggio con tutte le impostazioni (`upsert`). Senza riga valgono la copia nel browser o i predefiniti (docs/03 "Impostazioni"). Separata da `profiles`, che altri membri della campagna possono leggere: le impostazioni le vede e le scrive **solo l'utente** (`user_id = auth.uid()`).
+| Colonna | Tipo | Note |
+|---|---|---|
+| `user_id` | uuid PK → profiles, `on delete cascade` | |
+| `theme` | enum `ui_theme` (`light`, `dark`) | predefinito `light` |
+| `font` | text | chiave di `FONT_PRESETS` (`src/styles/fonts.ts`); predefinito `manuale` |
+| `quantity_control` | enum `quantity_control` (`pill`, `hover`, `spin`, `scrub`) | stile della quantità nell'inventario (A / B / C / D, docs/03 "Stili della quantità"); predefinito `pill` |
+| `updated_at` | timestamptz | |
+
 ### 2.2 Personaggio
 
 **`characters`**
@@ -449,6 +460,7 @@ L'uso dei Punti Fato **non** si registra.
 - Il proprietario accede ai suoi personaggi **solo se è membro** della loro campagna: le regole su `characters` e le funzioni `can_access_character` / `is_character_owner` controllano anche `is_campaign_member`. Così un giocatore rimosso non vede più le schede di quella campagna, ma restano al loro posto.
 - `campaign_invites`: lettura, creazione e revoca (`revoked_at`) solo per il Master della campagna.
 - `campaign_join_requests`: lettura per chi ha chiesto e per il Master della campagna; nessuna scrittura diretta (solo dalle funzioni del §2.1b).
+- `user_settings`: lettura e scrittura solo per l'utente stesso.
 - `master_edits`: lettura per il proprietario del personaggio e per il Master della campagna; nessuna scrittura diretta (le righe le crea il trigger, il segno si toglie con `dismiss_master_edits`).
 - `campaigns`: leggibile anche da chi ha una richiesta `pending` verso la campagna (per mostrarne il nome).
 - `profiles`: leggibile anche dal Master di una campagna verso cui l'utente ha una richiesta `pending`.

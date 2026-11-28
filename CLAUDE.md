@@ -22,6 +22,7 @@ Prima di dichiarare finito un lavoro su `.ts`/`.tsx`: `npm run typecheck`; se ha
 
 - `src/game/data/`: tabelle numeriche e configurazione legata al codice (caratteristiche, risorse, tipi di potere). I cataloghi del manuale (razze, classi, divinità, elementi, allineamenti, capacità, armi e armature) stanno nel DB, in sola lettura: si scrivono solo con le migrazioni.
 - `src/features/catalog/`: `CatalogGate` carica i cataloghi prima di mostrare l'app; nei componenti `useCatalog()`, nelle funzioni di etichetta `getCatalog()`. In `src/game/rules` i dati del catalogo arrivano come parametri.
+- `src/features/settings/`: `SettingsGate` legge le impostazioni dell'utente (tema, caratteri, stile della quantità) prima di mostrare l'app; nei componenti `useSettings()`. Copia nel browser e predefiniti in `preferences.ts`.
 - `src/game/rules/`: funzioni pure esportate da `index.ts`, con test sui valori reali di Omnia (PF 198, Corrosione 43, allenamento 23).
 - `src/features/<area>/api.ts`: query e mutation TanStack di quell'area. Solo gli `api.ts` (e l'auth) importano `lib/supabase`.
 - `src/features/characters/sheet/`: la scheda, una cartella per tab.

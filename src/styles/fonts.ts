@@ -1,4 +1,4 @@
-/** Coppie di caratteri selezionabili dall'intestazione (caricati tutti da Google Fonts in index.html). */
+/** Coppie di caratteri selezionabili nelle Impostazioni (caricati tutti da Google Fonts in index.html). */
 export interface FontPreset {
   key: string
   label: string
@@ -19,29 +19,16 @@ export const FONT_PRESETS: FontPreset[] = [
 ]
 
 export const DEFAULT_FONT = FONT_PRESETS[0]!.key
-const STORAGE_KEY = 'xerioth-font'
 
-export function readStoredFont(): string {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY)
-    return FONT_PRESETS.some((f) => f.key === value) ? value! : DEFAULT_FONT
-  } catch {
-    return DEFAULT_FONT
-  }
+export function isFontKey(value: string | null | undefined): value is string {
+  return FONT_PRESETS.some((f) => f.key === value)
 }
 
-/** Applica i caratteri come variabili CSS (--font-display, --font-body) e ricorda la scelta. */
-export function applyFont(key: string, remember = false) {
+/** Applica i caratteri come variabili CSS (--font-display, --font-body). */
+export function applyFont(key: string) {
   const preset = FONT_PRESETS.find((f) => f.key === key) ?? FONT_PRESETS[0]!
   const root = document.documentElement.style
   root.setProperty('--font-display', preset.display)
   root.setProperty('--font-body', preset.body)
   root.setProperty('--font-adjust', preset.adjust ? String(preset.adjust) : 'none')
-  if (remember) {
-    try {
-      localStorage.setItem(STORAGE_KEY, preset.key)
-    } catch {
-      // preferenza non salvabile: va bene lo stesso
-    }
-  }
 }

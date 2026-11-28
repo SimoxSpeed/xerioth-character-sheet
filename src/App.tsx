@@ -10,6 +10,8 @@ import { NewCharacterPage } from './features/characters/create/NewCharacterPage'
 import { CharacterSheetPage } from './features/characters/sheet/CharacterSheetPage'
 import { PrivacyPage } from './features/legal/PrivacyPage'
 import { MasterPanelPage } from './features/master/MasterPanelPage'
+import { SettingsGate } from './features/settings/SettingsGate'
+import { SettingsPage } from './features/settings/SettingsPage'
 
 export function App() {
   return (
@@ -19,9 +21,11 @@ export function App() {
       <Route
         element={
           <RequireAuth>
-            <CatalogGate>
-              <Layout />
-            </CatalogGate>
+            <SettingsGate>
+              <CatalogGate>
+                <Layout />
+              </CatalogGate>
+            </SettingsGate>
           </RequireAuth>
         }
       >
@@ -31,6 +35,7 @@ export function App() {
         <Route path="invito/:inviteId" element={<InvitePage />} />
         <Route path="personaggi/:characterId" element={<CharacterSheetPage />} />
         <Route path="campagne/:campaignId/master" element={<MasterPanelPage />} />
+        <Route path="impostazioni" element={<SettingsPage />} />
         <Route path="*" element={<p className="muted">Pagina non trovata.</p>} />
       </Route>
     </Routes>

@@ -10,6 +10,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
+  flex: none;
   box-sizing: border-box;
   height: @topbar-height;
   display: flex;
@@ -91,4 +92,13 @@
   @media @bp-mobile {
     padding: 0;
   }
+}
+
+// Pagina a tutto schermo che decide da sé cosa scorre (Impostazioni)
+.content-fixed {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }

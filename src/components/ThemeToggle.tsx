@@ -1,37 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { applySettings, readLocalSettings, writeLocalSettings, type Theme } from '../features/settings/preferences'
 import { MoonIcon, SunIcon } from './icons'
 
-type Theme = 'dark' | 'light'
-const STORAGE_KEY = 'xerioth-theme'
-
-function readStoredTheme(): Theme | null {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY)
-    return value === 'dark' || value === 'light' ? value : null
-  } catch {
-    return null
-  }
-}
-
-function systemTheme(): Theme {
-  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
-}
-
+/**
+ * Cambio tema sulle pagine senza accesso (/accesso, /privacy): aggiorna solo la copia nel browser.
+ * Dopo l'accesso il tema si sceglie nelle Impostazioni.
+ */
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(() => readStoredTheme() ?? systemTheme())
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-  }, [theme])
+  const [theme, setTheme] = useState<Theme>(() => readLocalSettings().theme)
 
   function toggle() {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark'
-    setTheme(next)
-    try {
-      localStorage.setItem(STORAGE_KEY, next)
-    } catch {
-      // preferenza non salvabile: va bene lo stesso
-    }
+    const next = { ...readLocalSettings(), theme: theme === 'dark' ? ('light' as const) : ('dark' as const) }
+    setTheme(next.theme)
+    applySettings(next)
+    writeLocalSettings(next)
   }
 
   return (
