@@ -302,6 +302,8 @@ src/
     dice/          lanciatore e registro
     compendium/    compendio
     master/        pannello Master
-  components/      componenti comuni (bottoni, input, barre, finestre)
+  components/      componenti comuni (bottoni, input, barre, finestre, Checkbox)
   styles/          LESS: variabili tema, mixin, stili globali
 ```
+
+**Caselle di spunta**: tutte usano `Checkbox` (`src/components/`), mai quella del browser a vista. Casella disegnata con cornice color legno; spuntata si riempie d'accento con il segno di spunta. Sotto c'è la checkbox del browser, invisibile, così tastiera, focus e screen reader funzionano come sempre.

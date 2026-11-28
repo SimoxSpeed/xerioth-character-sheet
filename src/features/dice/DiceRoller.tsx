@@ -12,6 +12,7 @@ import {
   type DieKind,
   type PowerRollState,
 } from '../../game/rules'
+import { Checkbox } from '../../components/Checkbox'
 import { AddIcon, DiceIcon, HiddenIcon, MinusIcon, RerollIcon } from '../../components/icons'
 import { attributeValues, type CharacterSheet } from '../characters/api'
 import { useSaveRoll, type RollOutcome } from './api'
@@ -220,10 +221,9 @@ export function DiceRoller({
                 />
               </label>
               {phase.step === 'ready' && (
-                <label className={styles.inline}>
-                  <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />
+                <Checkbox className={styles.inline} checked={hidden} onChange={setHidden}>
                   <HiddenIcon aria-hidden /> Nascosto
-                </label>
+                </Checkbox>
               )}
             </div>
           </>
@@ -500,10 +500,9 @@ export function FreeRoller({ sheet }: { sheet: CharacterSheet }) {
       </div>
 
       <div className={styles.options}>
-        <label className={styles.inline}>
-          <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />
+        <Checkbox className={styles.inline} checked={hidden} onChange={setHidden}>
           <HiddenIcon aria-hidden /> Nascosto
-        </label>
+        </Checkbox>
       </div>
 
       {save.error && <p className="error-box">{save.error.message}</p>}

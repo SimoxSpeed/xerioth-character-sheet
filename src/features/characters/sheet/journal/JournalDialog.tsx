@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Checkbox } from '../../../../components/Checkbox'
 import { Dialog } from '../../../../components/Dialog'
 import {
   JOURNAL_KINDS,
@@ -153,10 +154,9 @@ function JournalForm({
       </div>
 
       {JOURNAL_KINDS[kind].checkable && (
-        <label className={styles.check}>
-          <input type="checkbox" checked={done} onChange={(e) => setDone(e.target.checked)} />
+        <Checkbox className={styles.check} checked={done} onChange={setDone}>
           Fatto
-        </label>
+        </Checkbox>
       )}
 
       {save.error && <p className="error-box">Errore: {save.error.message}</p>}

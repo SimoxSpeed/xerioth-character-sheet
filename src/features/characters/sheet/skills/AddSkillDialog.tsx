@@ -3,6 +3,7 @@ import { ATTRIBUTES, ATTRIBUTE_KEYS, type AttributeKey } from '../../../../game/
 import type { SkillDefinition } from '../../../../game/catalog'
 import { useCatalog } from '../../../catalog/store'
 import { checkRequirements } from '../../../../game/rules'
+import { Checkbox } from '../../../../components/Checkbox'
 import { Dialog } from '../../../../components/Dialog'
 import { attributeValues, skillLevels, useAddSkill, type CharacterSheet } from '../../api'
 import { saved, visibleError } from '../../../masterEdits/gate'
@@ -95,10 +96,9 @@ function CatalogPicker({ sheet }: { sheet: CharacterSheet }) {
             </option>
           ))}
         </select>
-        <label className={styles.check}>
-          <input type="checkbox" checked={onlyAvailable} onChange={(e) => setOnlyAvailable(e.target.checked)} />
+        <Checkbox className={styles.check} checked={onlyAvailable} onChange={setOnlyAvailable}>
           Solo disponibili
-        </label>
+        </Checkbox>
       </div>
 
       {visibleError(add.error) && <p className="error-box">Errore: {add.error?.message}</p>}

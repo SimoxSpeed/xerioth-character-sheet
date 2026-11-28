@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { RESOURCES, type ResourceKey } from '../../game/data/classes'
 import { DIE_LABELS, coinLabel, rollValuesText, currentHp, maxHp } from '../../game/rules'
+import { Checkbox } from '../../components/Checkbox'
 import { ProgressBar } from '../../components/ProgressBar'
 import { useUser } from '../auth/AuthProvider'
 import { useIsMaster, useMemberships } from '../campaigns/api'
@@ -61,10 +62,9 @@ function PendingQuestions({ campaignId }: { campaignId: string }) {
         <h2>
           Domande in attesa <span className={styles.count}>{threads?.filter((t) => t.status === 'open').length ?? 0}</span>
         </h2>
-        <label className={styles.toggle}>
-          <input type="checkbox" checked={showAnswered} onChange={(e) => setShowAnswered(e.target.checked)} />
+        <Checkbox className={styles.toggle} checked={showAnswered} onChange={setShowAnswered}>
           mostra anche quelle con risposta
-        </label>
+        </Checkbox>
       </header>
       {isPending && <p className="muted">Caricamento…</p>}
       {error && <p className="error-box">{error.message}</p>}

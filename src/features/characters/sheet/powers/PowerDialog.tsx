@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { forcedSuccessDie, powerSuccessTarget, rollBonus, type PowerSection } from '../../../../game/rules'
+import { Checkbox } from '../../../../components/Checkbox'
 import { Dialog } from '../../../../components/Dialog'
 import { attributeValues, useAddPower, useUpdatePower, type CharacterSheet, type PowerRow } from '../../api'
 import { saved, visibleError } from '../../../masterEdits/gate'
@@ -171,10 +172,9 @@ function PowerForm({
       </div>
 
       <div className={styles.row}>
-        <label className={styles.check}>
-          <input type="checkbox" checked={isSpecial} onChange={(e) => setIsSpecial(e.target.checked)} />
+        <Checkbox className={styles.check} checked={isSpecial} onChange={setIsSpecial}>
           Potere speciale
-        </label>
+        </Checkbox>
       </div>
 
       {isMaster && (

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Checkbox } from '../../../../components/Checkbox'
 import { Markdown } from '../../../../components/Markdown'
 import { AddIcon, DeleteIcon, EditIcon, ForwardIcon, SendIcon } from '../../../../components/icons'
 import { useUser } from '../../../auth/AuthProvider'
@@ -155,13 +156,11 @@ function JournalCard({
     <li className={`${styles.card} ${entry.done ? styles.done : ''}`}>
       <header className={styles.cardHeader}>
         {info.checkable && (
-          <input
-            type="checkbox"
-            className={styles.checkbox}
+          <Checkbox
             checked={entry.done}
             disabled={!canEdit}
-            onChange={(e) => save.mutate({ id: entry.id, fields: { done: e.target.checked } })}
-            aria-label="Fatto"
+            onChange={(done) => save.mutate({ id: entry.id, fields: { done } })}
+            label="Fatto"
           />
         )}
         <span className={styles.kind}>
