@@ -1,6 +1,7 @@
 import type { Json } from '../../lib/database.types'
 import { ATTRIBUTES, type AttributeKey } from '../../game/data/attributes'
 import { RESOURCES, type ResourceKey } from '../../game/data/classes'
+import { ITEM_SECTIONS, ITEM_TYPE_BY_KEY, isItemTypeKey } from '../../game/data/items'
 import { getCatalog } from '../catalog/store'
 import type { EditTarget, MasterEdit } from './api'
 
@@ -12,6 +13,7 @@ export const EDIT_TARGET_LABELS: Record<EditTarget, string> = {
   skill: 'Capacità',
   power: 'Potere',
   item: 'Oggetto',
+  item_category: 'Categoria',
   xp: 'Esperienza',
 }
 
@@ -63,12 +65,20 @@ const FIELD_LABELS: Record<string, string> = {
   success_target: 'Riuscita',
   granted_by: 'Concesso da',
   // Oggetti
-  category: 'Categoria',
-  slot: 'Tipo',
+  item_type: 'Tipo',
+  section: 'Categoria',
+  category_id: 'Categoria',
+  icon: 'Icona',
+  behavior: 'Comportamento',
   equipped: 'In uso',
   quantity: 'Quantità',
   charges_remaining: 'Cariche',
   charges_total: 'Cariche totali',
+  notes: 'Note',
+  at_hand: 'A portata di mano',
+  equippable: 'Equipaggiabile',
+  skill_id: 'Capacità del tiro',
+  roll_attribute: 'Caratteristica del tiro',
 }
 
 export const ACTION_LABELS: Record<MasterEdit['action'], string> = {
@@ -119,6 +129,7 @@ export function editValue(field: string | null, value: Json | null): string {
     case 'alignment_key':
       return getCatalog().alignment(value)?.name ?? value
     case 'attribute':
+    case 'roll_attribute':
       return ATTRIBUTES[value as AttributeKey]?.label ?? value
     case 'class_key':
       return getCatalog().klass(value)?.name ?? value
@@ -128,6 +139,17 @@ export function editValue(field: string | null, value: Json | null): string {
       return getCatalog().element(value)?.name ?? value
     case 'skill_key':
       return getCatalog().skill(value)?.name ?? value
+    case 'item_type':
+      return isItemTypeKey(value) ? ITEM_TYPE_BY_KEY[value].label : value
+    case 'section':
+      return ITEM_SECTIONS.find((s) => s.key === value)?.label ?? value
+    case 'behavior':
+      // Comportamento delle categorie (tolto): resta nello storico delle modifiche
+      return ({ equip: 'Equipaggia', consume: 'Usa', none: 'Nessuno' } as Record<string, string>)[value] ?? value
+    case 'category_id':
+      return 'Categoria personalizzata'
+    case 'skill_id':
+      return 'Capacità del personaggio'
     default:
       return value.length > 120 ? `${value.slice(0, 120)}…` : value
   }

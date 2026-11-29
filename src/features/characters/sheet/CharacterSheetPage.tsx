@@ -19,7 +19,7 @@ import {
   type LucideIcon,
 } from '../../../components/icons'
 import { SheetHeader } from './SheetHeader'
-import { AttributesBox, EquippedBox, UnlocksBox } from './SheetSidebar'
+import { AtHandBox, AttributesBox, EquippedBox, UnlocksBox } from './SheetSidebar'
 import { SkillsTab } from './skills/SkillsTab'
 import { PowersTab } from './powers/PowersTab'
 import { sheetPowerSections } from './sheetHelpers'
@@ -34,7 +34,9 @@ import { ReasonGateProvider } from '../../masterEdits/ReasonGateProvider'
 import { useMediaQuery } from '../../../lib/useMediaQuery'
 
 /** Tutte le modifiche segnalabili, per il badge di Domande. */
-const ALL_EDITS: EditFilter[] = (['character', 'class', 'attribute', 'resource', 'skill', 'power', 'item', 'xp'] as const).map((type) => ({ type }))
+const ALL_EDITS: EditFilter[] = (
+  ['character', 'class', 'attribute', 'resource', 'skill', 'power', 'item', 'item_category', 'xp'] as const
+).map((type) => ({ type }))
 import styles from './CharacterSheetPage.module.less'
 
 type TabKey = 'capacita' | 'poteri' | 'inventario' | 'diario' | 'allenamenti' | 'domande' | 'tiri'
@@ -103,7 +105,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
           },
         ]
       : []),
-    { key: 'inventario', label: 'Inventario', icon: InventoryIcon, badge: count(marked([{ type: 'item' }])) },
+    { key: 'inventario', label: 'Inventario', icon: InventoryIcon, badge: count(marked([{ type: 'item' }, { type: 'item_category' }])) },
     { key: 'diario', label: 'Diario', icon: StoryIcon, badge: null },
     { key: 'allenamenti', label: 'Allenamenti', icon: TrainingIcon, badge: null },
     // Domande: risposte da leggere più modifiche del Master da vedere
@@ -143,6 +145,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
               <div className={styles.notWide}>
                 <UnlocksBox sheet={sheet} />
                 <EquippedBox sheet={sheet} />
+                <AtHandBox sheet={sheet} />
               </div>
             </aside>
 
@@ -164,7 +167,12 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
               </nav>
 
               {/* Il pannello scorre per conto suo; cambiando linguetta riparte dall'alto */}
-              <div role="tabpanel" className={styles.panel} key={`${tab}-${powerSection?.kind ?? ''}`}>
+              {/* L'inventario tiene fissi ricerca e filtri: dentro scorre solo la lista */}
+              <div
+                role="tabpanel"
+                className={`${styles.panel} ${tab === 'inventario' ? styles.panelFixed : ''}`}
+                key={`${tab}-${powerSection?.kind ?? ''}`}
+              >
                 {tab === 'capacita' && (
                   <>
                     {/* Su schermi stretti le caratteristiche stanno in cima alle capacità */}
@@ -207,6 +215,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
             <aside className={styles.aside}>
               <UnlocksBox sheet={sheet} />
               <EquippedBox sheet={sheet} />
+              <AtHandBox sheet={sheet} />
             </aside>
           </div>
 

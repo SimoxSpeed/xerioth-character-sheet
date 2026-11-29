@@ -23,7 +23,7 @@
 
   .value {
     align-self: center;
-    padding: 0 8px;
+    padding: 0 6px;
   }
 }
 
@@ -31,7 +31,7 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 30px;
+  width: 28px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -73,11 +73,6 @@
   .value {
     font-size: 16px;
   }
-}
-
-.times {
-  color: var(--text-muted);
-  font-size: 13px;
 }
 
 .round {
@@ -145,7 +140,7 @@
 
   .value {
     align-self: center;
-    padding: 0 8px;
+    padding: 0 6px;
   }
 }
 
@@ -245,4 +240,117 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--accent-strong);
+}
+
+// --- Numero: segno, residue e totali ----------------------------------------------
+.fraction {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 1px;
+  white-space: nowrap;
+
+  .part {
+    min-width: 1.2em;
+    padding: 0 2px;
+  }
+}
+
+// "×" della quantità, fulmine delle cariche
+.marker {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  margin-right: 1px;
+  color: var(--text-muted);
+  font-size: 0.8em;
+  font-weight: 400;
+
+  svg {
+    width: 13px;
+    height: 13px;
+    color: var(--c-mana);
+  }
+
+  .danger & svg {
+    color: var(--text-muted);
+  }
+}
+
+// Bordo colorato: cariche in blu, scarico in rosso (solo bordo, niente sfondo)
+.border-mana {
+  border-color: var(--c-mana);
+
+  .round {
+    border-color: var(--c-mana);
+  }
+}
+
+.border-danger {
+  border-color: var(--danger);
+
+  .round {
+    border-color: var(--danger);
+  }
+}
+
+// Non compilato (es. oggetto senza cariche nella finestra): bordo tratteggiato e "— / —" tenui
+.border-empty {
+  border-style: dashed;
+
+  .round {
+    border-style: dashed;
+  }
+
+  .value {
+    color: var(--text-muted);
+  }
+}
+
+.slash {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+// Oggetto scarico: numeri rossi
+.danger {
+  color: var(--danger);
+}
+
+// --- Comandi al posto di − / + (cestino, Ricarica) -------------------------------
+.action-danger {
+  color: var(--danger) !important;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 14%, transparent) !important;
+    border-color: var(--danger) !important;
+  }
+}
+
+.action-accent {
+  color: var(--accent-strong) !important;
+}
+
+// Stile D: ai lati della maniglia, sempre visibili
+.side {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    background: var(--accent-soft);
+  }
 }

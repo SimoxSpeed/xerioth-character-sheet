@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import styles from './NumberField.module.less'
 
 interface NumberFieldProps {
@@ -15,6 +15,8 @@ interface NumberFieldProps {
   disabled?: boolean
   /** Mentre si scrive, le frecce ↑↓ cambiano il valore (Maiusc ×10, Ctrl ×100). */
   arrowKeys?: boolean
+  /** Riceve la funzione che apre il campo, per chi deve farlo scrivere da fuori. */
+  editRef?: RefObject<(() => void) | null>
 }
 
 /** Scatto con i tasti modificatori: Maiusc ×10, Ctrl (o Cmd) ×100. */
@@ -37,6 +39,7 @@ export function NumberField({
   className,
   disabled,
   arrowKeys = false,
+  editRef,
 }: NumberFieldProps) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
@@ -51,6 +54,14 @@ export function NumberField({
     setDraft(value === null ? '' : String(value))
     setEditing(true)
   }
+
+  useEffect(() => {
+    if (!editRef) return
+    editRef.current = start
+    return () => {
+      editRef.current = null
+    }
+  })
 
   function commit() {
     setEditing(false)

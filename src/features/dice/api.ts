@@ -95,7 +95,7 @@ export interface NewRollInput {
   total: number | null
   outcome: RollOutcome | null
   hidden: boolean
-  details: Json
+  details: NonNullable<Json>
 }
 
 export function useSaveRoll() {

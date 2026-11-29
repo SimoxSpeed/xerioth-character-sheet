@@ -1,0 +1,79 @@
+@import '../../../../styles/tokens.less';
+
+// Testa: il nome come titolo, "In uso" a destra
+.head {
+  display: flex;
+  align-items: center;
+  gap: @space-4;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0 4px;
+  border: 0;
+  border-bottom: 1px dashed var(--frame-soft);
+  background: transparent;
+  color: var(--text);
+  font-family: @font-display;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  outline: none;
+  transition: border-color 0.2s;
+
+  &::placeholder {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  // Il fuoco è la linea d'accento sotto, non il riquadro globale
+  &:focus,
+  &:focus-visible {
+    border-bottom-color: var(--accent);
+    outline: none;
+  }
+}
+
+// Proprietà: etichetta a sinistra, valore a destra, una riga ciascuna
+.props {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--frame-soft);
+}
+
+.prop {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: center;
+  gap: @space-3;
+  min-height: 50px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--frame-soft);
+
+  @media @bp-mobile {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 8px 2px;
+  }
+}
+
+.prop-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-muted);
+  font-size: 14px;
+
+  svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.prop-value {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}

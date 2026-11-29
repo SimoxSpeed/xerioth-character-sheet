@@ -1,6 +1,3 @@
-// File GENERATO da Supabase (generate_typescript_types). Non modificare a mano:
-// rigeneralo dopo ogni migrazione.
-
 export type Json =
   | string
   | number
@@ -27,6 +24,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           archetype?: string
           code: string
@@ -57,6 +55,7 @@ export type Database = {
           requirement: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           armor_type?: string
           description?: string
@@ -88,6 +87,7 @@ export type Database = {
           role: Database["public"]["Enums"]["member_role"]
           single_use: boolean
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -137,6 +137,7 @@ export type Database = {
           status: Database["public"]["Enums"]["join_request_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -197,6 +198,7 @@ export type Database = {
           role: Database["public"]["Enums"]["member_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -234,6 +236,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -259,6 +262,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           advancement?: number
           attribute: Database["public"]["Enums"]["attribute_key"]
@@ -297,6 +301,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           character_id: string
           class_key: string
@@ -350,62 +355,137 @@ export type Database = {
           },
         ]
       }
+      character_item_categories: {
+        Row: {
+          character_id: string
+          created_at: string
+          icon: string
+          id: string
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          character_id: string
+          created_at?: string
+          icon: string
+          id?: string
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          character_id?: string
+          created_at?: string
+          icon?: string
+          id?: string
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "character_item_categories_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       character_items: {
         Row: {
-          category: Database["public"]["Enums"]["item_category"]
+          at_hand: boolean
+          category_id: string | null
           character_id: string
           charges_remaining: number | null
           charges_total: number | null
           created_at: string
           description: string
+          equippable: boolean
           equipped: boolean
+          icon: string | null
           id: string
+          item_type: string
           name: string
+          notes: string
           quantity: number
-          slot: Database["public"]["Enums"]["item_slot"] | null
+          roll_attribute: Database["public"]["Enums"]["attribute_key"] | null
+          section: Database["public"]["Enums"]["item_section"] | null
+          skill_id: string | null
           sort_order: number
           updated_at: string
           value: string | null
         }
+        ComputedFields: never
         Insert: {
-          category: Database["public"]["Enums"]["item_category"]
+          at_hand?: boolean
+          category_id?: string | null
           character_id: string
           charges_remaining?: number | null
           charges_total?: number | null
           created_at?: string
           description?: string
+          equippable: boolean
           equipped?: boolean
+          icon?: string | null
           id?: string
+          item_type: string
           name: string
+          notes?: string
           quantity?: number
-          slot?: Database["public"]["Enums"]["item_slot"] | null
+          roll_attribute?: Database["public"]["Enums"]["attribute_key"] | null
+          section?: Database["public"]["Enums"]["item_section"] | null
+          skill_id?: string | null
           sort_order?: number
           updated_at?: string
           value?: string | null
         }
         Update: {
-          category?: Database["public"]["Enums"]["item_category"]
+          at_hand?: boolean
+          category_id?: string | null
           character_id?: string
           charges_remaining?: number | null
           charges_total?: number | null
           created_at?: string
           description?: string
+          equippable?: boolean
           equipped?: boolean
+          icon?: string | null
           id?: string
+          item_type?: string
           name?: string
+          notes?: string
           quantity?: number
-          slot?: Database["public"]["Enums"]["item_slot"] | null
+          roll_attribute?: Database["public"]["Enums"]["attribute_key"] | null
+          section?: Database["public"]["Enums"]["item_section"] | null
+          skill_id?: string | null
           sort_order?: number
           updated_at?: string
           value?: string | null
         }
         Relationships: [
           {
+            foreignKeyName: "character_items_category_fkey"
+            columns: ["character_id", "category_id"]
+            isOneToOne: false
+            referencedRelation: "character_item_categories"
+            referencedColumns: ["character_id", "id"]
+          },
+          {
             foreignKeyName: "character_items_character_id_fkey"
             columns: ["character_id"]
             isOneToOne: false
             referencedRelation: "characters"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "character_items_skill_fkey"
+            columns: ["character_id", "skill_id"]
+            isOneToOne: false
+            referencedRelation: "character_skills"
+            referencedColumns: ["character_id", "id"]
           },
         ]
       }
@@ -433,6 +513,7 @@ export type Database = {
           success_target: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acquisition_level?: number | null
           advancement?: number
@@ -498,6 +579,7 @@ export type Database = {
           resource_key: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           character_id: string
           created_at?: string
@@ -539,6 +621,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           advancement?: number
           attribute: Database["public"]["Enums"]["attribute_key"]
@@ -593,6 +676,7 @@ export type Database = {
           id: string
           note: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           character_id: string
@@ -653,6 +737,7 @@ export type Database = {
           weight_kg: number | null
           xp_total: number
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           alignment_key?: string | null
@@ -749,10 +834,11 @@ export type Database = {
           requires_deity: boolean
           requires_element: boolean
           resource_key: string | null
-          sections: Json
+          sections: NonNullable<Json>
           sort_order: number
           summary: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           kind: Database["public"]["Enums"]["class_kind"]
@@ -765,7 +851,7 @@ export type Database = {
           requires_deity?: boolean
           requires_element?: boolean
           resource_key?: string | null
-          sections?: Json
+          sections?: NonNullable<Json>
           sort_order?: number
           summary?: string
         }
@@ -781,7 +867,7 @@ export type Database = {
           requires_deity?: boolean
           requires_element?: boolean
           resource_key?: string | null
-          sections?: Json
+          sections?: NonNullable<Json>
           sort_order?: number
           summary?: string
         }
@@ -799,6 +885,7 @@ export type Database = {
           outsiders: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           divine_weapon?: string
           domain?: string
@@ -835,6 +922,7 @@ export type Database = {
           roll_id: string
           total: number | null
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           character_id: string
@@ -886,7 +974,7 @@ export type Database = {
           campaign_id: string
           character_id: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           die: Database["public"]["Enums"]["die_kind"]
           hidden: boolean
           id: string
@@ -896,11 +984,12 @@ export type Database = {
           roller_id: string
           total: number | null
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           character_id: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           die?: Database["public"]["Enums"]["die_kind"]
           hidden?: boolean
           id?: string
@@ -914,7 +1003,7 @@ export type Database = {
           campaign_id?: string
           character_id?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           die?: Database["public"]["Enums"]["die_kind"]
           hidden?: boolean
           id?: string
@@ -959,6 +1048,7 @@ export type Database = {
           sort_order: number
           spell_examples: string
         }
+        ComputedFields: never
         Insert: {
           creatures?: string
           deity_key?: string | null
@@ -1013,6 +1103,7 @@ export type Database = {
           updated_at: string
           visibility: Database["public"]["Enums"]["journal_visibility"]
         }
+        ComputedFields: never
         Insert: {
           addressed_to?: string | null
           body?: string
@@ -1022,7 +1113,7 @@ export type Database = {
           done?: boolean
           id?: string
           kind?: Database["public"]["Enums"]["journal_kind"]
-          search?: unknown
+          search?: never
           sort_order?: number
           tags?: string[]
           title?: string | null
@@ -1038,7 +1129,7 @@ export type Database = {
           done?: boolean
           id?: string
           kind?: Database["public"]["Enums"]["journal_kind"]
-          search?: unknown
+          search?: never
           sort_order?: number
           tags?: string[]
           title?: string | null
@@ -1072,6 +1163,7 @@ export type Database = {
           target_type: Database["public"]["Enums"]["edit_target"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           action: Database["public"]["Enums"]["edit_action"]
           character_id: string
@@ -1134,6 +1226,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           character_id: string
           created_at?: string
@@ -1182,6 +1275,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -1203,6 +1297,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           intro?: string
           key: string
@@ -1230,6 +1325,7 @@ export type Database = {
           traits: string
           typical_alignment: string
         }
+        ComputedFields: never
         Insert: {
           appearance?: string
           family_key: string
@@ -1271,16 +1367,17 @@ export type Database = {
           key: string
           max_level: number
           name: string
-          requirements: Json
+          requirements: NonNullable<Json>
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           attribute: Database["public"]["Enums"]["attribute_key"]
           description?: string
           key: string
           max_level: number
           name: string
-          requirements?: Json
+          requirements?: NonNullable<Json>
           sort_order?: number
         }
         Update: {
@@ -1289,7 +1386,7 @@ export type Database = {
           key?: string
           max_level?: number
           name?: string
-          requirements?: Json
+          requirements?: NonNullable<Json>
           sort_order?: number
         }
         Relationships: []
@@ -1302,6 +1399,7 @@ export type Database = {
           id: string
           thread_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string
           body: string
@@ -1341,6 +1439,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           font?: string
           quantity_control?: Database["public"]["Enums"]["quantity_control"]
@@ -1375,6 +1474,7 @@ export type Database = {
           skill_key: string | null
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           category?: string
           key: string
@@ -1449,9 +1549,9 @@ export type Database = {
         | "skill"
         | "power"
         | "item"
+        | "item_category"
         | "xp"
-      item_category: "usable" | "equipment"
-      item_slot: "weapon" | "armor"
+      item_section: "equipment" | "consumable" | "misc"
       join_request_status: "pending" | "accepted" | "rejected"
       journal_kind:
         | "prayer"
@@ -1623,10 +1723,10 @@ export const Constants = {
         "skill",
         "power",
         "item",
+        "item_category",
         "xp",
       ],
-      item_category: ["usable", "equipment"],
-      item_slot: ["weapon", "armor"],
+      item_section: ["equipment", "consumable", "misc"],
       join_request_status: ["pending", "accepted", "rejected"],
       journal_kind: [
         "prayer",

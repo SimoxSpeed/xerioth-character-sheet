@@ -172,6 +172,7 @@
     align-items: center;
     gap: @space-2;
     padding: 6px @space-2;
+    border-radius: @radius-sm;
 
     & + li {
       border-top: 1px solid var(--frame-soft);
@@ -183,12 +184,162 @@
   color: var(--accent);
 }
 
+// "⋯" di un oggetto in uso: Disequipaggia, Vai all'oggetto
+.more {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: @radius-sm;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    border-color 0.3s,
+    background 0.3s,
+    color 0.3s;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+}
+
 .item-name {
+  flex: 1;
   min-width: 0;
   font-weight: 600;
 }
 
-.empty {
-  margin: 0;
+// --- A portata di mano ------------------------------------------------------------
+// Quantità e cariche ben visibili: numero grande in una pillola, come il controllo dell'inventario
+.count,
+.count-mana,
+.count-danger {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 1px 8px;
+  border: 1.5px solid var(--frame);
+  border-radius: 999px;
+  font-family: @font-display;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+
+  small {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  svg {
+    align-self: center;
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.count-mana {
+  border-color: var(--c-mana);
+
+  svg {
+    color: var(--c-mana);
+  }
+}
+
+.count-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+
+  small {
+    color: inherit;
+  }
+}
+
+// Finito (quantità 0): sbarrato come nell'inventario
+.gone .item-name {
   color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+// Usa: icona, come nell'inventario
+.use {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-radius: @radius-sm;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  cursor: pointer;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+  transition:
+    background 0.3s,
+    color 0.3s;
+
+  &:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  &:disabled {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+// Usa di un oggetto a cariche: fulmine in blu, come nell'inventario
+.use-charges {
+  .use();
+  border-color: var(--c-mana);
+  background: color-mix(in srgb, var(--c-mana) 14%, transparent);
+  color: var(--c-mana);
+
+  &:hover:not(:disabled) {
+    background: var(--c-mana);
+    color: var(--accent-contrast);
+  }
+}
+
+// Riquadro vuoto: come riempirlo
+.hint {
+  margin: 0;
+  padding: 0 @space-2;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+
+  b {
+    color: var(--text-soft);
+  }
+
+  svg {
+    width: 13px;
+    height: 13px;
+    vertical-align: -2px;
+    color: var(--accent);
+  }
 }

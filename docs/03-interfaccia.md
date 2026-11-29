@@ -92,8 +92,8 @@ La scheda è **sempre modificabile**, come una scheda di carta con la matita in 
 - **Campo in modifica**: grande quanto il numero, stesso carattere; niente riquadro, solo una **sottolineatura "a matita"** e un velo di colore. Lo stesso vale per il campo "quanti punti", compatto e in riga (− + ✕ senza bordi).
 - **Avanzamento**: un clic sui punti ("7 / 100") apre il campo per aggiungere o togliere punti.
 - **Controlli dell'elemento** (MAX, caratteristica usata nei tiri, acquisizione, modifica completa, elimina, domanda al Master): nel **dettaglio** che si apre con la freccia a destra, per tenere pulite le righe.
-- **Elemento aperto**: riga e dettaglio diventano **una scheda sola** (sfondo proprio, bordo, ombra leggera, banda d'accento a sinistra, nome nel colore d'accento); il dettaglio è separato dalla riga solo da un tratteggio. Così è chiaro a chi appartiene ciò che si è aperto. Vale per capacità, poteri e oggetti.
-- Sempre a portata: PF, risorse, Follia, Fato, oro, esperienza, quantità, cariche, "Usa", "In uso", e **Aggiungi** in ogni sezione.
+- **Elemento aperto**: la riga resta **identica e al suo posto**; sotto, il dettaglio (riquadro con bordo a sinistra) **scende** con un'animazione di 0,16 s in ease-out marcato e risale quando si chiude, spingendo giù la lista in modo graduale (componente `Collapse` in `src/components/`). Con il movimento ridotto del sistema si apre e si chiude di colpo. Vale per gli oggetti.
+- Sempre a portata: PF, risorse, Follia, Fato, oro, esperienza, quantità, cariche, "Usa", "Equipaggia", e **Aggiungi** in ogni sezione.
 
 **Pulsanti**: il pulsante principale (`.btn--primary`) ha bordo e testo nel colore d'accento su sfondo tenue e si riempie solo al passaggio; niente blocchi pieni, gradienti o ombre interne. Nelle barre delle sezioni ha la forma a pillola come gli altri controlli (filtri, Raggruppa).
 
@@ -152,10 +152,132 @@ Destrezza                             LIV
 - Elenco di capacità e poteri allenabili: **maestro** (solo qui), punti/giorno, avanzamento con +/− (proposta: i punti di un giorno), punti mancanti e giorni stimati.
 
 ### 4. Inventario
-Un solo inventario con due categorie: **Oggetti utilizzabili** ed **Equipaggiamento** (con tipo arma/armatura e interruttore "in uso").
-- Riga: nome con icona (arma, armatura, oggetto), **In uso**, quantità **−/+**, cariche residue / totali, valore, **Usa**. Gli oggetti in uso stanno in cima.
-- **"Usa"**: scala una carica o una quantità, con Annulla. Solo per oggetti utilizzabili o con cariche (non per armi e armature). Gli effetti (es. "Ripristina 130 PF") sono nella descrizione e si applicano a mano.
-- Descrizione, domanda al Master, modifica ed elimina con la freccia a destra. Ricerca e filtri rapidi (Tutto, In uso, Equipaggiamento, Utilizzabili).
+```
+┌ Cerca…  [Tutto][In uso][Equipaggiamento][Consumabili][Varie][Collane] ─────────┐  ← fisso
+│ ╭[Swords] EQUIPAGGIAMENTO 10 ╮──────────────────────────── [+ Aggiungi] ┐ │[Swords]10│
+│ │ [Sword] Spada elfica +5  Spada            × 1          [Disequipaggia]│ │[Pill]   5│
+│ │ [Torus] Anello Muro…  Anello  × 1  [− 3/7 +]   [Equipaggia]  [Usa]│ │[Box]    6│
+│ └──────────────────────────────────────────────────────────────────────┘ │[Gem]    2│
+│ ╭[Pill] CONSUMABILI 5 ╮─────────────────────────────────── [+ Aggiungi] ┐ │          │
+│ │ [FlaskRound] POZIONI +5  Pozione                     × 4       [Usa] │ │          │
+│   … (scorre solo questa parte)                                            │          │
+└───────────────────────────────────────────────────────────────────────────┴──────────┘
+```
+
+**Tipo e categoria.** Ogni oggetto ha un **tipo**, che ne decide l'icona e l'etichetta, e una **categoria**, che è il gruppo in cui sta. La categoria non decide cosa fa l'oggetto (vedi "Equipaggia e Usa"). Sono indipendenti: qualsiasi tipo in qualsiasi categoria. Ogni tipo ha una categoria **predefinita**, che la finestra preseleziona. I tipi stanno in `src/game/data/items.ts`:
+
+| Tipo | Icona | Categoria predefinita |
+|---|---|---|
+| Armatura | `Shirt` | Equipaggiamento |
+| Scudo | `Shield` | Equipaggiamento |
+| Spada | `Sword` | Equipaggiamento |
+| Arco | `BowArrow` | Equipaggiamento |
+| Anello | `Torus` | Equipaggiamento |
+| Bracciale | `Watch` | Equipaggiamento |
+| Oggetto magico | `WandSparkles` | Equipaggiamento |
+| Pozione | `FlaskRound` | Consumabili |
+| Consumabile | `Package` | Consumabili |
+| Libro | `Book` | Varie |
+| Mappa | `Map` | Varie |
+| Lettera | `Feather` | Varie |
+| Oggetto | `Box` | Varie |
+
+Le altre armi (ascia, lancia, balestra…), ognuna legata alla sua capacità, si aggiungeranno più avanti.
+
+**Gruppi.** Prima i tre fissi, **Equipaggiamento** (`Swords`), **Consumabili** (`Pill`) e **Varie** (`Box`), poi un gruppo per ogni **categoria personalizzata** del personaggio, con la sua icona. Ogni gruppo ha l'etichetta a nastro con icona e numero di oggetti e il suo **Aggiungi**. A destra di Aggiungi un tastino tondo **Riordina** (frecce su e giù) apre un menu con **Ordine alfabetico A-Z** e **Ordine alfabetico Z-A**: dopo la conferma ("Riordinare 14 oggetti di Equipaggiamento dalla A alla Z?") il nuovo ordine si **salva** (`sort_order`) per tutti gli oggetti del gruppo, anche quelli nascosti dalla ricerca. Gli oggetti in uso restano in cima, in ordine alfabetico anche tra loro; maiuscole e accenti non contano e i numeri vanno in ordine naturale (+2 prima di +10). Con meno di due oggetti il tastino è disabilitato. I gruppi vuoti si vedono comunque, con "—"; con del testo nella ricerca, invece, i gruppi senza risultati spariscono.
+- **Nastro fisso**: scorrendo, il nastro del gruppo con Aggiungi e Riordina resta in cima alla lista finché il gruppo non è passato tutto, poi scorre via insieme alla fine del gruppo. Da fermo è identico a prima, appoggiato al bordo. Fisso in cima, porta con sé la **cima del riquadro** (bordo, angoli arrotondati, borchie e filetto interno): le righe ci scorrono sotto sfumando appena sotto il nastro, e sopra il bordo non si vede niente. Le etichette laterali e "Vai all'oggetto" portano il gruppo o l'oggetto appena sotto il nastro.
+
+**Equipaggia e Usa** non dipendono dalla categoria:
+- **Equipaggia**: gli oggetti con **Equipaggiabile** = Sì (campo dell'oggetto, vedi la finestra). Quando è in uso la sua **icona del tipo è cerchiata** d'accento, la riga è velata d'accento e sta in cima al gruppo. Un clic sull'icona equipaggia / disequipaggia (al passaggio del mouse si accenna il cerchio); lo stesso fanno l'icona **Equipaggia / Disequipaggia** (scudo; rossiccia, scudo barrato, se in uso) e il menu "⋯".
+- **Usa**: i tipi che si consumano (**Pozione**, **Consumabile**) e gli oggetti **con cariche**, di qualunque tipo e in qualunque categoria, anche accanto a Equipaggia.
+- Gli altri: nessuno dei due.
+
+**Quantità e cariche:**
+- **Quantità**: ogni oggetto ce l'ha ed è quante copie ne hai (Spada × 3 = tre spade).
+- **Oggetto a cariche** (residue o totali compilate): nasce con quantità 1, perché due oggetti uguali con cariche spese diverse si tengono separati. La quantità resta modificabile.
+- Le cariche hanno lo **stesso controllo +/- della quantità**, nello stile scelto nelle Impostazioni, con "residue / totali" al centro (solo le residue se il totale manca). Il + si ferma al totale; un clic su un numero lo fa scrivere.
+- **Scarico** (residue a 0): le cariche diventano **rosse** e "Usa" sparisce; la riga non si sbarra finché la quantità non è 0. Nel controllo delle cariche:
+  - il − diventa un **cestino** (Elimina, con la stessa conferma del dettaglio); non c'è se l'oggetto è equipaggiato, e il − resta disabilitato;
+  - il + diventa **Ricarica**: residue al totale, con Annulla. Senza totale apre il campo delle residue.
+  - Cestino e Ricarica seguono lo stile: in B compaiono al passaggio del mouse, in C al posto delle frecce, in D ai lati della maniglia.
+- Un oggetto con **quantità 0** si sbarra, che abbia cariche o no.
+
+**Riga:** icona del tipo (cerchiata se equipaggiato; clic = equipaggia / disequipaggia) con la **stellina** sull'angolo (piena se a portata di mano, vuota al passaggio sulla riga; clic = metti / togli, su telefono dal menu), nome, etichetta del tipo, **quantità** e **cariche** (nello stile scelto nelle Impostazioni, vedi "Stili della quantità") e, in fondo a destra, tre posti fissi a icona: il **dado** del tiro, l'**azione principale** e il menu **"⋯"**. Un posto vuoto resta vuoto, così le icone stanno in colonna da una riga all'altra.
+- Azione principale, un'icona in un riquadro d'accento col nome al passaggio del mouse: **Usa** (mano aperta; per gli oggetti a cariche il fulmine, in blu come le cariche) se l'oggetto ce l'ha, altrimenti **Equipaggia** (scudo) / **Disequipaggia** (scudo barrato, rossiccio).
+- **Dado**: solo sugli oggetti con un tiro (vedi "Tiro dell'oggetto"), a sinistra dell'azione principale.
+- Ogni passaggio del mouse nell'inventario ha una transizione di 0,3 s. Righe alterne leggermente velate e riga sotto il mouse evidenziata, così è chiaro a quale oggetto appartengono i controlli.
+- Righe staccate fra loro da uno spazio di 4 px; sotto ogni riga la stessa linea sottile di Capacità e Poteri (tranne l'ultima e l'oggetto aperto). Il focus da tastiera è il bordo dorato di tutta l'app, disegnato dentro la riga.
+- Su telefono: nome sopra con l'etichetta del tipo a capo sotto, quantità e azioni sotto; le cariche, se ci sono, su una riga loro.
+
+**Menu "⋯"** (`ActionMenu` in `src/components/`): si apre dal pulsante, col **clic destro** sulla riga (nel punto del clic) e con la **pressione lunga** su telefono. Contiene **tutte** le azioni dell'oggetto, anche quella già nella riga; il tiro no, ha il suo dado:
+- **Usa**, se l'oggetto ce l'ha;
+- **Equipaggia** / **Disequipaggia**, se è equipaggiabile;
+- **Ricarica**, se l'oggetto ha cariche e non è carico (con "residue → totale");
+- **Metti a portata di mano** / **Togli da portata di mano**;
+- Modifica, Domanda al Master;
+- **Elimina**, in rosso, con la conferma di sempre.
+- Tastiera: ↑↓, Home/End, Invio sceglie, Esc chiude e torna al "⋯".
+
+**Telefono, scorrimento della riga:** verso **sinistra** l'azione principale (Usa o Equipaggia / Disequipaggia), verso **destra** Modifica (apre la finestra dell'oggetto). Elimina resta nel menu "⋯", con conferma. Sotto la riga compare l'azione, più accesa oltre la soglia; parte al rilascio oltre 80 px, altrimenti la riga torna a posto. Senza azione da un lato la riga si muove appena. Lo scorrimento verticale della lista resta normale.
+
+**"Usa"**: un oggetto a cariche scala una carica, gli altri una unità di quantità, con Annulla. Gli effetti (es. "Ripristina 130 PF") sono nella descrizione e si applicano a mano.
+
+**Tiro dell'oggetto:** un oggetto equipaggiabile può essere legato a una **capacità del personaggio** o a una **caratteristica** (prova di sola caratteristica), dalla finestra in modifica.
+- Il **dado** nella riga apre il **pannello del tiro**, subito e senza tirare: il tiro lo fa l'utente dal pannello. Uguale su telefono. Da tastiera, **Spazio** sulla riga. Niente doppio clic.
+- Nel **registro dei tiri** il tiro si chiama "**Capacità (Oggetto)**", es. "Scassinare (Grimaldello)".
+- La capacità (o la caratteristica) si legge anche in fondo al dettaglio, piccola e tenue, col dado.
+- Sulla scheda di un altro il dado non c'è.
+- Capacità tolta al personaggio: l'oggetto resta, senza tiro.
+
+**Dettaglio:** valore (se c'è), descrizione, **note** (se ci sono), capacità o caratteristica del tiro (se c'è, discreta); in fondo a destra, solo icone, come in Capacità e Poteri: domanda al Master, **Modifica** (oro d'accento) ed **Elimina** (rosso).
+- Si apre e si chiude **subito** con un clic in un punto qualsiasi della riga, o con la freccia a destra; da tastiera con **Invio** sulla riga.
+- Icona cerchiabile, stellina, quantità, cariche, azione principale, dado e "⋯" restano indipendenti: il loro clic non apre il dettaglio. Neanche il clic che chiude una selezione di testo lo apre, e clic ripetuti in fretta non selezionano il testo.
+- Il clic dentro il dettaglio aperto non lo chiude.
+
+**Equipaggiato** (colonna laterale della scheda) elenca gli oggetti in uso con l'icona del loro tipo, di qualunque categoria. Vuoto: spiega come equipaggiare (clic sull'icona del tipo o sullo scudo nell'inventario).
+- Oggetto con un tiro: al passaggio la riga si evidenzia e compare il dado; il **clic** (o Invio / Spazio) apre il **pannello del tiro**, subito. Senza tiro, o sulla scheda di un altro, il clic non fa niente.
+- Menu **"⋯"** (anche col clic destro): **Disequipaggia** e **Vai all'oggetto**.
+- **Vai all'oggetto**: apre la linguetta Inventario e la lista scorre finché l'oggetto è in cima alla vista; ricerca e filtro restano se lo lasciano vedere, altrimenti si azzerano entrambi (ricerca vuota, "Tutto"). L'oggetto **lampeggia** tre volte; con il movimento ridotto del sistema, un'evidenziazione fissa che svanisce.
+
+**A portata di mano** (colonna laterale, sotto Equipaggiato): gli oggetti messi a portata di mano con la stellina o dal menu "⋯", di qualunque gruppo, con icona, nome, quantità ("× 4") o cariche (fulmine, bordo blu, rosse da scarico) in una pillola ben visibile, e il loro **Usa** (la stessa icona dell'inventario), così si usano da qualunque linguetta. Un oggetto finito resta, sbarrato. Vuoto: spiega come aggiungere (stellina o menu "⋯"). Come Equipaggiato, su telefono non c'è (la colonna laterale non si vede).
+
+**Ricerca e filtri** (Tutto, In uso, un filtro per gruppo) stanno sempre in vista sopra la lista: non sono "sticky", semplicemente scorre solo la lista sotto. La ricerca guarda nome, descrizione, note e valore.
+- Con del testo nella ricerca, i **gruppi senza risultati spariscono** dalla lista e dalle etichette laterali; le chip dei filtri restano tutte, così la barra non salta mentre si scrive.
+- Se non resta nessun gruppo (anche con un filtro di gruppo attivo) compare **"Nessun oggetto"**.
+- Su telefono sono **chiuse**: al loro posto un pulsante **Cerca** (lente) le apre e mette il cursore nella ricerca. Accanto alla ricerca la **X** le richiude senza azzerarle: da chiuse, accanto a Cerca, restano a vista la ricerca ("testo") e il filtro attivi, in pillole d'accento con la loro **X** che li toglie.
+
+**Etichette laterali.** A destra della lista c'è una colonna con un pulsante per gruppo: icona e numero di oggetti, con il nome al passaggio del mouse.
+- Il clic porta all'inizio del gruppo.
+- È acceso il gruppo che **si vede di più in proporzione alla sua altezza**; a pari percentuale, l'ultimo.
+- Con un filtro di gruppo attivo resta solo quel gruppo.
+- Su telefono la colonna non c'è: si scorre e basta.
+
+**Finestra dell'oggetto** (Aggiungi e Modifica, stessa finestra):
+- **Testa**: il **nome** come titolo (carattere dei titoli, linea tratteggiata sotto che si accende al fuoco). A destra la casella **In uso**, solo in modifica e se la categoria equipaggia (vedi "Caselle di spunta"): un oggetto nuovo nasce non equipaggiato.
+- **Proprietà**: un elenco con l'etichetta e la sua icona a sinistra e il valore a destra, una riga ciascuna, divise da linee sottili. Su telefono l'etichetta va sopra il valore.
+  - **Tipo** (obbligatorio): una **select con ricerca** (`SearchSelect` in `src/components/`) con i tipi raggruppati per categoria predefinita. A sinistra, attaccata al campo, c'è l'**icona dell'oggetto** (`ItemIconButton`): il clic apre la scelta dell'icona, con **Icona predefinita** (quella del tipo, col suo nome) in cima e sotto l'**IconPicker**. Un puntino d'accento segna l'icona personalizzata. L'icona scelta si vede ovunque compare l'oggetto (riga, Equipaggiato, A portata di mano, pannello del Master); se coincide con quella del tipo non si salva come personalizzata.
+  - **Categoria** (obbligatoria): select con ricerca con le tre fisse (Equipaggiamento, Consumabili, Varie), poi le **personalizzate** e, sempre in fondo, **Nuova categoria**.
+  - **Equipaggiabile** (obbligatorio): **Sì / No**. Si propone da solo finché non lo si sceglie a mano: dal **tipo** se lo dice (Armatura, Scudo, Spada, Arco → Sì; Pozione, Consumabile → No), altrimenti dalla **categoria fissa** (Equipaggiamento → Sì, Consumabili → No). Senza proposta (es. Anello in Varie o in una personalizzata) resta vuoto e **Aggiungi / Salva** restano disabilitati finché non si sceglie. Con No, "In uso" sparisce e l'oggetto si salva non in uso e senza tiro.
+  - **Tiro** (solo in modifica e se equipaggiabile): select con ricerca con le **capacità del personaggio** (A-Z) e, in fondo, le sei **caratteristiche**. Vuoto: "Nessuno". Con un tiro scelto, accanto compare una **X** che lo toglie.
+  - **Quantità**: il controllo dell'inventario, nello stile scelto nelle Impostazioni.
+  - **Cariche**: il controllo delle cariche dell'inventario (fulmine, bordo blu, "residue / totali"). Senza cariche è **tratteggiato** con "— / —" tenui: il + parte da 1, un clic su un numero lo fa scrivere. Appena c'è un numero diventa pieno e accanto compare una **X** che toglie le cariche. Abbassando il totale sotto le residue, le residue scendono al totale.
+  - **Valore**: testo libero ("5.000 mo", "($$)").
+- Sotto: **Descrizione** e **Note** (del giocatore, facoltative).
+- **Select con ricerca**: al clic si apre l'elenco con **Cerca…** in alto, che filtra per nome della voce o del gruppo, senza maiuscole né accenti; i gruppi senza risultati spariscono, e se non resta niente compare "Nessun risultato". La voce scelta ha la spunta. Tastiera: ↓ sul campo apre, ↑↓ scorrono, Invio sceglie, Esc chiude solo l'elenco. L'elenco sta sopra la finestra (popover), sotto il campo o sopra se in basso non c'è spazio.
+- **Tipo dedotto dal nome** (solo per un oggetto nuovo): mentre si scrive, la funzione `guessItemType` di `src/game/rules` sceglie il tipo, e il tipo preseleziona la sua categoria predefinita.
+  - Confronta l'inizio delle parole con le radici di ogni tipo, senza maiuscole né accenti: `pozion`, `anell`, `braccial`, `libr`, `mapp`, `letter`, `scud`, `spad`, `arco`/`archi`, `armatur`/`cuoio`/`maglia`…
+  - Se il nome ha più parole chiave, vince la prima che compare: "Pozione di Polvere di Corno di Unicorno" diventa Pozione.
+  - Appena l'utente sceglie un tipo a mano, il nome non lo cambia più; appena sceglie una categoria a mano, il tipo non la cambia più. In modifica né l'uno né l'altro: tipo e categoria restano quelli salvati finché non li si cambia.
+- **Aggiungi dal gruppo**: la categoria è già quella del gruppo da cui si aggiunge (Rune → Rune), e il tipo non la cambia.
+- **Se il nome non trova niente**, il tipo resta vuoto e **Aggiungi** resta disabilitato finché non se ne sceglie uno.
+- **Nuova categoria** ha lo stesso stile della finestra dell'oggetto: il **nome** come titolo, poi la proprietà **Icona** (il pulsante con l'icona apre la stessa scelta del Tipo, senza "Icona predefinita"; accanto, il nome italiano dell'icona). Appena salvata diventa la categoria dell'oggetto.
+- **IconPicker** (elenco in `src/game/data/items.ts`, `ITEM_ICON_GROUPS`), lo stesso per oggetti e categorie:
+  - 114 icone a tema fantasy, divise in gruppi: Armi e attrezzi, Gioielli, Pozioni e rimedi, Cibo e bevande, Magia e mistero, Elementi e cielo, Scritti, Viaggio, Contenitori e tesori, Natura e creature, Altro;
+  - ogni icona ha un **nome italiano** ("Incudine", "Lapide"), che compare al passaggio del mouse;
+  - sopra la griglia, **Cerca icona…** è discreta (solo la lente e una linea sotto, d'accento al fuoco) e filtra per nome italiano o inglese, senza maiuscole né accenti; i gruppi senza risultati spariscono, e se non resta niente compare "Nessuna icona";
+  - la ricerca resta ferma in alto, scorrono solo i gruppi.
+
+**Modificare una categoria personalizzata**: nell'intestazione del suo gruppo, a sinistra di **Aggiungi**, c'è **Modifica**: stessa pillola di Aggiungi ma contornata (bordo e testo d'accento, sfondo del riquadro, che si vela d'accento al passaggio), perché è l'azione secondaria. Apre la stessa finestra di Nuova categoria (nome, icona) con in più **Elimina**, che chiede conferma ("Eliminare la categoria e i suoi N oggetti?") ed elimina la categoria con tutti i suoi oggetti. I tre gruppi fissi non hanno Modifica.
 
 ### 5. Diario
 - Raggruppato per **capitolo** e filtrabile per **tipo** (preghiera, appunto, cose da fare, acquisti…).
@@ -192,16 +314,23 @@ In fondo alla pagina, sempre a vista (scorre solo il contenuto sopra), **Riprist
 
 ### Stili della quantità
 
+Valgono anche per le **cariche** degli oggetti (con "residue / totali" al centro e, da scarico, cestino e Ricarica al posto di − e +).
+
+**Quantità e cariche si distinguono** dal segno davanti al numero e dal bordo:
+- quantità: **×** davanti al numero, bordo normale;
+- cariche: **fulmine** blu (colore del Mana) davanti al numero e **bordo blu**, senza sfondo; da scarico bordo e numeri rossi e fulmine spento. Nello stile B, che non ha contorno, il colore va sui cerchi di − e +.
+
 Uguale in tutti gli stili:
 - **separatore delle migliaia** (20.000);
 - **colonna a larghezza fissa e numero allineato a destra**, con cifre di uguale larghezza: niente si sposta quando cambia il numero di cifre;
+- la colonna della quantità è pensata per **3 cifre** (A 110 px, B 100, C 78, D 92). Le cariche hanno una colonna un po' più larga (A 140 px, B 124, C 108, D 136) per "residue / totali". Il numero usa tutto lo spazio che ha: resta grande finché entra, altrimenti **rimpicciolisce quanto basta** per entrare nella colonna;
 - un clic sul numero lo fa **scrivere** (i punti delle migliaia sono ammessi): Invio conferma, Esc annulla, le frecce ↑↓ cambiano il valore mentre si scrive;
 - **scatti grandi**: Maiusc+clic su −/+ cambia di 10, Ctrl+clic di 100 (anche con le frecce mentre si scrive).
 
 | Stile | Aspetto | Note |
 |---|---|---|
-| **A · Pillola unica** (predefinito) | `[− │ 20.000 │ +]` in un solo contorno | tutto sempre a vista |
-| **B · −/+ al passaggio** | "× 20.000"; − e + in cerchi (icone centrate) ai lati quando il mouse è sulla riga o il controllo ha il focus | su schermi touch i −/+ sono sempre visibili |
+| **A · Pillola unica** (predefinito) | `[− │ × 20 │ +]` in un solo contorno | tutto sempre a vista |
+| **B · −/+ al passaggio** | "× 20" senza contorno; − e + in cerchi (icone centrate) ai lati quando il mouse è sulla riga o il controllo ha il focus | su schermi touch i −/+ sono sempre visibili |
 | **C · Frecce verticali** | casella con ▲▼ impilate sul bordo destro, come nei fogli di calcolo | la più stretta |
 | **D · Maniglia** | maniglia ↔ a sinistra del numero: trascinando cambia di 1 ogni 6 px (Maiusc ×10, Ctrl ×100) | niente −/+; il numero si scrive col clic |
 
@@ -270,7 +399,7 @@ Il Master modifica la scheda di un giocatore come il giocatore stesso (clic sui 
 
 - **Domande in attesa** (incluse le preghiere), con notifica.
 - **Tiri del gruppo** in tempo reale.
-- **Riepilogo personaggi**: PF attuali/massimi, **armi e armature equipaggiate**, risorse (Mana / Spirito / Mente / Anima).
+- **Riepilogo personaggi**: PF attuali/massimi, **oggetti in uso** (con l'icona del loro tipo), risorse (Mana / Spirito / Mente / Anima).
 - **Campagna**: nome e descrizione, modificabili.
 - **Membri**:
   - **Richieste** in attesa: nome, ruolo richiesto, data; pulsanti Accetta / Rifiuta. Si vedono solo qui, senza avvisi in home.
@@ -302,7 +431,7 @@ src/
     dice/          lanciatore e registro
     compendium/    compendio
     master/        pannello Master
-  components/      componenti comuni (bottoni, input, barre, finestre, Checkbox)
+  components/      componenti comuni (bottoni, input, barre, finestre, Checkbox, SearchSelect, ActionMenu)
   styles/          LESS: variabili tema, mixin, stili globali
 ```
 

@@ -1,0 +1,25 @@
+// Altezza animata con le righe della griglia: da 0fr (chiuso) a 1fr (altezza del contenuto)
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  // Ease-out marcato (cubic): parte veloce e si posa piano
+  transition: grid-template-rows 0.16s cubic-bezier(0.33, 1, 0.68, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.expanded {
+  grid-template-rows: 1fr;
+}
+
+// Durante il movimento il contenuto si ritaglia; aperto e fermo no (i bordi del focus restano interi)
+.inner {
+  min-height: 0;
+  overflow: hidden;
+
+  .settled > & {
+    overflow: visible;
+  }
+}

@@ -194,6 +194,18 @@
   }
 }
 
+// Linguetta che scorre al suo interno (inventario): niente scorrimento né spazio in fondo qui
+.panel-fixed {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+
+  @media @bp-mobile {
+    padding-bottom: 0;
+  }
+}
+
 .badge {
   display: inline-block;
   min-width: 18px;

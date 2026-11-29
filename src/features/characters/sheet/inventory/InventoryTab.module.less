@@ -1,21 +1,105 @@
 @import '../../../../styles/tokens.less';
 
+// Durata dei passaggi del mouse in tutto l'inventario
+@hover-time: 0.3s;
+
+// Ricerca e filtri restano fissi in alto: scorre solo la lista, con le etichette dei gruppi a destra
 .tab {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: @space-5;
+  gap: @space-3;
 }
 
 .toolbar {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: @space-2;
+
+  // Telefono: chiusa finché non si tocca Cerca
+  @media @bp-mobile {
+    display: none;
+
+    &.tools-open {
+      display: flex;
+    }
+  }
+}
+
+.search-row {
+  flex: 1 1 200px;
+  display: flex;
+  gap: @space-2;
+  min-width: 0;
 }
 
 input.search {
-  flex: 1 1 200px;
+  flex: 1;
+  min-width: 0;
   width: auto;
+}
+
+// Apre e chiude ricerca e filtri: solo su telefono (button.: più forte di .btn)
+.tools-closed,
+button.tools-close {
+  display: none;
+}
+
+// Da chiusi: Cerca e, accanto, la ricerca e il filtro attivi (✕ = toglie)
+.active-tool {
+  .chip-active();
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 8px 4px 12px;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media @bp-mobile {
+  .tools-closed {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  button.tools-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  button.tools-close {
+    flex: none;
+    display: grid;
+  }
 }
 
 .chips {
@@ -37,6 +121,10 @@ input.search {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  transition:
+    border-color @hover-time,
+    background @hover-time,
+    color @hover-time;
 
   &:hover {
     border-color: var(--accent);
@@ -50,54 +138,289 @@ input.search {
   color: var(--accent-contrast);
 }
 
-.group {
+.body {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  flex-direction: column;
+  gap: @space-2;
 }
 
+.list {
+  flex: 1;
+  min-width: 0;
+  position: relative; // riferimento di offsetTop per portare un gruppo in cima
+  display: flex;
+  flex-direction: column;
+  gap: @space-6;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: @list-pad-top 4px 88px 0; // in alto il nastro del primo gruppo, in fondo il dado flottante
+  scrollbar-width: thin;
+  scrollbar-color: var(--frame) transparent;
+
+  @media @bp-mobile {
+    padding-bottom: 40px;
+  }
+}
+
+// Etichette dei gruppi: icona e numero di oggetti, acceso il gruppo più visibile
+.rail {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  // Telefono: troppo stretto, si scorre e basta
+  @media @bp-mobile {
+    display: none;
+  }
+}
+
+.rail-button {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid transparent;
+  border-radius: @radius-sm;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    border-color @hover-time,
+    background @hover-time,
+    color @hover-time;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover {
+    border-color: var(--border);
+    color: var(--text);
+  }
+}
+
+.rail-active {
+  .rail-button();
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent-strong);
+  }
+}
+
+.rail-count {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+// Gruppo: riquadro della scheda, con il nome sul nastro e i pulsanti appoggiati al bordo superiore.
+// Il bordo superiore lo disegna .group-top, che scorrendo resta in alto.
+.group {
+  .sheet-box();
+  display: flex;
+  flex-direction: column;
+  padding: 0 @space-2 @space-2;
+  border-top: 0;
+}
+
+// Dove si ferma la cima scorrendo (px dalla cima della lista), quanto è alta (bordo compreso)
+// e la sfumatura sotto. Come STICKY_TOP e TOP_HEIGHT (cima + sfumatura) in InventoryTab.tsx.
+@list-pad-top: 18px;
+// Dove sta da ferma: scorrendo non si sposta
+@top-sticky: @list-pad-top;
+@top-height: 14px;
+@top-fade: 10px;
+
+// Cima del riquadro: bordo superiore, angoli arrotondati, borchie e filetto interno, come .sheet-box().
+// Da ferma coincide con la cima del riquadro; scorrendo resta in alto finché c'è il gruppo e le righe ci passano sotto.
+.group-top {
+  position: sticky;
+  // Lo sticky si misura dentro lo spazio in alto della lista: per fermarsi a @top-sticky dal bordo lo si toglie
+  top: calc(@top-sticky - @list-pad-top);
+  z-index: 3;
+  flex: none;
+  height: @top-height;
+  // Larga quanto il riquadro: copre il padding (8px) e i bordi laterali (1px).
+  // Da ferma cima + margine = i 25px (bordo compreso) che il riquadro aveva sopra le righe.
+  margin: 0 calc(-@space-2 - 1px) (25px - @top-height);
+  border: 1px solid var(--frame);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  background:
+    radial-gradient(circle at 7px 7px, var(--frame) 2.6px, transparent 3.2px) top left / 14px 14px no-repeat,
+    radial-gradient(circle at 7px 7px, var(--frame) 2.6px, transparent 3.2px) top right / 14px 14px no-repeat,
+    linear-gradient(var(--frame-soft), var(--frame-soft)) top / 100% 4px no-repeat,
+    linear-gradient(var(--frame-soft), var(--frame-soft)) left / 4px 100% no-repeat,
+    linear-gradient(var(--frame-soft), var(--frame-soft)) right / 4px 100% no-repeat,
+    var(--grain),
+    var(--surface);
+
+  // Sopra il bordo e fuori dagli angoli arrotondati, lo sfondo della lista: le righe salite oltre la cima
+  // e i bordi laterali del riquadro sotto non si vedono
+  &::before {
+    content: '';
+    position: absolute;
+    // Dal bordo esterno (il riferimento è l'interno del bordo) fin sotto gli angoli
+    top: calc(-1px - @top-sticky);
+    left: -1px;
+    right: -1px;
+    height: @top-sticky + 5px;
+    background: var(--grain), var(--surface);
+    mask:
+      linear-gradient(#000, #000) top / 100% @top-sticky no-repeat,
+      radial-gradient(circle at 5px 5px, transparent 5px, #000 5.5px) bottom left / 5px 5px no-repeat,
+      radial-gradient(circle at 0 5px, transparent 5px, #000 5.5px) bottom right / 5px 5px no-repeat;
+    pointer-events: none;
+  }
+
+  // Sotto, tra i filetti: le righe che passano sotto la cima sfumano invece di tagliarsi
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 4px;
+    right: 4px;
+    height: @top-fade;
+    background: var(--grain), var(--surface);
+    mask: linear-gradient(#000, transparent);
+    pointer-events: none;
+  }
+}
+
+// Nastro e pulsanti: come sempre, sul bordo superiore
 .group-header {
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 14px;
+  transform: translateY(-55%);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: @space-3;
-  padding: 0 @space-2 4px;
-  border-bottom: 2px solid var(--frame);
 
   h3 {
-    font-size: 15px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
+    .sheet-caption();
+    position: static;
+    transform: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
   }
 
-  // "Aggiungi": stessa pillola delle altre sezioni
+  // Pillole opache, così il bordo del riquadro non le attraversa
   :global(.btn) {
-    padding: 3px 12px;
+    padding: 2px 12px;
     border-radius: 999px;
     font-size: 13px;
     font-weight: 700;
+    background-color: var(--surface);
+  }
+
+  :global(.btn--primary) {
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
   }
 }
 
-.count {
-  margin-left: 4px;
-  font-family: @font-body;
-  font-size: 13px;
-  color: var(--text-muted);
+.group-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
 }
 
-.list {
+.group-actions {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+.count {
+  font-family: @font-body;
+  font-size: 12px;
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+
+// Righe staccate fra loro
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+// Righe alterne velate e riga sotto il puntatore evidenziata: è chiaro a chi appartengono i controlli
 .item {
-  border-bottom: 1px solid var(--frame-soft);
+  // La stessa linea delle righe di Capacità e Poteri, sul bordo della riga
+  border-bottom: 1px solid color-mix(in srgb, var(--frame-soft) 55%, transparent);
+  border-radius: @radius-sm;
+  transition: background @hover-time;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:nth-child(even) {
+    background: color-mix(in srgb, var(--text) 3.5%, transparent);
+  }
+
+  .row-lit({
+    background: var(--accent-soft);
+  });
 }
 
-.equipped-item {
-  background: linear-gradient(90deg, var(--accent-soft), transparent 60%);
+// In uso: velo d'accento sfumato da sinistra, su uno strato a parte. Al passaggio del puntatore
+// lo strato svanisce mentre entra il colore del passaggio: una sfumatura non si può animare verso un
+// colore pieno, e cambiando lo sfondo della riga si vedeva un lampo scuro.
+.item.equipped-item {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent-soft), transparent 60%);
+    pointer-events: none;
+    transition: opacity @hover-time;
+  }
+
+  .row-lit({
+    &::before {
+      opacity: 0;
+    }
+  });
+}
+
+// Più specifica delle righe alterne, meno del passaggio del puntatore: in uso conta solo il velo
+.item.equipped-item@{row-unlit} {
+  background-color: transparent;
 }
 
 .depleted .name {
@@ -105,34 +428,84 @@ input.search {
   text-decoration: line-through;
 }
 
-.row {
-  display: flex;
-  align-items: stretch;
+// Contenitore dello scorrimento su telefono: la riga scorre, sotto compare l'azione
+.swipe {
+  position: relative;
+  overflow: hidden;
+  border-radius: @radius-sm;
 }
 
-// nome · in uso · quantità · cariche · valore · usa
+.row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  // Lo scorrimento verticale resta al browser, quello orizzontale è della riga
+  touch-action: pan-y;
+  transition: transform 0.2s ease-out;
+
+  // Mentre scorre copre l'azione sotto
+  .swiping & {
+    background: var(--surface);
+  }
+}
+
+.swipe-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  font-weight: 700;
+  font-size: 14px;
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+// Verso sinistra: azione principale, scritta a destra
+.swipe-back-primary {
+  justify-content: flex-end;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+// Verso destra: Modifica, scritta a sinistra
+.swipe-back-edit {
+  justify-content: flex-start;
+  background: var(--surface-2);
+  color: var(--accent-strong);
+}
+
+// Oltre la soglia: al rilascio parte
+.swipe-armed {
+  opacity: 1;
+}
+
+// nome · quantità · cariche · azioni (Equipaggia / Disequipaggia e Usa, affiancati)
 .cells {
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px 104px 84px minmax(60px, 120px) 56px;
+  grid-template-columns: minmax(0, 1fr) var(--qty-w, 110px) var(--charges-w, 140px) auto;
   align-items: center;
   gap: @space-3;
   padding: 7px @space-2;
+  border-radius: @radius-sm;
+  // Clic sulla riga = dettaglio
+  cursor: pointer;
+  touch-action: manipulation;
 
-  @media (max-width: 1280px) {
-    grid-template-columns: minmax(0, 1fr) 64px 104px 84px 56px;
-
-    .value {
-      display: none;
-    }
+  // Il bordo del focus va dentro la riga: il contenitore dello scorrimento (.swipe) taglia ciò che esce
+  &:focus-visible {
+    outline-offset: -2px;
   }
 
+  // Telefono: nome, poi quantità e azioni; le cariche (se ci sono) su una riga loro
   @media @bp-mobile {
-    grid-template-columns: auto 1fr auto auto;
+    grid-template-columns: var(--qty-w, 110px) 1fr;
     grid-template-areas:
-      'name name name name'
-      'equip charges qty use';
+      'name name'
+      'qty actions'
+      'charges charges';
     gap: 6px @space-2;
     padding: 8px 4px;
 
@@ -149,9 +522,124 @@ input.search {
   min-width: 0;
 }
 
-.slot-icon {
+// Icona del tipo: stesso posto per tutti; cerchiata se equipaggiato, stellina se a portata di mano
+.icon,
+.icon-equippable,
+.icon-equipped {
+  position: relative;
   flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  background: transparent;
   color: var(--accent);
+
+  svg:first-child {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+.icon-equippable,
+.icon-equipped {
+  cursor: pointer;
+  transition:
+    border-color @hover-time,
+    background @hover-time;
+}
+
+// Si può equipaggiare: il cerchio si accenna al passaggio
+.icon-equippable:hover {
+  border-color: var(--frame);
+  border-style: dashed;
+}
+
+.icon-equipped {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+
+  &:hover {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+}
+
+// Icona + stellina sull'angolo (due pulsanti distinti)
+.icon-slot {
+  position: relative;
+  flex: none;
+  display: grid;
+}
+
+// Stellina "a portata di mano": piccola, senza sfondo; area di clic più ampia del disegno
+.at-hand-on,
+.at-hand-off {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    opacity @hover-time,
+    color @hover-time;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.at-hand-on {
+  color: var(--accent-strong);
+
+  svg {
+    fill: currentColor;
+  }
+
+  &:hover {
+    color: var(--text-muted);
+  }
+}
+
+// Vuota: compare solo passando sulla riga (o col fuoco); su telefono si usa il menu
+.at-hand-off {
+  color: var(--text-muted);
+  opacity: 0;
+
+  .item:hover &,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  &:hover {
+    color: var(--accent-strong);
+  }
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+// Nome e tipo: affiancati nella cella; su telefono il tipo va a capo sotto il nome
+.title {
+  display: contents;
+
+  @media @bp-mobile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    min-width: 0;
+  }
 }
 
 .name {
@@ -163,116 +651,48 @@ input.search {
   hyphens: auto;
 }
 
-.slot {
+.kind {
   flex: none;
   .sheet-label();
 }
 
-// Interruttore "In uso"
+// Azioni della riga, tre posti fissi a icona: dado del tiro, azione principale, "⋯" (RowActions)
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+
+  @media @bp-mobile {
+    grid-area: actions;
+  }
+}
+
+// Usa, Equipaggia, Disequipaggia (rossiccio): icone in un riquadro pieno
+.use,
+.use-charges,
 .equip-off,
 .equip-on {
-  padding: 3px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-
-  @media @bp-mobile {
-    grid-area: equip;
-  }
-}
-
-.equip-on {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-contrast);
-}
-
-.qty {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  font-size: 16px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-
-  > button {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    background: var(--surface);
-    color: var(--text-soft);
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    &:disabled {
-      opacity: 0.35;
-      cursor: default;
-    }
-  }
-
-  @media @bp-mobile {
-    grid-area: qty;
-  }
-}
-
-.charges {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-variant-numeric: tabular-nums;
-  font-size: 14px;
-  color: var(--text-soft);
-
-  small {
-    .sheet-label();
-    font-size: 9px;
-  }
-
-  b {
-    color: var(--text);
-    font-size: 16px;
-  }
-
-  @media @bp-mobile {
-    grid-area: charges;
-    flex-direction: row;
-    gap: 6px;
-    justify-content: flex-start;
-  }
-}
-
-.value {
-  font-size: 13px;
-  color: var(--c-gold);
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.use {
-  padding: 5px 0;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: @row-action-size;
+  height: @row-action-size;
+  padding: 0;
   border: 1px solid var(--accent);
   border-radius: @radius-sm;
   background: var(--accent-soft);
   color: var(--accent-strong);
-  font: inherit;
-  font-weight: 700;
   cursor: pointer;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+  transition:
+    border-color @hover-time,
+    background @hover-time,
+    color @hover-time;
 
   &:hover:not(:disabled) {
     background: var(--accent);
@@ -288,8 +708,97 @@ input.search {
   }
 
   @media @bp-mobile {
-    grid-area: use;
-    padding: 5px 14px;
+    width: @row-action-size-mobile;
+    height: @row-action-size-mobile;
+  }
+}
+
+.equip-on {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+
+  &:hover:not(:disabled) {
+    background: var(--danger);
+    color: var(--accent-contrast);
+  }
+}
+
+// Usa di un oggetto a cariche: fulmine in blu, come il controllo delle cariche
+.use-charges {
+  border-color: var(--c-mana);
+  background: color-mix(in srgb, var(--c-mana) 14%, transparent);
+  color: var(--c-mana);
+
+  &:hover:not(:disabled) {
+    background: var(--c-mana);
+    color: var(--accent-contrast);
+  }
+}
+
+// Quantità: il controllo (stile dalle Impostazioni) riempie la sua colonna
+.qty {
+  display: flex;
+  min-width: 0;
+
+  @media @bp-mobile {
+    grid-area: qty;
+  }
+}
+
+// Cariche: stesso controllo della quantità, con residue / totali
+.charges {
+  display: flex;
+  min-width: 0;
+
+  @media @bp-mobile {
+    grid-area: charges;
+    width: var(--charges-w, 140px);
+
+    // Oggetto senza cariche: niente riga in più
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+// Note del giocatore, sotto la descrizione
+.detail-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  small {
+    .sheet-label();
+  }
+}
+
+// Valore, in cima al dettaglio
+.detail-value {
+  color: var(--c-gold);
+  font-weight: 600;
+
+  small {
+    .sheet-label();
+    margin-right: 4px;
+  }
+}
+
+// Tiro legato (capacità o caratteristica): discreto, in fondo al dettaglio
+.detail-roll {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 13px;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  small {
+    .sheet-label();
   }
 }
 
@@ -301,21 +810,32 @@ input.search {
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
+  transition: color @hover-time;
+  .row-expand-square();
 
-  &:hover {
+  // Sul bordo destro della riga: il focus dentro, se no .swipe lo taglia
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  // Si illumina su tutto ciò che apre il dettaglio: la freccia e la riga, tranne i suoi controlli
+  &:hover,
+  .row:has(.cells:hover):not(:has(.cells :is(button, input, select, textarea, a, label, [role='slider'], [role='button']):hover)) &,
+  .row:has(.cells:focus-visible) & {
     color: var(--text);
-    background: var(--surface-2);
   }
 }
 
 .detail {
+  // Sopra il velo di un oggetto in uso (::before della riga)
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: @space-2;
   margin: 0 @space-2 @space-3;
   padding: @space-3;
   border-left: 3px solid var(--frame);
-  border-radius: 0 @radius-sm @radius-sm 0;
+  border-radius: @radius-sm;
   background: var(--surface-2);
   font-size: 14.5px;
 
@@ -333,15 +853,100 @@ input.search {
 }
 
 .detail-actions {
-  display: flex;
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
+  margin-left: auto;
+
+  // Icone un po' più grandi di quelle dei bottoni (16px)
+  :global(.btn--square) {
+    width: 30px;
+    height: 30px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+// Modifica: oro d'accento, come le altre azioni dell'inventario (Elimina resta rosso)
+.detail-actions :global(.btn).edit {
+  color: var(--accent-strong);
 }
 
 .empty {
   margin: @space-2;
 }
 
-// Aperta: riga e dettaglio sono una scheda sola
-.item-open {
-  .open-item();
+// Raggiunto da "Vai all'oggetto" (Equipaggiato): un velo d'accento sopra la riga lampeggia tre volte.
+// Si accende e si spegne sopra lo sfondo della riga (in uso, alterna…), che non cambia: niente stacco alla fine.
+// Con movimento ridotto: un'evidenziazione fissa che svanisce.
+.item.flash {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    animation: item-flash 1.8s ease-in-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: item-fade 2.4s ease-out;
+    }
+  }
+}
+
+@keyframes item-flash {
+  0%,
+  33%,
+  66% {
+    opacity: 1;
+  }
+
+  16%,
+  50%,
+  83%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes item-fade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+// Riordina: tastino tondo con la sola icona, a destra di Aggiungi
+.group-actions :global(.btn).sort {
+  width: 26px;
+  padding: 0;
+  justify-content: center;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// Modifica della categoria: stessa pillola di Aggiungi, ma contornata (azione secondaria)
+.group-actions :global(.btn).outlined {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  transition:
+    background 0.3s,
+    color 0.3s;
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
+  }
 }

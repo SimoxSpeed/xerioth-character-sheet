@@ -22,6 +22,10 @@
 @bp-sheet-narrow: ~'(max-width: 1099px)';
 @bp-sheet-wide: ~'(min-width: 1100px)';
 
+// Azioni a icona nelle righe delle liste della scheda (dado, "⋯", Usa…)
+@row-action-size: 30px;
+@row-action-size-mobile: 36px;
+
 .card() {
   background: var(--grain), var(--surface);
   border: 1px solid var(--border);
@@ -96,6 +100,52 @@
   height: 20px;
   color: var(--c-edit);
   stroke-width: 3;
+}
+
+// Riga di una lista della scheda (Inventario, Capacità, Poteri) evidenziata: sotto il puntatore, col focus
+// da tastiera dentro o col suo menu "⋯" aperto. Non col focus lasciato da un clic del mouse: la riga
+// resterebbe accesa dopo che il puntatore se n'è andato.
+.row-lit(@rules) {
+  &:hover,
+  &:has(:focus-visible),
+  &:has([aria-haspopup='menu'][aria-expanded='true']) {
+    @rules();
+  }
+}
+
+// Il contrario di .row-lit(), da attaccare a un selettore: .riga@{row-unlit} { … }
+@row-unlit: ~':not(:hover):not(:has(:focus-visible)):not(:has([aria-haspopup="menu"][aria-expanded="true"]))';
+
+// Freccia del dettaglio di una riga: cliccabile per tutta l'altezza, ma al passaggio si accende
+// solo un quadrato come quello del "⋯" (niente passaggio sui telefoni: resterebbe acceso dopo il tocco)
+.row-expand-square() {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    width: @row-action-size;
+    height: @row-action-size;
+    translate: -50% -50%;
+    border: 1px solid transparent;
+    border-radius: @radius-sm;
+    transition:
+      border-color 0.3s,
+      background 0.3s;
+  }
+
+  @media (hover: hover) {
+    &:hover::before {
+      border-color: var(--border);
+      background: var(--surface-2);
+    }
+  }
 }
 
 // Elemento "tirabile": tocco = tiro, pressione lunga = opzioni

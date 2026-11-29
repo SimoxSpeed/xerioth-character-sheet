@@ -5,7 +5,14 @@ import {
   powerSections,
   quickCastPercent,
   scaleLeadingNumber,
+  canUseItem,
   consumeItemPatch,
+  guessItemType,
+  hasCharges,
+  isDischarged,
+  suggestedEquippable,
+  rechargeItemPatch,
+  alphabeticalSortOrders,
 } from '.'
 import type { ClassDefinition } from '../catalog'
 
@@ -72,14 +79,127 @@ describe('costo e Lancio Rapido', () => {
 })
 
 describe('inventario: pulsante Usa', () => {
-  it('scala prima le cariche residue', () => {
-    expect(consumeItemPatch({ quantity: 4, charges_remaining: 11 })).toEqual({ charges_remaining: 10 })
+  it('un oggetto a cariche scala una carica, non la quantità', () => {
+    // Anello Muro di Fuoco
+    expect(consumeItemPatch({ quantity: 1, charges_remaining: 3, charges_total: 7 })).toEqual({ charges_remaining: 2 })
+    expect(consumeItemPatch({ quantity: 4, charges_remaining: 11, charges_total: null })).toEqual({ charges_remaining: 10 })
   })
   it('senza cariche scala la quantità', () => {
-    expect(consumeItemPatch({ quantity: 5, charges_remaining: null })).toEqual({ quantity: 4 })
+    expect(consumeItemPatch({ quantity: 5, charges_remaining: null, charges_total: null })).toEqual({ quantity: 4 })
   })
   it('niente da consumare', () => {
-    expect(consumeItemPatch({ quantity: 2, charges_remaining: 0 })).toBeNull()
-    expect(consumeItemPatch({ quantity: 0, charges_remaining: null })).toBeNull()
+    expect(consumeItemPatch({ quantity: 2, charges_remaining: 0, charges_total: 7 })).toBeNull()
+    // Totale senza residue (Anello di Teletrasporto): scarico, la quantità non si tocca
+    expect(consumeItemPatch({ quantity: 1, charges_remaining: null, charges_total: 1 })).toBeNull()
+    expect(consumeItemPatch({ quantity: 0, charges_remaining: null, charges_total: null })).toBeNull()
+  })
+  it('compare per i tipi che si consumano e per gli oggetti a cariche, in qualunque categoria', () => {
+    const plain = { charges_remaining: null, charges_total: null }
+    const charged = { charges_remaining: 3, charges_total: 7 }
+    expect(canUseItem({ item_type: 'pozione', ...plain })).toBe(true)
+    expect(canUseItem({ item_type: 'consumabile', ...plain })).toBe(true)
+    expect(canUseItem({ item_type: 'oggetto', ...plain })).toBe(false)
+    expect(canUseItem({ item_type: 'spada', ...plain })).toBe(false)
+    expect(canUseItem({ item_type: 'anello', ...charged })).toBe(true)
+    expect(canUseItem({ item_type: 'oggetto', ...charged })).toBe(true)
+  })
+})
+
+describe('inventario: oggetto scarico e Ricarica', () => {
+  it('scarico solo se ha cariche e nessuna residua', () => {
+    // Anello di Tarooth 0/7
+    expect(isDischarged({ charges_remaining: 0, charges_total: 7 })).toBe(true)
+    expect(isDischarged({ charges_remaining: null, charges_total: 1 })).toBe(true)
+    expect(isDischarged({ charges_remaining: 3, charges_total: 7 })).toBe(false)
+    expect(isDischarged({ charges_remaining: null, charges_total: null })).toBe(false)
+  })
+  it('Ricarica riporta le residue al totale', () => {
+    expect(rechargeItemPatch({ charges_remaining: 0, charges_total: 7 })).toEqual({ charges_remaining: 7 })
+  })
+  it('senza totale non c\'è niente da ricaricare in automatico', () => {
+    expect(rechargeItemPatch({ charges_remaining: 0, charges_total: null })).toBeNull()
+  })
+})
+
+describe('inventario: tipo dedotto dal nome', () => {
+  it('riconosce i nomi dell\'inventario di Omnia', () => {
+    expect(guessItemType('Spada elfica +5')).toBe('spada')
+    expect(guessItemType("Arco lungo Vena D'Oro / Scacciadrider +5")).toBe('arco')
+    expect(guessItemType('Cuoio Rinf. +5')).toBe('armatura')
+    expect(guessItemType('Maglia di Mithril')).toBe('armatura')
+    expect(guessItemType('POZIONI FRATTURA +2')).toBe('pozione')
+    expect(guessItemType('Anello Muro di Fuoco')).toBe('anello')
+    expect(guessItemType('Bracciale Vita (+100 HP)')).toBe('bracciale')
+    expect(guessItemType('Libro sulle semi-divinità')).toBe('libro')
+    expect(guessItemType('Mappa della città di Kadesh')).toBe('mappa')
+    expect(guessItemType('Lettera Seenna')).toBe('lettera')
+    expect(guessItemType('UNGUENTI')).toBe('consumabile')
+    expect(guessItemType('Talismano Lumen')).toBe('oggetto_magico')
+  })
+  it('vince la prima parola che corrisponde', () => {
+    expect(guessItemType('Pozione di Polvere di Corno di Unicorno')).toBe('pozione')
+    expect(guessItemType('Anello dello Scudo')).toBe('anello')
+  })
+  it('conta solo l\'inizio delle parole, senza accenti né maiuscole', () => {
+    expect(guessItemType('Ritratto di Marco')).toBeNull()
+    expect(guessItemType('Equilibrio')).toBeNull()
+    expect(guessItemType('SCUDO DI QUERCIA')).toBe('scudo')
+  })
+  it('null se il nome non dice niente', () => {
+    expect(guessItemType('Collana Avverti Pericolo')).toBeNull()
+    expect(guessItemType('')).toBeNull()
+  })
+})
+
+describe('inventario: Equipaggiabile proposto', () => {
+  it('dal tipo, quando lo dice, in qualunque categoria', () => {
+    expect(suggestedEquippable('spada', 'misc')).toBe(true)
+    expect(suggestedEquippable('armatura', null)).toBe(true)
+    expect(suggestedEquippable('pozione', 'equipment')).toBe(false)
+  })
+  it('altrimenti dalla categoria fissa', () => {
+    expect(suggestedEquippable('anello', 'equipment')).toBe(true)
+    expect(suggestedEquippable('oggetto', 'consumable')).toBe(false)
+  })
+  it("senza informazioni: sceglie l'utente", () => {
+    expect(suggestedEquippable('oggetto_magico', 'misc')).toBeNull()
+    expect(suggestedEquippable('anello', null)).toBeNull()
+    expect(suggestedEquippable(null, null)).toBeNull()
+  })
+  it('cariche', () => {
+    expect(hasCharges({ charges_remaining: 3, charges_total: 7 })).toBe(true)
+    expect(hasCharges({ charges_remaining: null, charges_total: 1 })).toBe(true)
+    expect(hasCharges({ charges_remaining: null, charges_total: null })).toBe(false)
+  })
+})
+
+describe('inventario: riordino alfabetico', () => {
+  const items = [
+    { id: 'a', name: 'Spada elfica +5', equipped: true, sort_order: 3 },
+    { id: 'b', name: 'anello', equipped: false, sort_order: 7 },
+    { id: 'c', name: 'Arco corto', equipped: false, sort_order: 10 },
+    { id: 'd', name: 'Àscia', equipped: false, sort_order: 12 },
+    { id: 'e', name: 'Maglia di Mithril', equipped: true, sort_order: 20 },
+  ]
+  const ids = (rows: { id: string }[]) => rows.map((r) => r.id)
+
+  it('A-Z: in uso in cima (A-Z tra loro), poi gli altri; maiuscole e accenti non contano', () => {
+    expect(ids(alphabeticalSortOrders(items, 'asc'))).toEqual(['e', 'a', 'b', 'c', 'd'])
+  })
+
+  it('Z-A: in uso sempre in cima', () => {
+    expect(ids(alphabeticalSortOrders(items, 'desc'))).toEqual(['a', 'e', 'd', 'c', 'b'])
+  })
+
+  it('riusa i sort_order del gruppo, in ordine crescente', () => {
+    expect(alphabeticalSortOrders(items, 'asc').map((r) => r.sort_order)).toEqual([3, 7, 10, 12, 20])
+  })
+
+  it('numeri nel nome in ordine naturale', () => {
+    const potions = [
+      { id: 'p10', name: 'Pozione +10', equipped: false, sort_order: 1 },
+      { id: 'p2', name: 'Pozione +2', equipped: false, sort_order: 2 },
+    ]
+    expect(ids(alphabeticalSortOrders(potions, 'asc'))).toEqual(['p2', 'p10'])
   })
 })

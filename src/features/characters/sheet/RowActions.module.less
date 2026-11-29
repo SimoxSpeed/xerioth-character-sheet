@@ -1,0 +1,58 @@
+@import '../../../styles/tokens.less';
+
+@hover-time: 0.3s;
+
+.slot {
+  flex: none;
+  width: @row-action-size;
+
+  @media @bp-mobile {
+    width: @row-action-size-mobile;
+  }
+}
+
+.more {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: @row-action-size;
+  height: @row-action-size;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: @radius-sm;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    border-color @hover-time,
+    background @hover-time,
+    color @hover-time;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  @media @bp-mobile {
+    width: @row-action-size-mobile;
+    height: @row-action-size-mobile;
+  }
+}
+
+.dice {
+  .more();
+  color: var(--accent);
+
+  &:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}

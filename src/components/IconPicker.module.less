@@ -1,0 +1,111 @@
+@import '../styles/tokens.less';
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: @space-2;
+}
+
+// Ricerca discreta: niente riquadro, solo la lente e una linea che si accende al fuoco
+.search {
+  display: flex;
+  align-items: center;
+  gap: @space-2;
+  padding: 2px 2px 6px;
+  border-bottom: 1px solid var(--frame-soft);
+  color: var(--text-muted);
+  transition: border-color 0.2s;
+
+  svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    transition: color 0.2s;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 14.5px;
+    outline: none;
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+  }
+
+  &:focus-within {
+    border-bottom-color: var(--accent);
+
+    svg {
+      color: var(--accent);
+    }
+  }
+}
+
+// Ricerca fissa sopra, gruppi che scorrono sotto
+.scroll {
+  display: flex;
+  flex-direction: column;
+  gap: @space-3;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--frame) transparent;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.group-label {
+  .label-caps();
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 6px;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: @radius-sm;
+  background: var(--surface-2);
+  color: var(--text-soft);
+  cursor: pointer;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.selected {
+  .icon();
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}

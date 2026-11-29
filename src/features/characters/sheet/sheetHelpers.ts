@@ -1,6 +1,9 @@
 // Funzioni e costanti condivise dalle sezioni della scheda (fuori dai componenti per l'HMR).
 import { getCatalog } from '../../catalog/store'
 import { powerSections, type PowerSection } from '../../../game/rules'
+import { ATTRIBUTES } from '../../../game/data/attributes'
+import { ITEM_TYPE_BY_KEY, isItemTypeKey } from '../../../game/data/items'
+import type { RollTarget } from '../../dice/DiceRoller'
 import type { CharacterSheet, ItemRow, SkillRow } from '../api'
 
 export const MASTER_OPTIONS = [
@@ -23,4 +26,44 @@ export function sheetPowerSections(sheet: CharacterSheet): PowerSection[] {
   )
 }
 
-export const SLOT_LABELS: Record<NonNullable<ItemRow['slot']>, string> = { weapon: 'Arma', armor: 'Armatura' }
+/**
+ * Etichetta e icona di un oggetto: quelle del suo tipo. L'icona personalizzata, se c'è,
+ * prende il posto di quella del tipo. La categoria non c'entra: raggruppa soltanto.
+ */
+export function itemKind(item: Pick<ItemRow, 'item_type'> & { icon?: string | null }): { label: string; icon: string } {
+  const kind = typeKind(item.item_type)
+  return item.icon ? { ...kind, icon: item.icon } : kind
+}
+
+/**
+ * Tiro legato a un oggetto: una capacità del personaggio oppure una caratteristica (prova di sola caratteristica).
+ * `source` è ciò che si tira ("Capacità Scassinare"), `target` il tiro, col nome "Scassinare (Grimaldello)".
+ */
+export function itemRoll(
+  sheet: Pick<CharacterSheet, 'character_skills'>,
+  item: Pick<ItemRow, 'name' | 'skill_id' | 'roll_attribute'>,
+): { source: { label: string; name: string }; target: RollTarget } | null {
+  if (item.skill_id) {
+    const skill = sheet.character_skills.find((s) => s.id === item.skill_id)
+    if (!skill) return null
+    const name = skillDisplayName(skill)
+    return {
+      source: { label: 'Capacità', name },
+      target: { label: `${name} (${item.name})`, attribute: skill.attribute, level: skill.level, isMaxed: skill.is_maxed },
+    }
+  }
+  if (item.roll_attribute) {
+    const name = ATTRIBUTES[item.roll_attribute].label
+    return {
+      source: { label: 'Caratteristica', name },
+      target: { label: `${name} (${item.name})`, attribute: item.roll_attribute, level: null, attributeOnly: true },
+    }
+  }
+  return null
+}
+
+/** Etichetta e icona di un tipo predefinito, senza l'icona personalizzata. */
+export function typeKind(itemType: string | null | undefined): { label: string; icon: string } {
+  const type = isItemTypeKey(itemType) ? ITEM_TYPE_BY_KEY[itemType] : null
+  return { label: type?.label ?? '', icon: type?.icon ?? 'Box' }
+}

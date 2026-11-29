@@ -15,6 +15,7 @@ export type ResourceRow = Tables<'character_resources'>
 export type SkillRow = Tables<'character_skills'>
 export type PowerRow = Tables<'character_powers'>
 export type ItemRow = Tables<'character_items'>
+export type ItemCategoryRow = Tables<'character_item_categories'>
 export type XpEntryRow = Tables<'character_xp_entries'>
 
 export interface CharacterSheet extends CharacterRow {
@@ -24,6 +25,7 @@ export interface CharacterSheet extends CharacterRow {
   character_skills: SkillRow[]
   character_powers: PowerRow[]
   character_items: ItemRow[]
+  character_item_categories: ItemCategoryRow[]
   character_xp_entries: XpEntryRow[]
 }
 
@@ -66,13 +68,14 @@ export function useCharacterSheet(id: string) {
         await supabase
           .from('characters')
           .select(
-            '*, character_attributes(*), character_classes(*), character_resources(*), character_skills(*), character_powers(*), character_items(*), character_xp_entries(*)',
+            '*, character_attributes(*), character_classes(*), character_resources(*), character_skills(*), character_powers(*), character_items(*), character_item_categories(*), character_xp_entries(*)',
           )
           .eq('id', id)
           .order('sort_order', { referencedTable: 'character_classes' })
           .order('sort_order', { referencedTable: 'character_skills' })
           .order('sort_order', { referencedTable: 'character_powers' })
           .order('sort_order', { referencedTable: 'character_items' })
+          .order('sort_order', { referencedTable: 'character_item_categories' })
           .order('created_at', { referencedTable: 'character_xp_entries' })
           .single(),
       ),
@@ -510,7 +513,22 @@ export function useDeletePower(characterId: string) {
 
 export type ItemFields = Pick<
   TablesUpdate<'character_items'>,
-  'category' | 'slot' | 'equipped' | 'name' | 'description' | 'quantity' | 'charges_remaining' | 'charges_total' | 'value'
+  | 'item_type'
+  | 'section'
+  | 'category_id'
+  | 'equipped'
+  | 'name'
+  | 'description'
+  | 'quantity'
+  | 'charges_remaining'
+  | 'charges_total'
+  | 'value'
+  | 'notes'
+  | 'at_hand'
+  | 'icon'
+  | 'equippable'
+  | 'skill_id'
+  | 'roll_attribute'
 >
 
 export function useUpdateItem(characterId: string) {
@@ -532,11 +550,34 @@ export function useUpdateItem(characterId: string) {
   )
 }
 
+/** Nuovo ordine di alcuni oggetti (riordino di un gruppo): un update per oggetto, solo se cambia. */
+export function useReorderItems(characterId: string) {
+  return useSheetMutation(
+    characterId,
+    async (orders: { id: string; sort_order: number }[], reason) => {
+      for (const { id, sort_order } of orders) {
+        unwrap(await withReason(supabase.from('character_items').update({ sort_order }).eq('id', id), reason))
+      }
+    },
+    (sheet, orders) => {
+      const next = new Map(orders.map((o) => [o.id, o.sort_order]))
+      return {
+        ...sheet,
+        character_items: sheet.character_items
+          .map((i) => (next.has(i.id) ? { ...i, sort_order: next.get(i.id)! } : i))
+          .sort((a, b) => a.sort_order - b.sort_order),
+      }
+    },
+    // L'ordine non è una modifica da segnalare (il registro del Master ignora sort_order)
+    () => ({ filters: [], changes: [] }),
+  )
+}
+
 export function useAddItem(characterId: string) {
   const queryClient = useQueryClient()
   return useSheetMutation(
     characterId,
-    async (input: ItemFields & Pick<TablesInsert<'character_items'>, 'category' | 'name'>, reason) => {
+    async (input: ItemFields & Pick<TablesInsert<'character_items'>, 'name' | 'item_type' | 'equippable'>, reason) => {
       const sheet = queryClient.getQueryData<CharacterSheet>(characterKeys.sheet(characterId))
       const nextOrder = Math.max(0, ...(sheet?.character_items.map((i) => i.sort_order) ?? [0])) + 1
       unwrap(
@@ -561,6 +602,94 @@ export function useDeleteItem(characterId: string) {
     (id, sheet) => ({
       filters: [],
       changes: actionPreview(sheet?.character_items.find((i) => i.id === id)?.name ?? '', 'delete'),
+    }),
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Categorie personalizzate dell'inventario
+// ---------------------------------------------------------------------------
+
+export type ItemCategoryFields = Pick<TablesUpdate<'character_item_categories'>, 'name' | 'icon'>
+
+const nextCategoryOrder = (sheet: CharacterSheet | undefined) =>
+  Math.max(0, ...(sheet?.character_item_categories.map((c) => c.sort_order) ?? [0])) + 1
+
+/**
+ * Crea una categoria. L'id lo sceglie chi chiama (`crypto.randomUUID()`), così la categoria
+ * compare subito e la finestra dell'oggetto può selezionarla prima della risposta del database.
+ */
+export function useAddItemCategory(characterId: string) {
+  const queryClient = useQueryClient()
+  return useSheetMutation(
+    characterId,
+    async (input: Required<ItemCategoryFields> & { id: string }, reason) => {
+      const sheet = queryClient.getQueryData<CharacterSheet>(characterKeys.sheet(characterId))
+      unwrap(
+        await withReason(
+          supabase.from('character_item_categories').insert({
+            ...input,
+            name: input.name.trim(),
+            character_id: characterId,
+            sort_order: nextCategoryOrder(sheet),
+          }),
+          reason,
+        ),
+      )
+    },
+    (sheet, input) => ({
+      ...sheet,
+      character_item_categories: [
+        ...sheet.character_item_categories,
+        {
+          ...input,
+          name: input.name.trim(),
+          character_id: characterId,
+          sort_order: nextCategoryOrder(sheet),
+          created_at: '',
+          updated_at: '',
+        } as ItemCategoryRow,
+      ],
+    }),
+    (input) => ({ filters: [], changes: actionPreview(input.name.trim(), 'insert') }),
+  )
+}
+
+export function useUpdateItemCategory(characterId: string) {
+  return useSheetMutation(
+    characterId,
+    async ({ id, patch }: { id: string; patch: ItemCategoryFields }, reason) =>
+      unwrap(await withReason(supabase.from('character_item_categories').update(patch).eq('id', id), reason)),
+    (sheet, { id, patch }) => ({
+      ...sheet,
+      character_item_categories: sheet.character_item_categories.map((c) =>
+        c.id === id ? ({ ...c, ...patch } as ItemCategoryRow) : c,
+      ),
+    }),
+    ({ id, patch }, sheet) => {
+      const category = sheet?.character_item_categories.find((c) => c.id === id)
+      return {
+        filters: [{ type: 'item_category', id, fields: patchFields(patch) }],
+        changes: diffPreview(category?.name ?? '', category, patch),
+      }
+    },
+  )
+}
+
+/** Elimina la categoria e, a cascata, tutti i suoi oggetti. */
+export function useDeleteItemCategory(characterId: string) {
+  return useSheetMutation(
+    characterId,
+    async (id: string, reason) =>
+      unwrap(await withReason(supabase.from('character_item_categories').delete().eq('id', id), reason)),
+    (sheet, id) => ({
+      ...sheet,
+      character_item_categories: sheet.character_item_categories.filter((c) => c.id !== id),
+      character_items: sheet.character_items.filter((i) => i.category_id !== id),
+    }),
+    (id, sheet) => ({
+      filters: [],
+      changes: actionPreview(sheet?.character_item_categories.find((c) => c.id === id)?.name ?? '', 'delete'),
     }),
   )
 }

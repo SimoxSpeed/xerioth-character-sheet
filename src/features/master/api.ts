@@ -11,7 +11,7 @@ export type PartyMember = Pick<
   character_attributes: Pick<Tables<'character_attributes'>, 'attribute' | 'value'>[]
   character_skills: Pick<Tables<'character_skills'>, 'skill_key' | 'level'>[]
   character_resources: Pick<Tables<'character_resources'>, 'resource_key' | 'current' | 'max'>[]
-  character_items: Pick<Tables<'character_items'>, 'id' | 'name' | 'slot' | 'description'>[]
+  character_items: Pick<Tables<'character_items'>, 'id' | 'name' | 'item_type' | 'icon' | 'description'>[]
 }
 
 /** Riepilogo dei personaggi della campagna per il pannello Master. */
@@ -29,7 +29,7 @@ export function useParty(campaignId: string) {
              character_attributes(attribute, value),
              character_skills(skill_key, level),
              character_resources(resource_key, current, max),
-             character_items(id, name, slot, description)`,
+             character_items(id, name, item_type, icon, description)`,
           )
           .eq('campaign_id', campaignId)
           .eq('character_items.equipped', true)

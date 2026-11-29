@@ -1,77 +1,301 @@
-import { useMemo, useState } from 'react'
-import { consumeItemPatch } from '../../../../game/rules'
-import { NumberField } from '../../../../components/NumberField'
-import { useToast } from '../../../../components/Toast'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react'
+import { useSearchParams } from 'react-router'
+import { ITEM_SECTIONS, type ItemSection } from '../../../../game/data/items'
+import { alphabeticalSortOrders, type AlphabeticalOrder } from '../../../../game/rules'
+import { ActionMenu, type ActionMenuAnchor } from '../../../../components/ActionMenu'
+import { Collapse } from '../../../../components/Collapse'
+import { Dialog } from '../../../../components/Dialog'
+import { CHARGES_CONTROL_WIDTH, QUANTITY_CONTROL_WIDTH, QuantityControl } from '../../../../components/QuantityControl'
 import {
   AddIcon,
-  ArmorIcon,
+  AtHandIcon,
+  ChargesIcon,
+  CloseIcon,
   CollapseIcon,
   DeleteIcon,
+  DiceIcon,
   EditIcon,
   ExpandIcon,
-  InventoryIcon,
-  MinusIcon,
-  WeaponIcon,
+  ITEM_ICONS,
+  itemIcon,
+  RechargeIcon,
+  SearchIcon,
+  SortAscIcon,
+  SortDescIcon,
+  SortIcon,
+  type LucideIcon,
 } from '../../../../components/icons'
-import { useDeleteItem, useUpdateItem, type CharacterSheet, type ItemRow } from '../../api'
-import { AskMasterButton } from '../../../threads/AskMasterButton'
-import { SLOT_LABELS } from '../sheetHelpers'
+import { useSettings } from '../../../settings/store'
+import { useReorderItems, type CharacterSheet, type ItemCategoryRow, type ItemRow } from '../../api'
+import { AskMasterButton, ThreadPanel } from '../../../threads/AskMasterButton'
+import { useCanRoll, useRoll } from '../sheetContext'
+import { itemKind, itemRoll } from '../sheetHelpers'
 import { ThreadDot } from '../ThreadDot'
 import { EditMark } from '../EditMark'
-import { ItemDialog } from './ItemDialog'
+import { CategoryDialog } from './CategoryDialog'
+import { ItemDialog, type ItemCategoryChoice } from './ItemDialog'
+import { useItemActions } from './useItemActions'
+import { SWIPE_THRESHOLD } from '../useRowGestures'
+import { useSheetRow } from '../useSheetRow'
+import { RowDice, RowMore, RowSlot } from '../RowActions'
 import styles from './InventoryTab.module.less'
 
-type Filter = 'all' | 'usable' | 'equipment' | 'equipped'
+/** Un gruppo della vista: uno dei tre fissi o una categoria personalizzata. */
+interface Group {
+  key: string
+  label: string
+  icon: LucideIcon
+  /** Uno dei due: gruppo fisso o categoria personalizzata. */
+  section?: ItemSection
+  category?: ItemCategoryRow
+  items: ItemRow[]
+}
 
-const FILTERS: { key: Filter; label: string }[] = [
-  { key: 'all', label: 'Tutto' },
-  { key: 'equipped', label: 'In uso' },
-  { key: 'equipment', label: 'Equipaggiamento' },
-  { key: 'usable', label: 'Utilizzabili' },
-]
+/** "all", "equipped" oppure la chiave di un gruppo. */
+type Filter = string
 
-type DialogState = { mode: 'add'; category: ItemRow['category'] } | { mode: 'edit'; item: ItemRow } | null
+type DialogState =
+  | { kind: 'item'; item?: ItemRow; category?: ItemCategoryChoice }
+  | { kind: 'category'; category: ItemCategoryRow }
+  | null
+
+/** Dove si ferma la cima di un gruppo scorrendo (px dalla cima della lista); come @top-sticky nel LESS. */
+const STICKY_TOP = 18
+/** Quanto copre la cima del gruppo, bordo e sfumatura compresi; come @top-height + @top-fade nel LESS. */
+const TOP_HEIGHT = 24
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
+  // Telefono: ricerca e filtri si aprono col pulsante Cerca; da chiusi restano a vista quelli attivi
+  const [toolsOpen, setToolsOpen] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
+
+  function openTools() {
+    setToolsOpen(true)
+    requestAnimationFrame(() => searchRef.current?.focus())
+  }
   const [dialog, setDialog] = useState<DialogState>(null)
+  const categories = sheet.character_item_categories
+  // Colonne di quantità e cariche larghe quanto lo stile scelto, uguali per tutte le righe
+  const quantityStyle = useSettings().settings.quantityControl
+  const qtyWidth = {
+    '--qty-w': QUANTITY_CONTROL_WIDTH[quantityStyle],
+    '--charges-w': CHARGES_CONTROL_WIDTH[quantityStyle],
+  } as CSSProperties
 
-  const items = useMemo(() => {
+  // Tutti i gruppi, nell'ordine della vista: i tre fissi, poi le categorie personalizzate
+  const allGroups = useMemo((): Group[] => {
     const query = search.trim().toLowerCase()
-    return sheet.character_items.filter(
-      (i) =>
-        (filter === 'all' || (filter === 'equipped' ? i.equipped : i.category === filter)) &&
-        (!query ||
-          i.name.toLowerCase().includes(query) ||
-          i.description.toLowerCase().includes(query) ||
-          (i.value ?? '').toLowerCase().includes(query)),
-    )
-  }, [sheet.character_items, search, filter])
+    const matches = (i: ItemRow) =>
+      !query ||
+      i.name.toLowerCase().includes(query) ||
+      i.description.toLowerCase().includes(query) ||
+      i.notes.toLowerCase().includes(query) ||
+      (i.value ?? '').toLowerCase().includes(query)
+    // In uso per primi
+    const sorted = (rows: ItemRow[]) => rows.filter(matches).sort((a, b) => Number(b.equipped) - Number(a.equipped))
+    return [
+      ...ITEM_SECTIONS.map((s) => ({
+        key: s.key,
+        section: s.key,
+        label: s.label,
+        icon: ITEM_ICONS[s.icon],
+        items: sorted(sheet.character_items.filter((i) => !i.category_id && i.section === s.key)),
+      })),
+      ...categories.map((c) => ({
+        key: `category:${c.id}`,
+        label: c.name,
+        icon: itemIcon(c.icon),
+        category: c,
+        items: sorted(sheet.character_items.filter((i) => i.category_id === c.id)),
+      })),
+    ]
+  }, [sheet.character_items, categories, search])
 
-  const groups: { category: ItemRow['category']; title: string }[] = [
-    { category: 'equipment', title: 'Equipaggiamento' },
-    { category: 'usable', title: 'Oggetti utilizzabili' },
+  // Filtro di un gruppo che non esiste più (categoria eliminata): torna a "Tutto"
+  const activeFilter =
+    filter === 'all' || filter === 'equipped' || allGroups.some((g) => g.key === filter) ? filter : 'all'
+
+  const searching = search.trim() !== ''
+  const groups = useMemo(() => {
+    const visible =
+      activeFilter === 'all'
+        ? allGroups
+        : activeFilter === 'equipped'
+          ? allGroups
+              .map((g) => ({ ...g, items: g.items.filter((i) => i.equipped) }))
+              .filter((g) => g.items.length > 0)
+          : allGroups.filter((g) => g.key === activeFilter)
+    // Con la ricerca, i gruppi senza risultati spariscono (e con loro le etichette laterali)
+    return searching ? visible.filter((g) => g.items.length > 0) : visible
+  }, [allGroups, activeFilter, searching])
+
+  // --- Etichette laterali -------------------------------------------------
+  const listRef = useRef<HTMLDivElement>(null)
+  const groupRefs = useRef(new Map<string, HTMLElement>())
+  const [activeGroup, setActiveGroup] = useState<string | null>(null)
+
+  // Acceso il gruppo con la percentuale più alta della sua altezza in vista; a pari merito l'ultimo
+  const updateActive = useCallback(() => {
+    const list = listRef.current
+    if (!list) return
+    const view = list.getBoundingClientRect()
+    let best = 0
+    let active: string | null = null
+    for (const g of groups) {
+      const box = groupRefs.current.get(g.key)?.getBoundingClientRect()
+      if (!box || box.height === 0) continue
+      const ratio = Math.max(0, Math.min(box.bottom, view.bottom) - Math.max(box.top, view.top)) / box.height
+      if (ratio > 0 && ratio >= best - 0.001) {
+        best = Math.max(best, ratio)
+        active = g.key
+      }
+    }
+    setActiveGroup(active)
+  }, [groups])
+
+  useEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    let frame = 0
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(updateActive)
+    }
+    schedule()
+    list.addEventListener('scroll', schedule, { passive: true })
+    const observer = new ResizeObserver(schedule)
+    observer.observe(list)
+    return () => {
+      cancelAnimationFrame(frame)
+      list.removeEventListener('scroll', schedule)
+      observer.disconnect()
+    }
+  }, [updateActive])
+
+  function goTo(key: string) {
+    const list = listRef.current
+    const el = groupRefs.current.get(key)
+    if (!list || !el) return
+    // Il bordo del gruppo dove si ferma il nastro: il nastro resta al suo posto, niente fascia
+    list.scrollTo({ top: el.offsetTop - STICKY_TOP, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  }
+
+  // --- "Vai all'oggetto" (da Equipaggiato): ?oggetto=<id> -------------------
+  // Ricerca e filtro restano se lo lasciano vedere, altrimenti si azzerano entrambi;
+  // poi la lista scorre finché l'oggetto è in cima e l'oggetto lampeggia.
+  const [params, setParams] = useSearchParams()
+  const targetId = params.get('oggetto')
+  const [flashId, setFlashId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!targetId) return
+    const list = listRef.current
+    const row = list?.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(targetId)}"]`)
+    const exists = sheet.character_items.some((i) => i.id === targetId)
+    if (!row && exists && (search !== '' || filter !== 'all')) {
+      setSearch('')
+      setFilter('all')
+      return
+    }
+    if (list && row) {
+      const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
+      if (list.scrollHeight > list.clientHeight) {
+        // Sotto la cima fissa del gruppo (nastro e bordo), che copre la parte alta della lista
+        const clearance = STICKY_TOP + TOP_HEIGHT + 4
+        const top = list.scrollTop + row.getBoundingClientRect().top - list.getBoundingClientRect().top - clearance
+        list.scrollTo({ top, behavior })
+      } else {
+        row.scrollIntoView({ block: 'start', behavior })
+      }
+      setFlashId(targetId)
+    }
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('oggetto')
+        return next
+      },
+      { replace: true },
+    )
+  }, [targetId, groups, search, filter, sheet.character_items, setParams])
+
+  const chips: { key: Filter; label: string }[] = [
+    { key: 'all', label: 'Tutto' },
+    { key: 'equipped', label: 'In uso' },
+    ...allGroups.map((g) => ({ key: g.key, label: g.label })),
   ]
 
   return (
     <section className={styles.tab}>
-      <div className={styles.toolbar}>
-        <input
-          className={`input ${styles.search}`}
-          type="search"
-          placeholder="Cerca…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          aria-label="Cerca nell'inventario"
-        />
+      {!toolsOpen && (
+        <div className={styles.toolsClosed}>
+          <button type="button" className={`btn ${styles.toolsToggle}`} onClick={openTools}>
+            <SearchIcon aria-hidden /> Cerca
+          </button>
+          {/* Attivi anche da chiusi: ✕ toglie quello */}
+          {searching && (
+            <button
+              type="button"
+              className={styles.activeTool}
+              aria-label={`Togli la ricerca "${search.trim()}"`}
+              onClick={() => setSearch('')}
+            >
+              <span>“{search.trim()}”</span>
+              <CloseIcon aria-hidden />
+            </button>
+          )}
+          {activeFilter !== 'all' && (
+            <button
+              type="button"
+              className={styles.activeTool}
+              aria-label={`Togli il filtro ${chips.find((c) => c.key === activeFilter)?.label ?? ''}`}
+              onClick={() => setFilter('all')}
+            >
+              <span>{chips.find((c) => c.key === activeFilter)?.label}</span>
+              <CloseIcon aria-hidden />
+            </button>
+          )}
+        </div>
+      )}
+      <div className={`${styles.toolbar} ${toolsOpen ? styles.toolsOpen : ''}`}>
+        <div className={styles.searchRow}>
+          <input
+            ref={searchRef}
+            className={`input ${styles.search}`}
+            type="search"
+            placeholder="Cerca…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Cerca nell'inventario"
+          />
+          <button
+            type="button"
+            className={`btn btn--icon ${styles.toolsClose}`}
+            aria-label="Chiudi ricerca e filtri"
+            title="Chiudi"
+            onClick={() => setToolsOpen(false)}
+          >
+            <CloseIcon aria-hidden />
+          </button>
+        </div>
         <div className={styles.chips} role="group" aria-label="Filtro">
-          {FILTERS.map((f) => (
+          {chips.map((f) => (
             <button
               key={f.key}
               type="button"
-              className={filter === f.key ? styles.chipActive : styles.chip}
-              aria-pressed={filter === f.key}
+              className={activeFilter === f.key ? styles.chipActive : styles.chip}
+              aria-pressed={activeFilter === f.key}
               onClick={() => setFilter(f.key)}
             >
               {f.label}
@@ -80,184 +304,438 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
         </div>
       </div>
 
-      {groups.map(({ category, title }) => {
-        // In uso per primi.
-        const rows = items.filter((i) => i.category === category).sort((a, b) => Number(b.equipped) - Number(a.equipped))
-        if (rows.length === 0 && (filter === 'equipped' || (filter !== 'all' && filter !== category))) return null
-        return (
-          <div key={category} className={styles.group}>
-            <header className={styles.groupHeader}>
-              <h3>
-                {title} <span className={styles.count}>{rows.length}</span>
-              </h3>
-              <button className="btn btn--primary" onClick={() => setDialog({ mode: 'add', category })}>
-                <AddIcon aria-hidden /> Aggiungi
-              </button>
-            </header>
-            <ul className={styles.list}>
-              {rows.map((item) => (
-                <ItemRowView key={item.id} sheet={sheet} item={item} onEdit={() => setDialog({ mode: 'edit', item })} />
-              ))}
-            </ul>
-            {rows.length === 0 && <p className={`muted ${styles.empty}`}>—</p>}
-          </div>
-        )
-      })}
+      <div className={styles.body}>
+        <div className={styles.list} ref={listRef} style={qtyWidth}>
+          {groups.map((group) => (
+            <section
+              key={group.key}
+              className={styles.group}
+              ref={(el) => {
+                if (el) groupRefs.current.set(group.key, el)
+                else groupRefs.current.delete(group.key)
+              }}
+              aria-label={group.label}
+            >
+              {/* Cima del riquadro (bordo, angoli, borchie) col nastro: scorrendo resta in alto finché c'è il gruppo */}
+              <div className={styles.groupTop}>
+              <header className={styles.groupHeader}>
+                <h3>
+                  <group.icon aria-hidden className={styles.groupIcon} />
+                  {group.label} <span className={styles.count}>{group.items.length}</span>
+                  {group.category && (
+                    <EditMark characterId={sheet.id} filters={[{ type: 'item_category', id: group.category.id }]} />
+                  )}
+                </h3>
+                <span className={styles.groupActions}>
+                  {group.category && (
+                    <button
+                      type="button"
+                      className={`btn ${styles.outlined}`}
+                      onClick={() => setDialog({ kind: 'category', category: group.category! })}
+                    >
+                      <EditIcon aria-hidden /> Modifica
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={() =>
+                      setDialog({
+                        kind: 'item',
+                        // Aggiungi dal gruppo: la categoria è già quella del gruppo
+                        category: group.category ? { categoryId: group.category.id } : { section: group.section ?? 'misc' },
+                      })
+                    }
+                  >
+                    <AddIcon aria-hidden /> Aggiungi
+                  </button>
+                  <SortButton sheet={sheet} group={group} />
+                </span>
+              </header>
+              </div>
+              <ul className={styles.items}>
+                {group.items.map((item) => (
+                  <ItemRowView
+                    key={item.id}
+                    sheet={sheet}
+                    item={item}
+                    onEdit={() => setDialog({ kind: 'item', item })}
+                    flash={flashId === item.id}
+                    onFlashEnd={() => setFlashId(null)}
+                  />
+                ))}
+              </ul>
+              {group.items.length === 0 && <p className={`muted ${styles.empty}`}>—</p>}
+            </section>
+          ))}
+          {groups.length === 0 && <p className={`muted ${styles.empty}`}>Nessun oggetto</p>}
+        </div>
+
+        <nav className={styles.rail} aria-label="Gruppi dell'inventario">
+          {groups.map((g) => (
+            <button
+              key={g.key}
+              type="button"
+              className={g.key === activeGroup ? styles.railActive : styles.railButton}
+              aria-label={`${g.label}: ${g.items.length}`}
+              aria-current={g.key === activeGroup ? 'location' : undefined}
+              title={g.label}
+              onClick={() => goTo(g.key)}
+            >
+              <g.icon aria-hidden />
+              <span className={styles.railCount}>{g.items.length}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
 
       <ItemDialog
         sheet={sheet}
-        open={dialog !== null}
-        item={dialog?.mode === 'edit' ? dialog.item : undefined}
-        initialCategory={dialog?.mode === 'add' ? dialog.category : undefined}
+        open={dialog?.kind === 'item'}
+        item={dialog?.kind === 'item' ? dialog.item : undefined}
+        category={dialog?.kind === 'item' ? dialog.category : undefined}
+        onClose={() => setDialog(null)}
+      />
+      <CategoryDialog
+        sheet={sheet}
+        open={dialog?.kind === 'category'}
+        category={dialog?.kind === 'category' ? dialog.category : undefined}
         onClose={() => setDialog(null)}
       />
     </section>
   )
 }
 
-function ItemRowView({ sheet, item, onEdit }: { sheet: CharacterSheet; item: ItemRow; onEdit: () => void }) {
-  const update = useUpdateItem(sheet.id)
-  const remove = useDeleteItem(sheet.id)
-  const toast = useToast()
-  const [expanded, setExpanded] = useState(false)
-  const usePatch = consumeItemPatch(item)
-  const depleted = item.quantity === 0 && !item.charges_remaining
-  const SlotIcon = item.slot === 'armor' ? ArmorIcon : item.slot === 'weapon' ? WeaponIcon : InventoryIcon
-  const hasCharges = item.charges_total !== null || item.charges_remaining !== null
+/** Riordina il gruppo (A-Z / Z-A) e salva l'ordine, dopo conferma. Tutti gli oggetti del gruppo, non solo quelli trovati dalla ricerca. */
+function SortButton({ sheet, group }: { sheet: CharacterSheet; group: Group }) {
+  const reorder = useReorderItems(sheet.id)
+  const [menu, setMenu] = useState<ActionMenuAnchor | null>(null)
+  const items = sheet.character_items.filter((i) =>
+    group.category ? i.category_id === group.category.id : !i.category_id && i.section === group.section,
+  )
 
-  function use() {
-    if (!usePatch) return
-    const before = { quantity: item.quantity, charges_remaining: item.charges_remaining }
-    update.mutate({ id: item.id, patch: usePatch })
-    toast({ message: `${item.name}: usato`, undo: () => update.mutate({ id: item.id, patch: before }) })
-  }
-
-  function confirmDelete() {
-    if (window.confirm(`Rimuovere "${item.name}"?`)) remove.mutate(item.id)
+  function sort(order: AlphabeticalOrder) {
+    const direction = order === 'asc' ? 'dalla A alla Z' : 'dalla Z alla A'
+    if (!window.confirm(`Riordinare ${items.length} oggetti di ${group.label} ${direction}?`)) return
+    const current = new Map(items.map((i) => [i.id, i.sort_order]))
+    const changed = alphabeticalSortOrders(items, order).filter((o) => current.get(o.id) !== o.sort_order)
+    if (changed.length > 0) reorder.mutate(changed)
   }
 
   return (
-    <li className={`${styles.item} ${depleted ? styles.depleted : ''} ${item.equipped ? styles.equippedItem : ''} ${expanded ? styles.itemOpen : ''}`}>
-      <div className={styles.row}>
-        <div className={styles.cells}>
-          <span className={styles.nameCell}>
-            <SlotIcon aria-hidden className={styles.slotIcon} />
-            <span className={styles.name}>
-              {item.name}
-              <ThreadDot characterId={sheet.id} targetType="item" targetId={item.id} />
-              <EditMark characterId={sheet.id} filters={[{ type: 'item', id: item.id }]} />
-            </span>
-            {item.slot && <span className={styles.slot}>{SLOT_LABELS[item.slot]}</span>}
-          </span>
+    <>
+      <button
+        type="button"
+        className={`btn ${styles.sort}`}
+        aria-label={`Riordina ${group.label}`}
+        aria-haspopup="menu"
+        aria-expanded={menu !== null}
+        title="Riordina"
+        disabled={items.length < 2}
+        onClick={(e) => setMenu({ element: e.currentTarget })}
+      >
+        <SortIcon aria-hidden />
+      </button>
+      {menu && (
+        <ActionMenu
+          label={`Riordina ${group.label}`}
+          anchor={menu}
+          onClose={() => setMenu(null)}
+          items={[
+            { key: 'asc', label: 'Ordine alfabetico A-Z', icon: SortAscIcon, onSelect: () => sort('asc') },
+            { key: 'desc', label: 'Ordine alfabetico Z-A', icon: SortDescIcon, onSelect: () => sort('desc') },
+          ]}
+        />
+      )}
+    </>
+  )
+}
 
-          {item.category === 'equipment' ? (
-            <button
-              type="button"
-              className={item.equipped ? styles.equipOn : styles.equipOff}
-              aria-pressed={item.equipped}
-              onClick={() => update.mutate({ id: item.id, patch: { equipped: !item.equipped } })}
-            >
-              In uso
-            </button>
-          ) : (
-            <span className={styles.equipOff} aria-hidden style={{ visibility: "hidden" }} />
-          )}
+interface ItemRowProps {
+  sheet: CharacterSheet
+  item: ItemRow
+  onEdit: () => void
+  /** Raggiunto da "Vai all'oggetto": lampeggia, poi chiama onFlashEnd. */
+  flash: boolean
+  onFlashEnd: () => void
+}
 
-          <span className={styles.qty} aria-label="Quantità">
-            <button
-              type="button"
-              aria-label={`Diminuisci quantità ${item.name}`}
-              disabled={item.quantity <= 0}
-              onClick={() => update.mutate({ id: item.id, patch: { quantity: item.quantity - 1 } })}
-            >
-              <MinusIcon aria-hidden />
-            </button>
-            <NumberField
-              label={`Quantità ${item.name}`}
-              value={item.quantity}
-              min={0}
-              onCommit={(v) => update.mutate({ id: item.id, patch: { quantity: v ?? 0 } })}
-            />
-            <button
-              type="button"
-              aria-label={`Aumenta quantità ${item.name}`}
-              onClick={() => update.mutate({ id: item.id, patch: { quantity: item.quantity + 1 } })}
-            >
-              <AddIcon aria-hidden />
-            </button>
-          </span>
+function ItemRowView({ sheet, item, onEdit, flash, onFlashEnd }: ItemRowProps) {
+  const actions = useItemActions(sheet, item)
+  const { charged, discharged, canEquip, primary, update } = actions
+  const [asking, setAsking] = useState(false)
+  const kind = itemKind(item)
+  const KindIcon = itemIcon(kind.icon)
+  // Sbarrato con quantità 0, cariche o no; uno scarico con quantità resta, con le cariche in rosso
+  const depleted = item.quantity === 0
+  const quantityStyle = useSettings().settings.quantityControl
+  const editCharges = useRef<(() => void) | null>(null)
 
-          {/* Cariche: solo per gli oggetti che le hanno, sempre modificabili con un clic */}
-          <span className={styles.charges} title="Cariche">
-            {hasCharges && (
-              <>
-                <small>Cariche</small>
-                <span>
-                  <NumberField
-                    label={`Residue ${item.name}`}
-                    value={item.charges_remaining}
-                    nullable
-                    min={0}
-                    onCommit={(v) => update.mutate({ id: item.id, patch: { charges_remaining: v } })}
-                  />
-                  /
-                  <NumberField
-                    label={`Cariche totali ${item.name}`}
-                    value={item.charges_total}
-                    nullable
-                    min={0}
-                    onCommit={(v) => update.mutate({ id: item.id, patch: { charges_total: v } })}
-                  />
-                </span>
-              </>
-            )}
-          </span>
+  const writeCharges = () => editCharges.current?.()
+  const menuItems = actions.menuItems({ onEdit, onAsk: () => setAsking(true), writeCharges })
 
-          <span className={styles.value}>{item.value || ''}</span>
+  // Tiro legato all'oggetto (capacità o caratteristica): il dado nella riga; sulla scheda di un altro non si tira
+  const rollable = itemRoll(sheet, item)
+  const roll = useRoll()
+  const canRoll = useCanRoll()
 
-          {/* Armi e armature non si "usano": solo oggetti utilizzabili o con cariche */}
-          {item.category === 'usable' || hasCharges ? (
-            <button type="button" className={styles.use} disabled={!usePatch} onClick={use}>
-              Usa
-            </button>
-          ) : (
-            <span className={styles.use} aria-hidden style={{ visibility: 'hidden' }} />
-          )}
-        </div>
+  function openRoll() {
+    if (rollable && canRoll) roll({ target: rollable.target, immediate: false })
+  }
 
-        <button
-          type="button"
-          className={styles.expand}
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          aria-label={expanded ? 'Chiudi descrizione' : 'Descrizione'}
+  // Telefono: verso sinistra l'azione principale, verso destra Modifica
+  const row = useSheetRow({
+    onRoll: openRoll,
+    onSwipeLeft: primary && !primary.disabled ? primary.run : undefined,
+    onSwipeRight: onEdit,
+  })
+  const { gestures, expanded } = row
+
+  const swipeLabel = gestures.offset < 0 ? primary?.label : 'Modifica'
+
+  return (
+    // qty-row: lo stile B della quantità mostra −/+ al passaggio su tutta la riga
+    <li
+      data-item-id={item.id}
+      className={`qty-row ${styles.item} ${depleted ? styles.depleted : ''} ${item.equipped ? styles.equippedItem : ''} ${flash ? styles.flash : ''}`}
+      onAnimationEnd={(e) => {
+        if (flash && e.target === e.currentTarget) onFlashEnd()
+      }}
+    >
+      <div className={`${styles.swipe} ${gestures.offset !== 0 ? styles.swiping : ''}`}>
+        {/* Sotto la riga, mentre la si scorre: l'azione che parte al rilascio */}
+        {gestures.offset !== 0 && (
+          <div
+            className={`${styles.swipeBack} ${gestures.offset < 0 ? styles.swipeBackPrimary : styles.swipeBackEdit} ${
+              Math.abs(gestures.offset) >= SWIPE_THRESHOLD ? styles.swipeArmed : ''
+            }`}
+            aria-hidden
+          >
+            {swipeLabel}
+          </div>
+        )}
+        <div
+          className={styles.row}
+          style={{
+            transform: gestures.offset ? `translateX(${gestures.offset}px)` : undefined,
+            transition: gestures.dragging ? 'none' : undefined,
+          }}
+          {...row.rowProps}
         >
-          {expanded ? <CollapseIcon aria-hidden /> : <ExpandIcon aria-hidden />}
-        </button>
+          <div className={styles.cells} aria-label={item.name} {...row.cellsProps}>
+            <span className={styles.nameCell}>
+              {/* Icona del tipo: cerchiata se equipaggiato (clic = equipaggia / disequipaggia).
+                  Sull'angolo la stellina "a portata di mano": piena se lo è, vuota al passaggio; clic = metti / togli */}
+              <span className={styles.iconSlot}>
+                {canEquip ? (
+                  <button
+                    type="button"
+                    className={item.equipped ? styles.iconEquipped : styles.iconEquippable}
+                    aria-pressed={item.equipped}
+                    aria-label={`${item.equipped ? 'Disequipaggia' : 'Equipaggia'} ${item.name}`}
+                    title={item.equipped ? 'Disequipaggia' : 'Equipaggia'}
+                    onClick={actions.toggleEquip}
+                  >
+                    <KindIcon aria-hidden />
+                  </button>
+                ) : (
+                  <span className={styles.icon}>
+                    <KindIcon aria-hidden />
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className={item.at_hand ? styles.atHandOn : styles.atHandOff}
+                  aria-pressed={item.at_hand}
+                  aria-label={`${item.at_hand ? 'Togli da portata di mano' : 'Metti a portata di mano'} ${item.name}`}
+                  title={item.at_hand ? 'Togli da portata di mano' : 'Metti a portata di mano'}
+                  onClick={actions.toggleAtHand}
+                >
+                  <AtHandIcon aria-hidden />
+                </button>
+              </span>
+              {/* Nome e tipo: affiancati, su telefono il tipo va a capo */}
+              <span className={styles.title}>
+                <span className={styles.name}>
+                  {item.name}
+                  <ThreadDot characterId={sheet.id} targetType="item" targetId={item.id} />
+                  <EditMark characterId={sheet.id} filters={[{ type: 'item', id: item.id }]} />
+                </span>
+                <span className={styles.kind}>{kind.label}</span>
+              </span>
+            </span>
+
+            <span className={styles.qty}>
+              <QuantityControl
+                variant={quantityStyle}
+                label={item.name}
+                value={item.quantity}
+                onChange={(quantity) => update.mutate({ id: item.id, patch: { quantity } })}
+              />
+            </span>
+
+            {/* Cariche: +/- come la quantità; da scarico il − è il cestino (non se equipaggiato) e il + è Ricarica */}
+            <span className={styles.charges} title="Cariche">
+              {charged && (
+                <QuantityControl
+                  variant={quantityStyle}
+                  noun="cariche"
+                  marker={<ChargesIcon aria-hidden />}
+                  tone="mana"
+                  label={item.name}
+                  value={item.charges_remaining}
+                  max={item.charges_total}
+                  onChange={(v) => update.mutate({ id: item.id, patch: { charges_remaining: v } })}
+                  // Senza totale solo le residue
+                  total={
+                    item.charges_total === null
+                      ? undefined
+                      : {
+                          value: item.charges_total,
+                          onChange: (v) => update.mutate({ id: item.id, patch: { charges_total: v } }),
+                        }
+                  }
+                  editRef={editCharges}
+                  danger={discharged}
+                  minusAction={
+                    discharged && !item.equipped
+                      ? {
+                          label: 'Elimina',
+                          icon: <DeleteIcon aria-hidden />,
+                          onClick: actions.confirmDelete,
+                          tone: 'danger',
+                        }
+                      : undefined
+                  }
+                  plusAction={
+                    discharged
+                      ? {
+                          label: 'Ricarica',
+                          icon: <RechargeIcon aria-hidden />,
+                          onClick: () => actions.recharge(writeCharges),
+                          tone: 'accent',
+                        }
+                      : undefined
+                  }
+                />
+              )}
+            </span>
+
+            {/* Dado del tiro, azione principale a icona (Usa, altrimenti Equipaggia / Disequipaggia) e menu "⋯".
+                Posti fissi, anche vuoti: le icone restano in colonna da una riga all'altra */}
+            <span className={styles.actions}>
+              {rollable && canRoll ? (
+                <RowDice label={`Tira ${rollable.target.label}`} title={`Tira ${rollable.source.name}`} onClick={openRoll} />
+              ) : (
+                <RowSlot />
+              )}
+              {primary ? (
+                <button
+                  type="button"
+                  className={
+                    primary.kind === 'use'
+                      ? primary.charges
+                        ? styles.useCharges
+                        : styles.use
+                      : primary.kind === 'unequip'
+                        ? styles.equipOn
+                        : styles.equipOff
+                  }
+                  aria-label={`${primary.label} ${item.name}`}
+                  title={primary.label}
+                  disabled={primary.disabled}
+                  onClick={primary.run}
+                >
+                  <primary.icon aria-hidden />
+                </button>
+              ) : (
+                <RowSlot />
+              )}
+              <RowMore name={item.name} open={row.menu !== null} onOpen={row.openMenu} />
+            </span>
+          </div>
+
+          <button
+            type="button"
+            className={styles.expand}
+            onClick={row.toggle}
+            aria-expanded={expanded}
+            aria-label={expanded ? 'Chiudi descrizione' : 'Descrizione'}
+          >
+            {expanded ? <CollapseIcon aria-hidden /> : <ExpandIcon aria-hidden />}
+          </button>
+        </div>
       </div>
 
-      {expanded && (
+      {/* Creati solo quando servono: una riga per oggetto, niente menu nascosti nella pagina */}
+      {row.menu && (
+        <ActionMenu items={menuItems} label={`Azioni ${item.name}`} anchor={row.menu} onClose={row.closeMenu} />
+      )}
+      {asking && (
+        <Dialog open onClose={() => setAsking(false)} title="Domanda al Master" width={640}>
+          <ThreadPanel
+            characterId={sheet.id}
+            ownerId={sheet.owner_id}
+            targetType="item"
+            targetId={item.id}
+            defaultTitle={`Oggetto: ${item.name}`}
+          />
+        </Dialog>
+      )}
+
+      <Collapse open={expanded}>
         <div className={styles.detail}>
+          {item.value && (
+            <p className={styles.detailValue}>
+              <small>Valore</small> {item.value}
+            </p>
+          )}
           {item.description ? <p>{item.description}</p> : <p className="muted">—</p>}
+          {item.notes && (
+            <div className={styles.detailNotes}>
+              <small>Note</small>
+              <p>{item.notes}</p>
+            </div>
+          )}
+          {/* Tiro legato: discreto, in fondo, sopra i pulsanti */}
+          {rollable && (
+            <p className={styles.detailRoll}>
+              <DiceIcon aria-hidden />
+              <small>{rollable.source.label}</small> {rollable.source.name}
+            </p>
+          )}
+          {/* Come in Capacità e Poteri: domanda al Master, Modifica (oro) ed Elimina (rosso), solo icone */}
           <div className={styles.detailFooter}>
-            <AskMasterButton
-              characterId={sheet.id}
-              ownerId={sheet.owner_id}
-              targetType="item"
-              targetId={item.id}
-              defaultTitle={`Oggetto: ${item.name}`}
-            />
             <span className={styles.detailActions}>
-              <button type="button" className="btn btn--ghost btn--small" onClick={onEdit}>
-                <EditIcon aria-hidden /> Modifica
+              <AskMasterButton
+                characterId={sheet.id}
+                ownerId={sheet.owner_id}
+                targetType="item"
+                targetId={item.id}
+                defaultTitle={`Oggetto: ${item.name}`}
+              />
+              <button
+                type="button"
+                className={`btn btn--ghost btn--square ${styles.edit}`}
+                onClick={onEdit}
+                aria-label={`Modifica ${item.name}`}
+                title="Modifica"
+              >
+                <EditIcon aria-hidden />
               </button>
-              <button type="button" className="btn btn--ghost btn--small btn--danger" onClick={confirmDelete}>
-                <DeleteIcon aria-hidden /> Elimina
+              <button
+                type="button"
+                className="btn btn--ghost btn--square btn--danger"
+                onClick={actions.confirmDelete}
+                aria-label={`Elimina ${item.name}`}
+                title="Elimina"
+              >
+                <DeleteIcon aria-hidden />
               </button>
             </span>
           </div>
         </div>
-      )}
+      </Collapse>
     </li>
   )
 }

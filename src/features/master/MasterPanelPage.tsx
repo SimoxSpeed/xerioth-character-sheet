@@ -9,14 +9,14 @@ import { useIsMaster, useMemberships } from '../campaigns/api'
 import { CampaignAdmin } from '../campaigns/CampaignAdmin'
 import { classesLabel } from '../characters/labels'
 import { useCatalog } from '../catalog/store'
-import { SLOT_LABELS } from '../characters/sheet/sheetHelpers'
+import { itemKind } from '../characters/sheet/sheetHelpers'
 import { OUTCOME_LABELS, useCampaignRolls, useDiceRealtime } from '../dice/api'
 import { THREAD_TARGET_LABELS, useCampaignThreads, useCampaignThreadsRealtime, type CampaignThread } from '../threads/api'
 import { StatusBadge, ThreadConversation } from '../threads/ThreadConversation'
 import { formatDateTime } from '../../lib/format'
 import { useParty, type PartyMember } from './api'
 import styles from './MasterPanelPage.module.less'
-import { BackIcon, CollapseIcon, ExpandIcon, ForwardIcon, HiddenIcon } from '../../components/icons'
+import { BackIcon, CollapseIcon, ExpandIcon, ForwardIcon, HiddenIcon, itemIcon } from '../../components/icons'
 
 export function MasterPanelPage() {
   const { campaignId = '' } = useParams()
@@ -226,11 +226,18 @@ function PartyCard({ member }: { member: PartyMember }) {
           <span className="muted">—</span>
         ) : (
           <ul>
-            {member.character_items.map((i) => (
-              <li key={i.id} title={i.description || undefined}>
-                <span className={styles.slot}>{i.slot ? SLOT_LABELS[i.slot] : 'Altro'}</span> {i.name}
-              </li>
-            ))}
+            {member.character_items.map((i) => {
+              const kind = itemKind(i)
+              const Icon = itemIcon(kind.icon)
+              return (
+                <li key={i.id} title={i.description || undefined}>
+                  <span className={styles.slot}>
+                    <Icon aria-hidden className={styles.slotIcon} /> {kind.label}
+                  </span>{' '}
+                  {i.name}
+                </li>
+              )
+            })}
           </ul>
         )}
       </div>

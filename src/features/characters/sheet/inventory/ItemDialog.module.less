@@ -1,0 +1,92 @@
+@import '../../../../styles/tokens.less';
+
+// Quantità e cariche: larghe come le colonne dell'inventario
+.control {
+  flex: none;
+  display: flex;
+}
+
+// Cariche: il controllo e, se compilate, la X che le toglie
+.charges {
+  display: inline-flex;
+  align-items: center;
+  gap: @space-2;
+}
+
+// Tiro: la select larga come le altre e, se c'è un tiro, la X che lo toglie
+.roll {
+  display: flex;
+  align-items: center;
+  gap: @space-2;
+
+  > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background 0.2s;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover {
+    border-color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    color: var(--danger);
+  }
+}
+
+// Equipaggiabile: Sì / No (nessuno acceso finché non c'è una proposta o una scelta)
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.segment {
+  padding: 5px 16px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+
+  &:last-child {
+    border-right: 0;
+  }
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.segment-active {
+  .segment();
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}

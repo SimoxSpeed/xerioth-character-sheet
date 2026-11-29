@@ -27,6 +27,7 @@ Convenzioni: tabelle e colonne in inglese (`snake_case`), testi visibili in ital
 | `data/classes.ts` | solo **risorse** (`RESOURCES`: etichetta, tetto, regole del mana) e **tipi di potere** (`POWER_KINDS`) |
 | `data/training.ts` | capacità di supporto all'allenamento, punti per livello, maestri |
 | `data/mana.ts` | tabella T per i Punti Mana, tabella costo di lancio |
+| `data/items.ts` | **tipi di oggetto** predefiniti (chiave, etichetta, icona, categoria predefinita, parole chiave per riconoscerli dal nome), i **tre gruppi** fissi (icona, Equipaggiabile da proporre), Equipaggiabile da proporre e "si consuma" per tipo e le **icone dell'IconPicker**, divise per gruppo e con il nome italiano usato dalla ricerca |
 | `rules/` | funzioni pure. Quelle che usavano un catalogo ricevono il dato come parametro (es. `maxHp` riceve il coefficiente della razza, `powerSections` le classi): i test usano piccoli cataloghi scritti nel test |
 
 `races.ts`, `deities.ts`, `alignments.ts`, `skills.ts` e la lista `CLASSES` spariscono da git: il loro contenuto passa nella migrazione.
@@ -133,6 +134,9 @@ erDiagram
   characters ||--o{ character_skills : ""
   characters ||--o{ character_powers : ""
   characters ||--o{ character_items : ""
+  characters ||--o{ character_item_categories : ""
+  character_item_categories ||--o{ character_items : ""
+  character_skills |o--o{ character_items : "tiro"
   characters ||--o{ character_xp_entries : ""
   characters ||--o{ journal_entries : ""
   characters ||--o{ master_threads : ""
@@ -319,15 +323,133 @@ Al massimo **una richiesta `pending`** per utente e campagna (indice unico parzi
 |---|---|---|
 | `id` | uuid PK | |
 | `character_id` | → characters | |
-| `category` | enum (`usable`, `equipment`) | Oggetti utilizzabili / Equipaggiamento |
-| `slot` | enum nullable (`weapon`, `armor`) | per armi e armature |
-| `equipped` | bool | in uso (il TRUE/FALSE di oggi) |
+| `item_type` | text | tipo predefinito (`armatura`, `scudo`, `spada`, `arco`, `anello`, `bracciale`, `oggetto_magico`, `pozione`, `consumabile`, `libro`, `mappa`, `lettera`, `oggetto`), elenco in `src/game/data/items.ts`. Ne vengono l'icona e l'etichetta |
+| `category_id` | → character_item_categories nullable, `on delete cascade` | categoria personalizzata del personaggio (al posto di `section`) |
+| `section` | enum `item_section` nullable (`equipment`, `consumable`, `misc`) | categoria fissa: Equipaggiamento / Consumabili / Varie. Null se l'oggetto sta in una categoria personalizzata |
+| `equipped` | bool | in uso |
 | `name` | text | |
 | `description` | text | |
 | `quantity` | int | |
 | `charges_remaining`, `charges_total` | int nullable | |
 | `value` | text nullable | "50.000 mo", "Reliquia di Tarooth ($$$$)" |
+| `notes` | text, default `''` | note del giocatore, mostrate nel dettaglio sotto la descrizione |
+| `at_hand` | bool, default false | "a portata di mano": nel riquadro della colonna laterale, con il suo "Usa" |
+| `icon` | text nullable | icona personalizzata (nome da `ITEM_ICON_NAMES`); null = quella del tipo. Ne cambia solo l'aspetto |
+| `equippable` | bool | **Equipaggiabile**: se ha Equipaggia / Disequipaggia. Lo sceglie l'utente (l'app lo propone da tipo e categoria) |
+| `skill_id` | → character_skills nullable | capacità del personaggio legata all'oggetto: il dado nella riga apre il pannello del suo tiro |
+| `roll_attribute` | enum `attribute_key` nullable | in alternativa a `skill_id`: tiro di sola caratteristica |
 | `sort_order` | int | |
+
+Vincoli:
+- **Tipo obbligatorio** (`not null` e `check` sull'elenco dei tipi).
+- **Categoria obbligatoria**: c'è sempre **una e una sola** tra `section` (categoria fissa) e `category_id` (personalizzata).
+- **Tipo e categoria sono indipendenti**: qualsiasi tipo in qualsiasi categoria. Il tipo ha solo una categoria **predefinita**, che l'app preseleziona (`section` in `src/game/data/items.ts`). La categoria non decide cosa fa l'oggetto: Equipaggia viene da `equippable`, Usa dal tipo (Pozione, Consumabile) o dalle cariche (`src/game/rules/items.ts`).
+- `equipped` può essere vero solo se `equippable` (`check`).
+- La categoria deve essere **dello stesso personaggio**: chiave esterna composta `(character_id, category_id)` → `character_item_categories (character_id, id)`.
+- **Tiro**: `skill_id` oppure `roll_attribute`, mai entrambi (`check`), e solo se `equippable` (`check`). La capacità deve essere **dello stesso personaggio**: chiave esterna composta `(character_id, skill_id)` → `character_skills (character_id, id)` (con il vincolo `unique (character_id, id)` su `character_skills`), `on delete set null (skill_id)`: tolta la capacità, l'oggetto resta senza tiro.
+
+**`character_item_categories`** (Categorie personalizzate dell'inventario, per personaggio)
+| Colonna | Tipo | Note |
+|---|---|---|
+| `id` | uuid PK | |
+| `character_id` | → characters | `on delete cascade` |
+| `name` | text, unico per personaggio | "Collane"; è anche il nome del gruppo |
+| `icon` | text | nome dell'icona scelta dall'IconPicker (`Gem`), elenco in `src/game/data/items.ts` |
+| `sort_order` | int | ordine dei gruppi dopo i tre fissi |
+
+Regole di accesso come `character_items` (`can_access_character`). Le modifiche del Master si registrano anche qui (§2.3b).
+
+**Migrazione degli oggetti esistenti** (tutti di Omnia Tenem): tipo e gruppo di ogni oggetto sono scelti a mano, uno per uno, e la migrazione li applica per `id`. Crea anche due categorie personalizzate di Omnia: **Cavalcature** (`ChessKnight`, nessun comportamento) e **Rune** (`Sparkle`, Usa). Nessun oggetto in uso perde "In uso". La migrazione gira senza utente, quindi non crea modifiche del Master. In totale: Equipaggiamento 17, Consumabili 18, Varie 31, Cavalcature 1, Rune 1.
+
+<details>
+<summary>Tabella oggetto per oggetto</summary>
+
+| Oggetto | Prima | Tipo | Gruppo |
+|---|---|---|---|
+| Arco lungo Vena D'Oro / Scacciadrider +5 | Equipaggiamento (Arma) | Arco | Equipaggiamento |
+| POZIONI +5 | Utilizzabile | Pozione | Consumabili |
+| POZIONI FRATTURA +2 | Utilizzabile | Pozione | Consumabili |
+| Spada elfica +5 | Equipaggiamento (Arma) | Spada | Equipaggiamento |
+| Arco corto elfi marini +5 | Equipaggiamento (Arma) | Arco | Equipaggiamento |
+| POZIONI FRATTURA +1 | Utilizzabile | Pozione | Consumabili |
+| POZIONI RICOSTRUISCI TESSUTI | Utilizzabile | Pozione | Consumabili |
+| Maglia di Mithril | Equipaggiamento (Armatura) | Armatura | Equipaggiamento |
+| Armatura Tarooth | Equipaggiamento (Armatura) | Armatura | Equipaggiamento |
+| POZIONI +4 | Utilizzabile | Pozione | Consumabili |
+| "Ali" Tarooth | Equipaggiamento (Armatura) | Armatura | Equipaggiamento |
+| POZIONI +3 | Utilizzabile | Pozione | Consumabili |
+| POZIONI +2 | Utilizzabile | Pozione | Consumabili |
+| Cuoio Rinf. +5 | Equipaggiamento (Armatura) | Armatura | Equipaggiamento |
+| POZIONI +1 | Utilizzabile | Pozione | Consumabili |
+| UNGUENTI | Utilizzabile | Consumabile | Consumabili |
+| RAZIONI | Utilizzabile | Consumabile | Consumabili |
+| Intruglio vomitone | Utilizzabile | Consumabile | Consumabili |
+| Pozione del Ritorno (ce l'ha Kei) | Utilizzabile | Pozione | Consumabili |
+| Bracciale di Teletrasporto (Tarooth) | Utilizzabile | Bracciale | Equipaggiamento |
+| Pozione di Polvere di Corno di Unicorno | Utilizzabile | Pozione | Consumabili |
+| Pozione Forma Animale | Utilizzabile | Pozione | Consumabili |
+| Pozione Vedere al Buio | Utilizzabile | Pozione | Consumabili |
+| 2 Viverne Gialle (Jareth) | Utilizzabile | Categoria «Cavalcature» | Cavalcature (nessuno) |
+| 2 Ciondoli, (Evoca Destriero) (Malek) | Utilizzabile | Oggetto magico | Varie |
+| Seme di albero elfico (Principessa Malek) | Utilizzabile | Oggetto | Varie |
+| Maniglia argentata di una porta (Streghe) | Utilizzabile | Oggetto magico | Varie |
+| Chiave dorata (Ardril) | Utilizzabile | Oggetto magico | Varie |
+| Afrodisiaco (Jareth) | Utilizzabile | Consumabile | Consumabili |
+| Fibbie Magiche (Xander/Sereena/Grupi) | Utilizzabile | Oggetto magico | Equipaggiamento |
+| Grimaldelli | Utilizzabile | Consumabile | Consumabili |
+| Anello del Tempo | Utilizzabile | Oggetto magico | Varie |
+| Monocolo dei Mondi | Utilizzabile | Oggetto magico | Varie |
+| Moneta d'Argento Gatto | Utilizzabile | Oggetto | Varie |
+| Capelli Seenna ed Eliana | Utilizzabile | Oggetto | Varie |
+| Pezzi Vestito Seenna (Grifone) | Utilizzabile | Oggetto | Varie |
+| Talismano Lumen | Utilizzabile | Oggetto magico | Equipaggiamento |
+| Gemma Tank | Utilizzabile | Consumabile | Consumabili |
+| Spilla del Magistro | Utilizzabile | Oggetto magico | Varie |
+| Runa Linguaggi (lvl 7) | Utilizzabile | Categoria «Rune» | Rune (Usa) |
+| Scaglie di Drago Verde | Equipaggiamento | Oggetto | Varie |
+| Anello Abilità SP +1 | Equipaggiamento | Oggetto magico | Varie |
+| Anello Muro di Fuoco | Equipaggiamento | Oggetto magico | Varie |
+| Anello di Tarooth | Equipaggiamento | Oggetto magico | Varie |
+| Anello di Teletrasporto | Equipaggiamento | Oggetto magico | Varie |
+| Anello Fascino SP +1 | Equipaggiamento | Oggetto magico | Varie |
+| Anello Intelligenza SP +1 | Equipaggiamento | Oggetto magico | Varie |
+| Anello Protezione Caldo/Freddo | Equipaggiamento | Oggetto magico | Equipaggiamento |
+| Anello Riflessi SP +1 | Equipaggiamento | Oggetto magico | Varie |
+| Bracciale Vita (+100 HP) | Equipaggiamento | Oggetto magico | Equipaggiamento |
+| Carillon Clessidra (Dominic/Kei) | Equipaggiamento | Oggetto | Varie |
+| Collana a forma di Freccia (Nyx) | Equipaggiamento | Oggetto | Varie |
+| Collana Avverti Pericolo | Equipaggiamento | Oggetto | Varie |
+| Corno di Unicorno | Equipaggiamento | Oggetto magico | Equipaggiamento |
+| Libro Scomuniche Sacerdoti | Equipaggiamento | Libro | Varie |
+| Libro sulle semi-divinità | Equipaggiamento | Libro | Varie |
+| Libro di ricette | Equipaggiamento | Libro | Varie |
+| Mappa della città di Kadesh | Equipaggiamento | Mappa | Varie |
+| Orologio a manovella | Equipaggiamento | Oggetto | Varie |
+| Lettera Seenna | Equipaggiamento | Lettera | Varie |
+| Signor Lupo e Signor Volpe | Equipaggiamento | Oggetto | Varie |
+| Bracciale Uroboro | Equipaggiamento | Bracciale | Equipaggiamento |
+| Anello Discord | Equipaggiamento | Oggetto magico | Equipaggiamento |
+| Armatura di Cuoio rinforzato +4 | Equipaggiamento (Armatura) | Armatura | Equipaggiamento |
+| Vaso con terra | Equipaggiamento | Oggetto | Varie |
+| Arco da tiro medio | Equipaggiamento (Arma) | Arco | Equipaggiamento |
+| Moneta in Demiatium | Equipaggiamento | Oggetto | Varie |
+| Vestito Elegante da cerimonia | Equipaggiamento | Oggetto | Varie |
+
+</details>
+
+✅ **Applicata** il 28/11/2026 in due migrazioni:
+1. `20261128213000_drop_item_category_slot.sql`: tolte le colonne `category` e `slot` e i tipi `item_category` e `item_slot`. L'MCP rifiuta i `DROP`, quindi è stata lanciata dall'SQL Editor di Supabase e poi registrata con un `insert` in `supabase_migrations.schema_migrations`, così il file corrisponde al database e il controllo "Supabase Preview" passa.
+2. `20261128213821_inventory_item_types.sql` (con l'MCP): tipi `item_section` e `item_behavior`, valore `item_category` in `edit_target`, tabella `character_item_categories`, colonne e vincoli nuovi di `character_items`, oggetti esistenti migrati, trigger delle modifiche del Master esteso alle categorie.
+
+✅ **Tipo e categoria separati** il 29/11/2026, `20261129014926_item_type_category_split.sql`: tolti i vincoli "tipo oppure categoria" e "gruppo coerente con il tipo"; `item_type` obbligatorio (con l'elenco dei tipi in un `check`) e una sola tra `section` e `category_id`. I due oggetti che stavano nelle categorie personalizzate (2 Viverne Gialle in Cavalcature, Runa Linguaggi in Rune) sono diventati tipo "Oggetto", con l'icona della loro categoria come icona personalizzata.
+
+Nello storico delle modifiche del Master il campo `category_id` si legge come "Categoria personalizzata" (senza il nome). Una categoria nuova parte con l'icona `Gem`.
+
+✅ **Equipaggiabile per oggetto** il 29/11/2026, `20261129023022_item_equippable.sql`: colonna `equippable`, riempita dal comportamento di allora (sì in Equipaggiamento e nelle categorie con Equipaggia, no altrove: nessun oggetto cambia), vincolo "in uso solo se equipaggiabile" al posto di "in uso solo in Equipaggiamento". Il comportamento delle categorie (`behavior`, tipo `item_behavior`) non serve più: tolto con `20261129024000_drop_item_category_behavior.sql`, lanciata dall'SQL Editor (l'MCP rifiuta i `DROP`) e poi registrata con un `insert` in `supabase_migrations.schema_migrations`. La Runa Linguaggi, che aveva Usa dalla categoria Rune, resta tipo Oggetto senza Usa.
+
+✅ **Tiro dell'oggetto** il 01/12/2026: `20261201145637_item_skill.sql` (colonna `skill_id`, chiave esterna composta verso `character_skills`, vincolo "solo se equipaggiabile", indice) e `20261201145717_item_roll_attribute.sql` (colonna `roll_attribute`, vincoli "solo se equipaggiabile" e "capacità oppure caratteristica"). Nessun oggetto esistente cambia.
+
+✅ **Eliminare una categoria personalizzata**: si chiede conferma ("Eliminare la categoria e i suoi N oggetti?"). Con Elimina spariscono la categoria e tutti i suoi oggetti; con Annulla non succede niente. Nel database: `on delete cascade` da `character_item_categories` a `character_items`.
 
 **`character_xp_entries`** (Registro dell'esperienza, solo aggiunta)
 | Colonna | Tipo | Note |
@@ -341,7 +463,7 @@ Al massimo **una richiesta `pending`** per utente e campagna (indice unico parzi
 
 ✅ L'esperienza totale è **sempre la somma delle voci**, mai un valore salvato. Le voci non si modificano né si cancellano: un errore si corregge con una voce di segno opposto. Leggono e aggiungono il proprietario e il Master.
 
-✅ Armi e armature sono **Equipaggiamento con tipo arma/armatura**; la Panoramica mostra quelle "in uso".
+✅ Il **tipo** dell'oggetto ne decide icona e gruppo. Equipaggiato e Pannello Master mostrano gli oggetti in uso con l'icona del loro tipo (o della loro categoria): niente più distinzione arma/armatura.
 
 **`journal_entries`** (Diario)
 | Colonna | Tipo | Note |
@@ -399,7 +521,7 @@ Conta come modifica del Master ogni scrittura fatta da un Master della campagna 
 |---|---|---|
 | `id` | uuid PK | |
 | `character_id` | → characters | |
-| `target_type` | enum `edit_target` | `character`, `class`, `attribute`, `resource`, `skill`, `power`, `item`, `xp` |
+| `target_type` | enum `edit_target` | `character`, `class`, `attribute`, `resource`, `skill`, `power`, `item`, `item_category`, `xp` |
 | `target_id` | text nullable | id dell'elemento (o chiave della caratteristica / risorsa); null per i dati del personaggio |
 | `target_label` | text | nome dell'elemento al momento della modifica ("Corrosione", "Bracciale Vita"), così si legge anche dopo un'eliminazione |
 | `action` | enum `edit_action` | `insert` (aggiunto), `update` (cambiato), `delete` (eliminato) |
@@ -411,7 +533,7 @@ Conta come modifica del Master ogni scrittura fatta da un Master della campagna 
 | `updated_at` | timestamptz | ultima modifica della riga (vedi "Modifiche ripetute") |
 | `dismissed_at` | timestamptz nullable | il giocatore ha tolto il segno; serve solo al giocatore, il Master non lo vede |
 
-- **Le scrive il database**, non l'app: un trigger `after insert/update/delete` su `characters`, `character_classes`, `character_attributes`, `character_resources`, `character_skills`, `character_powers`, `character_items` e `character_xp_entries` registra una riga per ogni colonna cambiata (esclusi `updated_at` e `sort_order`). Così nessuna modifica sfugge, da qualunque punto della scheda arrivi.
+- **Le scrive il database**, non l'app: un trigger `after insert/update/delete` su `characters`, `character_classes`, `character_attributes`, `character_resources`, `character_skills`, `character_powers`, `character_items`, `character_item_categories` e `character_xp_entries` registra una riga per ogni colonna cambiata (esclusi `updated_at` e `sort_order`). Così nessuna modifica sfugge, da qualunque punto della scheda arrivi.
 - **Modifiche ripetute**: se lo stesso valore (stessi `target_type`, `target_id`, `field`) viene cambiato di nuovo mentre il segno è ancora presente (`dismissed_at` null), il trigger **aggiorna la riga esistente** invece di crearne una nuova: `old_value` resta il valore di partenza, `new_value` diventa l'ultimo, `reason` e `edited_by` diventano quelli dell'ultima modifica, `updated_at` si aggiorna. Dopo che il giocatore ha tolto il segno, una nuova modifica crea una riga nuova.
 - **Motivazione**: l'app la invia insieme alla scrittura in un'intestazione della richiesta (`x-edit-reason`, codificata in base64 per gli accenti); il trigger la legge da `request.headers` e la salva nelle righe.
 - **Togliere il segno**: funzione `dismiss_master_edits(ids)`, solo per il proprietario; imposta `dismissed_at`. Le righe non si cancellano mai.
