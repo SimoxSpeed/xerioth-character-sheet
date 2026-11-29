@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import styles from './Dialog.module.less'
 import { CloseIcon } from './icons'
 
@@ -14,6 +14,7 @@ interface DialogProps {
 /** Finestra modale basata su <dialog> (focus, Esc e sfondo gestiti dal browser). */
 export function Dialog({ open, onClose, title, children, width = 720 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
 
   useEffect(() => {
     const dialog = ref.current
@@ -31,16 +32,19 @@ export function Dialog({ open, onClose, title, children, width = 720 }: DialogPr
       ref={ref}
       className={styles.dialog}
       style={{ maxWidth: width }}
-      onClose={onClose}
+      onClose={(e) => {
+        // In React "close" risale l'albero: una finestra aperta sopra questa non deve chiuderla
+        if (e.target === ref.current) onClose()
+      }}
       onClick={(e) => {
         // clic sullo sfondo (fuori dal contenuto) chiude
         if (e.target === ref.current) onClose()
       }}
-      aria-labelledby="dialog-title"
+      aria-labelledby={titleId}
     >
       <div className={styles.inner}>
         <header className={styles.header}>
-          <h2 id="dialog-title">{title}</h2>
+          <h2 id={titleId}>{title}</h2>
           <button type="button" className="btn btn--ghost btn--icon" onClick={onClose} aria-label="Chiudi">
             <CloseIcon aria-hidden />
           </button>
