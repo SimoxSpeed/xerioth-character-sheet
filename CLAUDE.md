@@ -4,7 +4,7 @@ App web per le schede del GdR Xerioth, al posto delle schede su Google Sheets. L
 
 ## Comandi
 
-- `npm run dev`: Vite su :5173 (serve `.env.local`, vedi `.env.example`)
+- `npm run dev`: Vite su `https://localhost:5173` e sulla rete locale per il telefono, con certificato autofirmato. Serve `.env.local`, vedi `.env.example`. L'HTTPS serve perché il browser non dà `crypto.randomUUID` né gli appunti a un indirizzo come `192.168.x.x`. Dal telefono si apre col nome che il router dà al PC, `https://desktop-rnu2fgr.station:5173`, non con l'IP: Supabase non rimanda il login con Google a un indirizzo che è solo un IP, anche se è nelle Redirect URLs. Nelle Redirect URLs ci sono `https://localhost:5173/**` e `https://desktop-rnu2fgr.station:5173/**`.
 - `npm test`: Vitest, solo `src/**/*.test.ts`
 - `npm run typecheck`: `tsc -b`
 - `npm run build`
