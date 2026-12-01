@@ -7,6 +7,7 @@ import {
   usesManaRules,
   type PowerSection,
 } from '../../../../game/rules'
+import { Collapse } from '../../../../components/Collapse'
 import { NumberField } from '../../../../components/NumberField'
 import { AddIcon, CollapseIcon, DeleteIcon, DiceIcon, EditIcon, ExpandIcon, QuickCastIcon } from '../../../../components/icons'
 import { useIsMaster } from '../../../campaigns/api'
@@ -236,7 +237,7 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
   )
 
   return (
-    <li className={`${styles.item} ${expanded ? styles.itemOpen : ''}`}>
+    <li className={styles.item}>
       <div className={styles.row}>
         {rollable ? (
           <div className={`${styles.grid} ${styles.rollable}`} role="button" tabIndex={0} aria-label={`Tira ${power.name}`} {...trigger}>
@@ -256,7 +257,7 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
         </button>
       </div>
 
-      {expanded && (
+      <Collapse open={expanded}>
         <div className={styles.detail}>
           {power.description ? <p>{power.description}</p> : <p className="muted">—</p>}
           {/* Controlli del potere: sempre disponibili, ma fuori dalla riga */}
@@ -301,7 +302,7 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
             </span>
           </div>
         </div>
-      )}
+      </Collapse>
     </li>
   )
 }

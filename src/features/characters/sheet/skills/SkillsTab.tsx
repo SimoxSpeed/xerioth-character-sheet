@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ATTRIBUTES, ATTRIBUTE_KEYS, type AttributeKey } from '../../../../game/data/attributes'
 import { useCatalog } from '../../../catalog/store'
 import { attributeModifier, skillNextCost } from '../../../../game/rules'
+import { Collapse } from '../../../../components/Collapse'
 import { NumberField } from '../../../../components/NumberField'
 import {
   AddIcon,
@@ -227,7 +228,7 @@ function SkillItem({ sheet, skill, showAttribute = false }: ItemProps) {
   )
 
   return (
-    <li className={`${styles.item} ${skill.is_maxed ? styles.maxed : ''} ${expanded ? styles.itemOpen : ''}`}>
+    <li className={`${styles.item} ${skill.is_maxed ? styles.maxed : ''}`}>
       <div className={styles.row}>
         {/* Gerarchia: nome e livello in evidenza; avanzamento sottile sotto il nome; dado solo al passaggio */}
         <div
@@ -277,7 +278,7 @@ function SkillItem({ sheet, skill, showAttribute = false }: ItemProps) {
         </button>
       </div>
 
-      {expanded && (
+      <Collapse open={expanded}>
         <div className={styles.detail}>
           {description ? <p>{description}</p> : <p className="muted">—</p>}
           {/* Controlli della capacità: sempre disponibili, ma fuori dalla riga */}
@@ -325,7 +326,7 @@ function SkillItem({ sheet, skill, showAttribute = false }: ItemProps) {
             </span>
           </div>
         </div>
-      )}
+      </Collapse>
     </li>
   )
 }

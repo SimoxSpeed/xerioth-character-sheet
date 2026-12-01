@@ -168,32 +168,3 @@
   }
 }
 
-// Voce di elenco aperta (capacità, poteri, oggetti): riga e dettaglio diventano
-// un'unica scheda, tenuta insieme da una banda d'accento a sinistra, così è chiaro
-// a chi appartiene ciò che si è aperto. Va applicata al <li>; il dettaglio è `.detail`.
-.open-item() {
-  position: relative;
-  z-index: 1;
-  margin: 6px 0;
-  border-bottom-color: transparent;
-  border-radius: @radius-sm;
-  background: var(--surface-2);
-  box-shadow:
-    inset 4px 0 0 var(--accent),
-    0 0 0 1px var(--frame-soft),
-    0 4px 12px rgb(0 0 0 / 0.12);
-
-  .name {
-    color: var(--accent-strong);
-  }
-
-  // Il dettaglio prosegue la stessa scheda: niente riquadro proprio
-  .detail {
-    margin: 0 @space-3 0 calc(@space-3 + 4px);
-    padding: @space-3 0;
-    border-left: 0;
-    border-top: 1px dashed var(--frame-soft);
-    border-radius: 0;
-    background: transparent;
-  }
-}
