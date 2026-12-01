@@ -37,18 +37,47 @@
   }
 }
 
+// Titolo (ed eventuale sottotitolo) a sinistra, ✕ in alto a destra centrata sulla prima riga del titolo
 .header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: @space-3;
   padding: @space-3 @space-4;
   border-bottom: 1px solid var(--border);
 
   h2 {
+    margin: 0;
     font-size: 18px;
-    min-width: 0;
+    line-height: 22px;
     overflow-wrap: anywhere;
+  }
+}
+
+// 4px sopra: la prima riga (22px) cade a metà della ✕ (30px)
+.titles {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+// ✕: sempre nel suo riquadro, non solo al passaggio del mouse
+.close {
+  flex: none;
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+
+  &:hover {
+    border-color: var(--frame);
+    color: var(--text);
   }
 }
 

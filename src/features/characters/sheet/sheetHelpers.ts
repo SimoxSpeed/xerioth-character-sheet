@@ -49,14 +49,14 @@ export function itemRoll(
     const name = skillDisplayName(skill)
     return {
       source: { label: 'Capacità', name },
-      target: { label: `${name} (${item.name})`, attribute: skill.attribute, level: skill.level, isMaxed: skill.is_maxed },
+      target: { label: `${name} (${item.name})`, title: name, subtitle: item.name, attribute: skill.attribute, level: skill.level, isMaxed: skill.is_maxed },
     }
   }
   if (item.roll_attribute) {
     const name = ATTRIBUTES[item.roll_attribute].label
     return {
       source: { label: 'Caratteristica', name },
-      target: { label: `${name} (${item.name})`, attribute: item.roll_attribute, level: null, attributeOnly: true },
+      target: { label: `${name} (${item.name})`, title: name, subtitle: item.name, attribute: item.roll_attribute, level: null, attributeOnly: true },
     }
   }
   return null

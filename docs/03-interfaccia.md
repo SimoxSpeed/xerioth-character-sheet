@@ -93,6 +93,7 @@ La scheda è **sempre modificabile**, come una scheda di carta con la matita in 
 - **Avanzamento**: un clic sui punti ("7 / 100") apre il campo per aggiungere o togliere punti.
 - **Controlli dell'elemento** (MAX, caratteristica usata nei tiri, acquisizione, modifica completa, elimina, domanda al Master): nel **dettaglio** che si apre con la freccia a destra, per tenere pulite le righe.
 - **Elemento aperto**: la riga resta **identica e al suo posto**; sotto, il dettaglio (riquadro con bordo a sinistra) **scende** con un'animazione di 0,16 s in ease-out marcato e risale quando si chiude, spingendo giù la lista in modo graduale (componente `Collapse` in `src/components/`). Con il movimento ridotto del sistema si apre e si chiude di colpo. Vale per capacità, poteri e oggetti.
+- **Finestre**: titolo a sinistra, con un eventuale sottotitolo più piccolo e tenue sotto; **✕** in alto a destra, sulla riga del titolo, sempre nel suo riquadro (bordo e sfondo leggero), non solo al passaggio del mouse.
 - Sempre a portata: PF, risorse, Follia, Fato, oro, esperienza, quantità, cariche, "Usa", "Equipaggia", e **Aggiungi** in ogni sezione.
 
 **Pulsanti**: il pulsante principale (`.btn--primary`) ha bordo e testo nel colore d'accento su sfondo tenue e si riempie solo al passaggio; niente blocchi pieni, gradienti o ombre interne. Nelle barre delle sezioni ha la forma a pillola come gli altri controlli (filtri, Raggruppa).
@@ -224,7 +225,7 @@ Le altre armi (ascia, lancia, balestra…), ognuna legata alla sua capacità, si
 
 **Tiro dell'oggetto:** un oggetto equipaggiabile può essere legato a una **capacità del personaggio** o a una **caratteristica** (prova di sola caratteristica), dalla finestra in modifica.
 - Il **dado** nella riga apre il **pannello del tiro**, subito e senza tirare: il tiro lo fa l'utente dal pannello. Uguale su telefono. Da tastiera, **Spazio** sulla riga. Niente doppio clic.
-- Nel **registro dei tiri** il tiro si chiama "**Capacità (Oggetto)**", es. "Scassinare (Grimaldello)".
+- Nel **registro dei tiri** il tiro si chiama "**Capacità (Oggetto)**", es. "Scassinare (Grimaldello)". Nel **pannello** il titolo è la capacità (o la caratteristica), e sotto, più piccolo e tenue, l'oggetto.
 - La capacità (o la caratteristica) si legge anche in fondo al dettaglio, piccola e tenue, col dado.
 - Sulla scheda di un altro il dado non c'è.
 - Capacità tolta al personaggio: l'oggetto resta, senza tiro.

@@ -6,13 +6,15 @@ interface DialogProps {
   open: boolean
   onClose: () => void
   title: string
+  /** Riga sotto il titolo, più discreta (es. l'oggetto da cui parte un tiro). */
+  subtitle?: string
   children: ReactNode
   /** Larghezza massima in px. */
   width?: number
 }
 
 /** Finestra modale basata su <dialog> (focus, Esc e sfondo gestiti dal browser). */
-export function Dialog({ open, onClose, title, children, width = 720 }: DialogProps) {
+export function Dialog({ open, onClose, title, subtitle, children, width = 720 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -43,9 +45,13 @@ export function Dialog({ open, onClose, title, children, width = 720 }: DialogPr
       aria-labelledby={titleId}
     >
       <div className={styles.inner}>
+        {/* La ✕ in alto a destra, sulla riga del titolo, sempre nel suo riquadro */}
         <header className={styles.header}>
-          <h2 id={titleId}>{title}</h2>
-          <button type="button" className="btn btn--ghost btn--icon" onClick={onClose} aria-label="Chiudi">
+          <div className={styles.titles}>
+            <h2 id={titleId}>{title}</h2>
+            {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+          </div>
+          <button type="button" className={`btn btn--icon ${styles.close}`} onClick={onClose} aria-label="Chiudi">
             <CloseIcon aria-hidden />
           </button>
         </header>

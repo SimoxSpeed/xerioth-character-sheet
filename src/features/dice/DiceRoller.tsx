@@ -20,7 +20,12 @@ import styles from './DiceRoller.module.less'
 
 /** Cosa si sta tirando: caratteristica, capacità o potere. Si tira sempre il d20. */
 export interface RollTarget {
+  /** Nome del tiro nel registro ("Scassinare (Grimaldello)"). */
   label: string
+  /** Titolo del pannello, se diverso da label ("Scassinare"). */
+  title?: string
+  /** Riga discreta sotto il titolo del pannello ("Grimaldello"). */
+  subtitle?: string
   attribute: AttributeKey | null
   /** null = prova di sola caratteristica, oppure NA. */
   level: number | null

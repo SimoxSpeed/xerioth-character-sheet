@@ -261,7 +261,8 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
           <Dialog
             open={rollRequest !== null}
             onClose={() => setRollRequest(null)}
-            title={rollRequest?.target?.label ?? 'Tiro libero'}
+            title={rollRequest?.target?.title ?? rollRequest?.target?.label ?? 'Tiro libero'}
+            subtitle={rollRequest?.target?.subtitle}
             width={440}
           >
             {rollRequest &&
