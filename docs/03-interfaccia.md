@@ -94,6 +94,7 @@ La scheda è **sempre modificabile**, come una scheda di carta con la matita in 
 - **Avanzamento**: un clic sui punti ("7 / 100") apre il campo per aggiungere o togliere punti; al passaggio, come i numeri, cursore di testo e trattini.
 - **Controlli dell'elemento** (MAX, caratteristica usata nei tiri, acquisizione, modifica completa, elimina, domanda al Master): nel menu **"⋯"** e, in parte, nel **dettaglio** che si apre con la freccia a destra o col clic sulla riga, per tenere pulite le righe.
 - **Campi disabilitati** nelle finestre: a vista ma spenti (testo tenue, niente sfondo, cursore "non consentito").
+- **Tocco sui telefoni**: niente alone blu del browser su nessun elemento; lo stato lo mostrano già la pressione e il focus da tastiera.
 - **Elemento aperto**: la riga resta **identica e al suo posto**; sotto, il dettaglio (riquadro con bordo a sinistra) **scende** con un'animazione di 0,16 s in ease-out marcato e risale quando si chiude, spingendo giù la lista in modo graduale (componente `Collapse` in `src/components/`). Con il movimento ridotto del sistema si apre e si chiude di colpo. Vale per capacità, poteri e oggetti.
 - **Finestre**: titolo a sinistra, con un eventuale sottotitolo più piccolo e tenue sotto; **✕** in alto a destra, sulla riga del titolo, sempre nel suo riquadro (bordo e sfondo leggero), non solo al passaggio del mouse.
 - Sempre a portata: PF, risorse, Follia, Fato, oro, esperienza, quantità, cariche, "Usa", "Equipaggia", e **Aggiungi** in ogni sezione.
