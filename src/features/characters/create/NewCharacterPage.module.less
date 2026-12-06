@@ -94,6 +94,35 @@
   display: flex;
   justify-content: space-between;
   gap: @space-2;
-  padding: @space-3 0;
-  background: linear-gradient(transparent, var(--bg) 35%);
+  // Copre anche il margine laterale della pagina (padding di .content in Layout), così ai lati non si vede niente sotto
+  @side: @space-5;
+  margin: 0 -@side;
+  padding: @space-3 @side;
+  // Lo stesso sfondo del body, fissato alla finestra: combacia con la pagina dietro
+  background:
+    var(--grain),
+    var(--page-vignette),
+    var(--bg);
+  background-attachment: fixed;
+
+  // Separatore, largo quanto il contenuto
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: @side;
+    right: @side;
+    border-top: 1px solid var(--border);
+  }
+
+  @media @bp-mobile {
+    @side: @space-4;
+    margin: 0 -@side;
+    padding: @space-3 @side;
+
+    &::before {
+      left: @side;
+      right: @side;
+    }
+  }
 }
