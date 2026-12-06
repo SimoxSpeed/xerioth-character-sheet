@@ -155,7 +155,7 @@ export function DiceRoller({ sheet, target }: { sheet: CharacterSheet; target: R
       {first !== undefined && phase.step !== 'ready' && (
         <div className={styles.result} aria-live="polite">
           {/* Stessa chiave tra "ritiro" e "fatto": il primo dado non ritira, sale per fare spazio */}
-          <RollStage key={`first-${phase.n}`} value={first} total={first + bonus} tone={firstTone} />
+          <RollStage key={`first-${phase.n}`} value={first} total={first + bonus} tone={firstTone} hidden={hidden} />
           {second !== undefined && (
             <div className={styles.secondStage}>
               <div>
@@ -165,6 +165,7 @@ export function DiceRoller({ sheet, target }: { sheet: CharacterSheet; target: R
                   total={rerollSafeThreshold(level, isMaxed)}
                   totalLabel="Limite"
                   tone={secondTone}
+                  hidden={hidden}
                 />
               </div>
             </div>
@@ -225,10 +226,13 @@ function D20({
   animate = true,
   rollTicks = 10,
   small = false,
+  hidden = false,
   onSettled,
 }: {
   value: number
   tone: Tone
+  /** Tiro nascosto: icona sopra il dado, a dado fermo. */
+  hidden?: boolean
   /** Valori che "rotolano" durante l'animazione (1…sides). */
   sides?: number
   /** false = già fermo sul risultato, senza rotolare. */
@@ -278,7 +282,13 @@ function D20({
   const special = rolling || sides !== 20 ? '' : value === 20 ? styles.crit : value === 1 ? styles.fumble : ''
 
   return (
-    <div className={`${styles.die} ${small ? styles.dieSmall : ''} ${toneClass} ${special}`} role="img" aria-label={rolling ? 'Tiro in corso' : `Risultato ${value}`}>
+    <div
+      className={`${styles.die} ${small ? styles.dieSmall : ''} ${toneClass} ${special}`}
+      role="img"
+      aria-label={rolling ? 'Tiro in corso' : `Risultato ${value}${hidden ? ', nascosto' : ''}`}
+    >
+      {/* Tiro nascosto: l'icona compare sopra il dado quando si ferma */}
+      {hidden && !rolling && <HiddenIcon aria-hidden className={styles.dieHidden} />}
       <svg viewBox="0 0 100 100" aria-hidden className={styles.dieShape}>
         <polygon points="50,3 93,27 93,73 50,97 7,73 7,27" />
         <polygon points="50,22 76,66 24,66" className={styles.dieFacet} />
@@ -337,10 +347,12 @@ function RollStage({
   total,
   tone,
   totalLabel = 'Totale',
+  hidden = false,
 }: {
   value: number
   total: number
   tone: Tone
+  hidden?: boolean
   /** Etichetta del numero a destra (il ritiro mostra il limite, 2 × livello). */
   totalLabel?: string
 }) {
@@ -360,7 +372,7 @@ function RollStage({
   return (
     <div className={`${styles.stage} ${settled ? styles.stageSettled : ''}`}>
       <div className={styles.stageDie}>
-        <D20 value={value} tone={tone} onSettled={() => setLanded(true)} />
+        <D20 value={value} tone={tone} hidden={hidden} onSettled={() => setLanded(true)} />
       </div>
       <div className={`${styles.total} ${toneClass}`} aria-hidden={!settled}>
         <small>{totalLabel}</small>
@@ -398,7 +410,7 @@ function CountUp({ from, to, run }: { from: number; to: number; run: boolean }) 
  * Più dadi: si tirano davvero tutti, ognuno rotola e si ferma uno dopo l'altro;
  * quando sono fermi tutti compare il totale, che sale fino alla somma.
  */
-function MultiRoll({ results, sides }: { results: number[]; sides: number }) {
+function MultiRoll({ results, sides, hidden = false }: { results: number[]; sides: number; hidden?: boolean }) {
   const [settled, setSettled] = useState(0)
   const done = settled >= results.length
   const total = results.reduce((a, b) => a + b, 0)
@@ -406,6 +418,8 @@ function MultiRoll({ results, sides }: { results: number[]; sides: number }) {
   return (
     <div className={styles.multi}>
       <div className={styles.multiDice}>
+        {/* Tiro nascosto: una sola icona sopra la fila, a dadi fermi */}
+        {hidden && done && <HiddenIcon aria-label="Nascosto" className={styles.dieHidden} />}
         {results.map((value, i) => (
           <D20
             key={i}
@@ -437,13 +451,13 @@ export function FreeRoller({ sheet }: { sheet: CharacterSheet }) {
   const [die, setDie] = useState<DieKind>('d20')
   const [count, setCount] = useState(1)
   const [hidden, setHidden] = useState(false)
-  const [last, setLast] = useState<{ die: DieKind; results: number[]; n: number } | null>(null)
+  const [last, setLast] = useState<{ die: DieKind; results: number[]; hidden: boolean; n: number } | null>(null)
 
   const name = `${count > 1 ? count : ''}${DIE_LABELS[die]}`
 
   function roll() {
     const results = Array.from({ length: count }, () => rollDie(die))
-    setLast((l) => ({ die, results, n: (l?.n ?? 0) + 1 }))
+    setLast((l) => ({ die, results, hidden, n: (l?.n ?? 0) + 1 }))
     save.mutate({
       campaignId: sheet.campaign_id,
       characterId: sheet.id,
@@ -474,11 +488,12 @@ export function FreeRoller({ sheet }: { sheet: CharacterSheet }) {
       </div>
 
       {last && (
-        <div className={styles.result} aria-live="polite">
+        // Tiro nascosto: spazio sopra i dadi per l'icona (sotto ci sono i pulsanti dei dadi)
+        <div className={`${styles.result} ${last.hidden ? styles.resultHidden : ''}`} aria-live="polite">
           {last.results.length === 1 ? (
-            <D20 key={last.n} value={last.results[0]!} tone="neutral" sides={dieSides(last.die)} />
+            <D20 key={last.n} value={last.results[0]!} tone="neutral" sides={dieSides(last.die)} hidden={last.hidden} />
           ) : (
-            <MultiRoll key={last.n} results={last.results} sides={dieSides(last.die)} />
+            <MultiRoll key={last.n} results={last.results} sides={dieSides(last.die)} hidden={last.hidden} />
           )}
         </div>
       )}

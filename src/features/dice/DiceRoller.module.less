@@ -126,6 +126,11 @@ input.physical {
   text-align: center;
 }
 
+// Tiro libero nascosto: posto per l'icona sopra i dadi
+.result-hidden {
+  padding-top: 22px;
+}
+
 // --- Faccia del d20 ---------------------------------------------------------
 .die {
   position: relative;
@@ -176,6 +181,27 @@ input.physical {
   font-variant-numeric: tabular-nums;
 }
 
+// Tiro nascosto: icona appena sopra il dado (o la fila di dadi), centrata, fuori dal flusso.
+// svg. per battere la misura globale di .lucide
+svg.die-hidden {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  color: var(--text-soft);
+  animation: die-hidden-in 0.25s ease-out;
+}
+
+@keyframes die-hidden-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.die-rolling {
   animation: die-tumble 0.45s ease-out;
   --die-text: var(--text-muted);
 }
@@ -268,6 +294,7 @@ input.physical {
 }
 
 .multi-dice {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;

@@ -385,6 +385,7 @@ Uguale in tutti gli stili:
 └───────────────────────────────────┘
 ```
 - Dalla scheda (dado nella riga, clic su una caratteristica) il pannello si apre sulle opzioni: **Tira il d20**, dado fisico, tiro nascosto. Al tiro il d20 "rotola" al centro e si ferma sul risultato (il 20 naturale brilla), resta **fermo al centro per 0,5 secondi**, poi **scivola a sinistra** rimpicciolendosi e a destra compare il **totale**, grande, che sale dal valore del dado fino al risultato.
+- **Tiro nascosto**: a dado fermo, sopra il d20 compare l'icona di "Nascosto" (occhio barrato); anche sopra il dado del **ritiro**, che resta nascosto come il tiro di partenza (si salva con lui). Nel tiro libero un'icona sola sopra la fila di dadi.
 - **Nessuna scritta Successo / Fallimento.** Poteri: l'esito si legge dal totale contro la riuscita (a livello 0 solo dal 20 naturale), e dado e totale si colorano di verde o rosso; senza riuscita fissata colore neutro. Caratteristiche e capacità: colore neutro, nessun esito (le classi difficoltà le sa il Master).
 - **1 naturale** al primo d20: sempre rosso, qualunque sia il totale, anche per caratteristiche e capacità (che però non si ritirano).
 - Il totale è la somma di d20, caratteristica, modificatore e livello (doc 01 §7), ma la somma **non si scrive**: si vedono i riquadri di riferimento e il totale. Riquadri in quest'ordine: **Livello, caratteristica, Mod.**, che si dividono la riga in parti uguali. Per le caratteristiche il riquadro Livello non c'è.
