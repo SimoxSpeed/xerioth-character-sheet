@@ -226,6 +226,7 @@ Le altre armi (ascia, lancia, balestra…), ognuna legata alla sua capacità, si
 - Modifica, Domanda al Master;
 - **Elimina**, in rosso, con la conferma di sempre.
 - Tastiera: ↑↓, Home/End, Invio sceglie, Esc chiude e torna al "⋯".
+- Un nuovo clic (o tocco) sul pulsante che l'ha aperto lo chiude, come il clic fuori; vale per tutti i menu (`useMenuButton` in `ActionMenu`): "⋯" delle righe e di Equipaggiato.
 
 **Telefono, scorrimento della riga:** verso **sinistra** l'azione principale (Usa o Equipaggia / Disequipaggia), verso **destra** Modifica (apre la finestra dell'oggetto). Elimina resta nel menu "⋯", con conferma. Sotto la riga compare l'azione, più accesa oltre la soglia; parte al rilascio oltre 80 px, altrimenti la riga torna a posto. Senza azione da un lato la riga si muove appena. Lo scorrimento verticale della lista resta normale.
 

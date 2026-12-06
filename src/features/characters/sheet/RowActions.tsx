@@ -1,3 +1,4 @@
+import { useMenuButton } from '../../../components/ActionMenu'
 import { DiceIcon, MoreIcon } from '../../../components/icons'
 import styles from './RowActions.module.less'
 
@@ -12,6 +13,8 @@ export function RowDice({ label, title, onClick }: { label: string; title?: stri
 
 /** "⋯": menu della riga (anche clic destro e pressione lunga). */
 export function RowMore({ name, open, onOpen }: { name: string; open: boolean; onOpen: (element: HTMLElement) => void }) {
+  // Un nuovo clic col menu aperto lo chiude
+  const toggle = useMenuButton(open, onOpen)
   return (
     <button
       type="button"
@@ -20,7 +23,7 @@ export function RowMore({ name, open, onOpen }: { name: string; open: boolean; o
       aria-haspopup="menu"
       aria-expanded={open}
       title="Azioni"
-      onClick={(e) => onOpen(e.currentTarget)}
+      {...toggle}
     >
       <MoreIcon aria-hidden />
     </button>

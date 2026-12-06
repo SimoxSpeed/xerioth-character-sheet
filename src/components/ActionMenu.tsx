@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent } from 'react'
 import type { LucideIcon } from './icons'
 import styles from './ActionMenu.module.less'
 
@@ -113,6 +113,27 @@ export function ActionMenu({ items, label, anchor, onClose }: Props) {
       ))}
     </div>
   )
+}
+
+/**
+ * Per il pulsante che apre il menu: un nuovo clic col menu aperto lo chiude.
+ * Il popover si chiude da solo alla pressione fuori (anche sul pulsante) e il click che segue
+ * lo riaprirebbe: se alla pressione era aperto, il click non fa niente.
+ */
+export function useMenuButton(open: boolean, onOpen: (element: HTMLElement) => void) {
+  const wasOpen = useRef(false)
+  return {
+    onPointerDown: () => {
+      wasOpen.current = open
+    },
+    onClick: (event: MouseEvent<HTMLElement>) => {
+      if (wasOpen.current) {
+        wasOpen.current = false
+        return
+      }
+      onOpen(event.currentTarget)
+    },
+  }
 }
 
 /** Sotto l'elemento (allineato a destra) o nel punto del clic; sopra se in basso non c'è spazio. */

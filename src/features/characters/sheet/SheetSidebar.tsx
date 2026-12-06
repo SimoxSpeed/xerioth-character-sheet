@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
-import { ActionMenu, type ActionMenuAnchor } from '../../../components/ActionMenu'
+import { ActionMenu, useMenuButton, type ActionMenuAnchor } from '../../../components/ActionMenu'
 import { ATTRIBUTES, ATTRIBUTE_KEYS, type AttributeKey } from '../../../game/data/attributes'
 import { SUPPORT_SKILLS } from '../../../game/data/training'
 import { attributeModifier, attributeNextCost, availableUnlocks } from '../../../game/rules'
@@ -254,6 +254,9 @@ function EquippedRow({ sheet, item }: { sheet: CharacterSheet; item: ItemRow }) 
     setMenu({ x: event.clientX, y: event.clientY })
   }
 
+  // "⋯": un nuovo clic col menu aperto lo chiude
+  const menuToggle = useMenuButton(menu !== null, (element) => setMenu({ element }))
+
   return (
     <li
       title={item.description || undefined}
@@ -271,7 +274,7 @@ function EquippedRow({ sheet, item }: { sheet: CharacterSheet; item: ItemRow }) 
         aria-haspopup="menu"
         aria-expanded={menu !== null}
         title="Azioni"
-        onClick={(e) => setMenu({ element: e.currentTarget })}
+        {...menuToggle}
       >
         <MoreIcon aria-hidden />
       </button>
