@@ -6,6 +6,7 @@ import {
   FREE_DICE,
   dieSides,
   isNaturalFailure,
+  powerSuccessDieNeeded,
   rerollSafeThreshold,
   resolvePowerRoll,
   rollBonus,
@@ -67,6 +68,7 @@ export function DiceRoller({ sheet, target }: { sheet: CharacterSheet; target: R
   // Totale = d20 + caratteristica + modificatore + livello (docs/01 §7)
   const bonus = rollBonus(attributeValue, level)
   const power = target.power ? { target: successTarget, level, isMaxed, bonus } : null
+  const successDie = powerSuccessDieNeeded(successTarget, level, bonus)
 
   const physicalInvalid = physical.trim() !== '' && parsePhysical(physical) === null
 
@@ -144,10 +146,10 @@ export function DiceRoller({ sheet, target }: { sheet: CharacterSheet; target: R
   return (
     <div className={styles.roller}>
       <dl className={styles.facts}>
+        {!target.attributeOnly && <Fact label="Livello" value={level ?? 'NA'} extra={isMaxed ? 'MAX' : undefined} />}
         {attribute && <Fact label={ATTRIBUTES[attribute].label} value={attributeValue ?? '—'} />}
         {attributeValue !== null && <Fact label="Mod." value={`+${attributeModifier(attributeValue)}`} />}
-        {!target.attributeOnly && <Fact label="Livello" value={level ?? 'NA'} extra={isMaxed ? 'MAX' : undefined} />}
-        {target.power && <Fact label="Riuscita" value={successTarget ?? '—'} />}
+        {target.power && <SuccessFact die={successDie} total={successTarget} />}
       </dl>
 
       {first !== undefined && phase.step !== 'ready' && (
@@ -294,6 +296,25 @@ function Fact({ label, value, extra }: { label: string; value: string | number; 
       <dd>
         {value}
         {extra && <span className={styles.extra}>{extra}</span>}
+      </dd>
+    </div>
+  )
+}
+
+/** Riuscita: il d20 da fare adesso e il totale da fare ("—" finché il Master non la fissa). */
+function SuccessFact({ die, total }: { die: number | null; total: number | null }) {
+  return (
+    <div className={styles.success}>
+      <dt>Riuscita</dt>
+      <dd className={styles.successValues}>
+        <span className={die === null ? styles.muted : undefined}>
+          {die ?? '—'}
+          <small>dado</small>
+        </span>
+        <span className={total === null ? styles.muted : undefined}>
+          {total ?? '—'}
+          <small>totale</small>
+        </span>
       </dd>
     </div>
   )

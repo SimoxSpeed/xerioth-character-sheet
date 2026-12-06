@@ -66,6 +66,17 @@ export function powerSuccessTarget(successDie: number, bonus: number): number {
   return successDie + bonus
 }
 
+/**
+ * Dado da fare adesso: riuscita fissata meno il bonus attuale (scende se caratteristica o livello salgono).
+ * Livello 0: sempre 20, anche senza riuscita fissata. Mai sotto 2: un 1 naturale fallisce sempre.
+ * null = riuscita non ancora fissata dal Master.
+ */
+export function powerSuccessDieNeeded(target: number | null, level: number | null, bonus: number): number | null {
+  if (level === 0) return LEVEL_ZERO_SUCCESS_DIE
+  if (target === null) return null
+  return Math.max(2, target - bonus)
+}
+
 /** Il potere riesce se il totale del tiro raggiunge la riuscita. */
 export function meetsSuccessTarget(total: number, target: number): boolean {
   return total >= target

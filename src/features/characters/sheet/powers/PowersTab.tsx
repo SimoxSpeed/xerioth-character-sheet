@@ -1,7 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import {
   castCost,
+  powerSuccessDieNeeded,
   quickCastPercent,
+  rollBonus,
   scaleLeadingNumber,
   skillNextCost,
   usesManaRules,
@@ -22,7 +24,7 @@ import {
   QuickCastIcon,
 } from '../../../../components/icons'
 import { useIsMaster } from '../../../campaigns/api'
-import { skillLevel, useDeletePower, useUpdatePower, type CharacterSheet, type PowerRow } from '../../api'
+import { attributeValues, skillLevel, useDeletePower, useUpdatePower, type CharacterSheet, type PowerRow } from '../../api'
 import { AskMasterButton, ThreadPanel } from '../../../threads/AskMasterButton'
 import { useCanRoll, useRoll } from '../sheetContext'
 import { NoRoll, ProgressLine } from '../SheetBits'
@@ -139,6 +141,13 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
 
   const nextCost = skillNextCost(power.level, power.is_maxed)
 
+  // Riuscita (nel dettaglio, come nel pannello del tiro): dado da fare adesso e totale fissato dal Master
+  const successDie = powerSuccessDieNeeded(
+    power.success_target,
+    power.level,
+    rollBonus(attributeValues(sheet)[section.attribute], power.level),
+  )
+
   // Senza livello (NA) non si tira; sulla scheda di un altro nemmeno
   const roll = useRoll()
   const canRoll = useCanRoll()
@@ -200,8 +209,8 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
   )
 
   // Gerarchia: il nome in evidenza con l'avanzamento sotto; a destra tre blocchi
-  // Tiro (evidenziato) · Lancio · Effetto; poi dado e "⋯".
-  // Riuscita: totale fissato dal Master (dado scelto nella modifica del potere), non si ricalcola.
+  // Tiro (evidenziato, solo il livello) · Lancio · Effetto; poi dado e "⋯".
+  // La riuscita sta nel pannello del tiro e nel dettaglio.
   const body = (
     <>
       <div className={styles.main}>
@@ -230,9 +239,6 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
         <div className={`${styles.block} ${styles.blockRoll}`}>
           <Stat label="Liv" strong>
             {levelValue}
-          </Stat>
-          <Stat label="Riuscita" muted={power.success_target === null}>
-            {power.success_target ?? '—'}
           </Stat>
         </div>
         <div className={`${styles.block} ${styles.blockCast}`}>
@@ -319,6 +325,15 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
                 onCommit={(v) => update.mutate({ id: power.id, patch: { acquisition_level: v } })}
               />
             </label>
+            <span className={styles.success}>
+              Riuscita
+              <span className={successDie === null ? styles.successMuted : undefined}>
+                <b>{successDie ?? '—'}</b> dado
+              </span>
+              <span className={power.success_target === null ? styles.successMuted : undefined}>
+                <b>{power.success_target ?? '—'}</b> totale
+              </span>
+            </span>
             <span className={styles.meta}>
               {quickCost && <>Senza Lancio Rapido: {baseCost} / {power.cast_time || '—'}</>}
             </span>

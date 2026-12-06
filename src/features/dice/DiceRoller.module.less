@@ -10,14 +10,16 @@
   }
 }
 
-// Dati di riferimento: caratteristica, modificatore, livello, dado riuscita
+// Livello, caratteristica, modificatore: si dividono la riga in parti uguali; sotto, la riuscita
 .facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: @space-2;
   margin: 0;
 
   > div {
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -44,6 +46,35 @@
     flex-direction: column;
     align-items: center;
   }
+}
+
+// Riuscita: riga intera sotto gli altri riquadri, due valori affiancati (dado da fare e totale da fare)
+.facts > .success {
+  flex-basis: 100%;
+}
+
+dd.success-values {
+  flex-direction: row;
+  justify-content: center;
+  gap: @space-4;
+
+  > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  small {
+    font-family: @font-body;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+}
+
+.muted {
+  color: var(--text-muted);
 }
 
 .extra {
@@ -145,7 +176,6 @@ input.physical {
   font-variant-numeric: tabular-nums;
 }
 
-.die-rolling {
   animation: die-tumble 0.45s ease-out;
   --die-text: var(--text-muted);
 }

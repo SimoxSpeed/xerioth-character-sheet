@@ -236,7 +236,7 @@ input.search {
 
 // Tiro: quello che serve al tavolo, in evidenza
 .block-roll {
-  grid-template-columns: 40px 68px;
+  grid-template-columns: 40px;
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   background: var(--accent-soft);
 
@@ -380,13 +380,38 @@ input.search {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-right: auto;
   .sheet-label();
 
   button {
     font-size: 15px;
     color: var(--text);
   }
+}
+
+// Riuscita nel dettaglio: dado da fare e totale da fare, in sola lettura
+.success {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px 10px;
+  .sheet-label();
+
+  > span {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  b {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.success-muted b {
+  color: var(--text-muted);
 }
 
 // --- Descrizione ------------------------------------------------------------------

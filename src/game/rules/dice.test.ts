@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { forcedSuccessDie, isNaturalFailure, powerSuccessTarget, rerollSafeThreshold, resolvePowerRoll, rollBonus } from './dice'
+import { forcedSuccessDie, isNaturalFailure, powerSuccessDieNeeded, powerSuccessTarget, rerollSafeThreshold, resolvePowerRoll, rollBonus } from './dice'
 
 // Ruba tempo di Omnia: liv. 4, riuscita fissata 30 (dado 6 con Intelligenza 20).
 const rubaTempo = { target: 30, level: 4, isMaxed: false }
@@ -66,6 +66,20 @@ describe('riuscita fissata dal Master', () => {
     expect(forcedSuccessDie(0)).toBe(20)
     expect(forcedSuccessDie(1)).toBeNull()
     expect(forcedSuccessDie(null)).toBeNull()
+  })
+
+  it('dado da fare: riuscita meno il bonus attuale', () => {
+    // Corrosione fissata a 43 a liv. 0: a liv. 0 serve il 20; salita a liv. 2 (bonus 25) basta un 18
+    expect(powerSuccessDieNeeded(43, 0, rollBonus(20, 0))).toBe(20)
+    expect(powerSuccessDieNeeded(43, 2, rollBonus(20, 2))).toBe(18)
+    // Distruggere non morto minore fissato a 32: con Intelligenza 23 (bonus 28) basta un 4
+    expect(powerSuccessDieNeeded(32, 1, rollBonus(23, 1))).toBe(4)
+  })
+
+  it('dado da fare: mai sotto 2, a livello 0 sempre 20, senza riuscita nessuno', () => {
+    expect(powerSuccessDieNeeded(20, 5, rollBonus(20, 5))).toBe(2)
+    expect(powerSuccessDieNeeded(null, 0, rollBonus(20, 0))).toBe(20)
+    expect(powerSuccessDieNeeded(null, 3, rollBonus(20, 3))).toBeNull()
   })
 
   it('alzando la caratteristica dopo, il potere riesce più facilmente', () => {

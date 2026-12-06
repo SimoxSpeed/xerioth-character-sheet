@@ -153,20 +153,20 @@ Destrezza                             LIV
 - Una linguetta sola; con più tipi di potere si sceglie il tipo in cima. Due classi dello stesso tipo condividono la sezione.
 - Ogni potere è una **riga** (stessa gerarchia delle capacità): nome intero in evidenza (badge "Speciale" / "Vortex"); sotto, la linea dell'avanzamento (al MAX la scritta **MAX** al suo posto); a destra **tre blocchi** in riquadri, sempre a vista:
   ```
-  Fulmine Sacro     ╭─────────────╮╭────────────╮╭──────────────────────╮
-  ▬▬▬──── 7 / 100   │ LIV RIUSCITA││COSTO LANCIO││RAGGIO  AREA   DURATA │
-                    │  4     43   ││ 15     3   ││  9m     3m    1 min  │
-                    ╰─────────────╯╰────────────╯╰──────────────────────╯
+  Fulmine Sacro     ╭─────╮╭────────────╮╭──────────────────────╮
+  ▬▬▬──── 7 / 100   │ LIV ││COSTO LANCIO││RAGGIO  AREA   DURATA │
+                    │  4  ││ 15     3   ││  9m     3m    1 min  │
+                    ╰─────╯╰────────────╯╰──────────────────────╯
   ```
-  - **Tiro** (Liv, Riuscita): evidenziato, sfondo d'accento, livello grande.
+  - **Tiro** (solo Liv): evidenziato, sfondo d'accento, livello grande. La riuscita non sta nella riga: è nel pannello del tiro e nel dettaglio.
   - **Lancio** (Costo, Lancio) ed **Effetto** (Raggio, Area, Durata): tenui, valori più piccoli. Valore vuoto = "—" tenue; raggio e area uguali = un solo valore **Raggio/Area** su due colonne.
   - Etichetta piccola sopra (11px, niente icone), valore sotto, centrati; colonne a larghezza fissa, incolonnate tra le righe; testi lunghi coi puntini (intero nel tooltip).
   - Come nelle capacità, in fondo a destra **dado** (pannello del tiro; non c'è per i poteri senza livello) e **"⋯"**, sempre visibili. Se il pannello è stretto (< 820px) i blocchi vanno sotto il nome, a capo se serve, e dado e "⋯" restano accanto al nome.
 - La riga sotto il mouse si evidenzia, come nell'Inventario.
 - Clic sul livello per cambiarlo, sui punti per aggiungere/togliere.
-- Dettaglio (clic sulla riga o freccia a destra), come nell'Inventario: descrizione; in fondo **acquisizione** (modificabile) e, a destra, solo icone: domanda al Master, **Modifica** (oro d'accento, la finestra del potere), **Elimina** (rosso, con conferma).
+- Dettaglio (clic sulla riga o freccia a destra), come nell'Inventario: descrizione; in fondo **acquisizione** (modificabile), **Riuscita** (dado da fare e totale da fare, in sola lettura, "—" se non fissata) e, a destra, solo icone: domanda al Master, **Modifica** (oro d'accento, la finestra del potere), **Elimina** (rosso, con conferma).
 - Menu **"⋯"**: **Segna come MAX** / **Togli MAX**, **Modifica** (la finestra del potere), Domanda al Master, **Elimina** (in rosso, con conferma).
-- **Riuscita**: il totale fissato (es. 43), in sola lettura nella riga. Il Master la fissa dalla **modifica del potere**: sceglie il **Dado riuscita** e accanto vede la **Riuscita** che ne risulta; al salvataggio si salva quel totale. A livello 0 il dado è bloccato a 20.
+- **Riuscita**: il totale fissato (es. 43) e il **dado da fare** adesso (riuscita meno caratteristica, modificatore e livello attuali; doc 01), in sola lettura nel pannello del tiro e nel dettaglio. Il Master la fissa dalla **modifica del potere**: sceglie il **Dado riuscita** e accanto vede la **Riuscita** che ne risulta; al salvataggio si salva quel totale. A livello 0 il dado è bloccato a 20.
 - **Lancio Rapido**: interruttore nella barra in alto (solo se il personaggio ha la capacità); acceso, costo e tempo mostrati sono quelli modificati.
 - Classi con Mana, Punti Mente o Anima: sotto **Costo** c'è direttamente il **costo della tabella A108**. Le altre (es. Sacerdoti) vedono il costo scritto, anche "ND". Nessuna etichetta "da tabella".
 
@@ -366,10 +366,15 @@ Uguale in tutti gli stili:
 ```
 ┌───────────────────────────────────┐
 │ Ruba tempo                      ✕ │
-│ ┌──────┐┌──────┐┌───────┐┌───────┐│
-│ │INTELL││ MOD. ││LIVELLO││RIUSC. ││
-│ │  23  ││  +4  ││   1   ││  31   ││
-│ └──────┘└──────┘└───────┘└───────┘│
+│ ┌─────────┐┌─────────┐┌─────────┐ │
+│ │ LIVELLO ││ INTELL. ││  MOD.   │ │
+│ │    1    ││   23    ││   +4    │ │
+│ └─────────┘└─────────┘└─────────┘ │
+│ ┌───────────────────────────────┐ │
+│ │           RIUSCITA            │ │
+│ │           3     31            │ │
+│ │         dado  totale          │ │
+│ └───────────────────────────────┘ │
 │   ╱‾‾‾╲            TOTALE         │
 │  │  1  │            29   (rosso)  │
 │   ╲___╱                           │
@@ -382,7 +387,8 @@ Uguale in tutti gli stili:
 - Dalla scheda (dado nella riga, clic su una caratteristica) il pannello si apre sulle opzioni: **Tira il d20**, dado fisico, tiro nascosto. Al tiro il d20 "rotola" al centro e si ferma sul risultato (il 20 naturale brilla), resta **fermo al centro per 0,5 secondi**, poi **scivola a sinistra** rimpicciolendosi e a destra compare il **totale**, grande, che sale dal valore del dado fino al risultato.
 - **Nessuna scritta Successo / Fallimento.** Poteri: l'esito si legge dal totale contro la riuscita (a livello 0 solo dal 20 naturale), e dado e totale si colorano di verde o rosso; senza riuscita fissata colore neutro. Caratteristiche e capacità: colore neutro, nessun esito (le classi difficoltà le sa il Master).
 - **1 naturale** al primo d20: sempre rosso, qualunque sia il totale, anche per caratteristiche e capacità (che però non si ritirano).
-- Il totale è la somma di d20, caratteristica, modificatore e livello (doc 01 §7), ma la somma **non si scrive**: si vedono i riquadri di riferimento e il totale. Per le caratteristiche il riquadro Livello non c'è.
+- Il totale è la somma di d20, caratteristica, modificatore e livello (doc 01 §7), ma la somma **non si scrive**: si vedono i riquadri di riferimento e il totale. Riquadri in quest'ordine: **Livello, caratteristica, Mod.**, che si dividono la riga in parti uguali. Per le caratteristiche il riquadro Livello non c'è.
+- **Riuscita (poteri)**: un riquadro su tutta la larghezza, sotto gli altri, con due valori affiancati, il **dado** da fare adesso e il **totale** da fare; "—" tenue per quelli che mancano (riuscita non fissata; a livello 0 il dado è comunque 20).
 - **Ritiro (poteri)**: se il primo dado fallisce (rosso, anche per un 1 naturale) compare **Ritira il fallimento!** (con dado fisico); a livello 0 no, il fallimento è subito definitivo. Al ritiro si tira **davvero un secondo d20 sotto al primo**: il secondo entra crescendo e il primo **sale per fargli spazio**. A destra del secondo c'è il **Limite** (2 × livello; al MAX 19): verde se il ritiro è entro il limite, rosso altrimenti.
 - Anche "Nuovo tiro" riparte dalle opzioni.
 - Storico dei tiri: l'esito compare per i poteri (automatico) e, col 1 naturale, per caratteristiche e capacità (fallimento); niente menu per segnarlo a mano.

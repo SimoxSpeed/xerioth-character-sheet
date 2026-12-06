@@ -254,6 +254,7 @@ Non hanno un dado riuscita e **non hanno esito**: le classi difficoltà le conos
 - Un potere a livello **NA** (non appreso) non si tira.
 - Il giocatore non può cambiare dado né riuscita (lo impedisce il database).
 - Il potere **riesce se il totale del tiro è uguale o maggiore della riuscita**. Finché il Master non l'ha fissata, non c'è esito.
+- **Dado da fare** (mostrato accanto alla riuscita): riuscita − (caratteristica + modificatore + livello attuali); scende se questi salgono. Non va sotto 2 (un 1 naturale fallisce sempre); a livello 0 è sempre 20, anche senza riuscita fissata (`powerSuccessDieNeeded`).
 - Riuscite di Omnia prese dal foglio "Dadi riuscita" (colonna Riuscita, calcolate con Intelligenza 20).
 
 ### Ritirare il fallimento (solo poteri e miracoli)
