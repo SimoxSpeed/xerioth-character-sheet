@@ -47,16 +47,7 @@ type Tone = 'success' | 'failure' | 'neutral'
  * Tiro d20 con i dati di riferimento (caratteristica, modificatore, livello) a vista.
  * Nessun esito scritto: per i poteri parlano i colori (totale contro riuscita fissata, poi ritiro).
  */
-export function DiceRoller({
-  sheet,
-  target,
-  autoRoll = false,
-}: {
-  sheet: CharacterSheet
-  target: RollTarget
-  /** Tira subito all'apertura (tocco su un valore della scheda). */
-  autoRoll?: boolean
-}) {
+export function DiceRoller({ sheet, target }: { sheet: CharacterSheet; target: RollTarget }) {
   const save = useSaveRoll()
   const attributes = attributeValues(sheet)
 
@@ -138,18 +129,6 @@ export function DiceRoller({
     persist([first, value], state)
   }
 
-  // Tiro immediato: una sola volta, anche con lo StrictMode.
-  const autoRolled = useRef(false)
-  useEffect(() => {
-    if (!autoRoll || autoRolled.current) return
-    autoRolled.current = true
-    onRoll()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoRoll])
-
-  // Durante il tiro automatico non si mostra il pulsante "Tira" per un attimo.
-  const waitingAuto = autoRoll && phase.step === 'ready' && !autoRolled.current
-
   const first = phase.step === 'reroll' ? phase.first : phase.step === 'done' ? phase.results[0] : undefined
   const second = phase.step === 'done' ? phase.results[1] : undefined
   const state = phase.step === 'done' ? phase.state : null
@@ -166,31 +145,24 @@ export function DiceRoller({
         {target.power && <Fact label="Riuscita" value={successTarget ?? '—'} />}
       </dl>
 
-      {waitingAuto ? (
-        <div className={styles.result}>
-          <D20 value={0} tone="neutral" spinning />
-        </div>
-      ) : (
-        first !== undefined &&
-        phase.step !== 'ready' && (
-          <div className={styles.result} aria-live="polite">
-            {/* Stessa chiave tra "ritiro" e "fatto": il primo dado non ritira, sale per fare spazio */}
-            <RollStage key={`first-${phase.n}`} value={first} total={first + bonus} tone={firstTone} />
-            {second !== undefined && (
-              <div className={styles.secondStage}>
-                <div>
-                  <RollStage
-                    key={`second-${phase.n}`}
-                    value={second}
-                    total={rerollSafeThreshold(level, isMaxed)}
-                    totalLabel="Limite"
-                    tone={secondTone}
-                  />
-                </div>
+      {first !== undefined && phase.step !== 'ready' && (
+        <div className={styles.result} aria-live="polite">
+          {/* Stessa chiave tra "ritiro" e "fatto": il primo dado non ritira, sale per fare spazio */}
+          <RollStage key={`first-${phase.n}`} value={first} total={first + bonus} tone={firstTone} />
+          {second !== undefined && (
+            <div className={styles.secondStage}>
+              <div>
+                <RollStage
+                  key={`second-${phase.n}`}
+                  value={second}
+                  total={rerollSafeThreshold(level, isMaxed)}
+                  totalLabel="Limite"
+                  tone={secondTone}
+                />
               </div>
-            )}
-          </div>
-        )
+            </div>
+          )}
+        </div>
       )}
 
       {phase.step === 'done' ? (
@@ -198,41 +170,39 @@ export function DiceRoller({
           <DiceIcon aria-hidden /> Nuovo tiro
         </button>
       ) : (
-        !waitingAuto && (
-          <>
-            <button
-              type="button"
-              className={`btn btn--primary ${styles.rollButton}`}
-              disabled={physicalInvalid}
-              onClick={() => (phase.step === 'reroll' ? onReroll(phase.first, phase.n) : onRoll())}
-            >
-              {phase.step === 'reroll' ? <RerollIcon aria-hidden /> : <DiceIcon aria-hidden />}
-              {phase.step === 'reroll' ? 'Ritira il fallimento!' : physical.trim() ? 'Registra' : 'Tira il d20'}
-            </button>
+        <>
+          <button
+            type="button"
+            className={`btn btn--primary ${styles.rollButton}`}
+            disabled={physicalInvalid}
+            onClick={() => (phase.step === 'reroll' ? onReroll(phase.first, phase.n) : onRoll())}
+          >
+            {phase.step === 'reroll' ? <RerollIcon aria-hidden /> : <DiceIcon aria-hidden />}
+            {phase.step === 'reroll' ? 'Ritira il fallimento!' : physical.trim() ? 'Registra' : 'Tira il d20'}
+          </button>
 
-            <div className={styles.options}>
-              <label className={styles.inline}>
-                Dado fisico
-                <input
-                  className={`input ${styles.physical}`}
-                  type="number"
-                  min={1}
-                  max={20}
-                  value={physical}
-                  onChange={(e) => setPhysical(e.target.value)}
-                  placeholder="1–20"
-                  aria-label="Risultato del dado fisico"
-                  aria-invalid={physicalInvalid}
-                />
-              </label>
-              {phase.step === 'ready' && (
-                <Checkbox className={styles.inline} checked={hidden} onChange={setHidden}>
-                  <HiddenIcon aria-hidden /> Nascosto
-                </Checkbox>
-              )}
-            </div>
-          </>
-        )
+          <div className={styles.options}>
+            <label className={styles.inline}>
+              Dado fisico
+              <input
+                className={`input ${styles.physical}`}
+                type="number"
+                min={1}
+                max={20}
+                value={physical}
+                onChange={(e) => setPhysical(e.target.value)}
+                placeholder="1–20"
+                aria-label="Risultato del dado fisico"
+                aria-invalid={physicalInvalid}
+              />
+            </label>
+            {phase.step === 'ready' && (
+              <Checkbox className={styles.inline} checked={hidden} onChange={setHidden}>
+                <HiddenIcon aria-hidden /> Nascosto
+              </Checkbox>
+            )}
+          </div>
+        </>
       )}
 
       {save.error && <p className="error-box">{save.error.message}</p>}
@@ -244,7 +214,6 @@ export function DiceRoller({
 function D20({
   value,
   tone,
-  spinning = false,
   sides = 20,
   animate = true,
   rollTicks = 10,
@@ -253,7 +222,6 @@ function D20({
 }: {
   value: number
   tone: Tone
-  spinning?: boolean
   /** Valori che "rotolano" durante l'animazione (1…sides). */
   sides?: number
   /** false = già fermo sul risultato, senza rotolare. */
@@ -271,7 +239,7 @@ function D20({
   settledRef.current = onSettled
 
   useEffect(() => {
-    if (!animate && !spinning) {
+    if (!animate) {
       setShown(value)
       setRolling(false)
       settledRef.current?.()
@@ -281,7 +249,7 @@ function D20({
     let ticks = 0
     const timer = window.setInterval(() => {
       ticks += 1
-      if (!spinning && ticks >= rollTicks) {
+      if (ticks >= rollTicks) {
         window.clearInterval(timer)
         setShown(value)
         setRolling(false)
@@ -291,7 +259,7 @@ function D20({
       }
     }, 45)
     return () => window.clearInterval(timer)
-  }, [value, spinning, sides, animate, rollTicks])
+  }, [value, sides, animate, rollTicks])
 
   const toneClass = rolling
     ? styles.dieRolling

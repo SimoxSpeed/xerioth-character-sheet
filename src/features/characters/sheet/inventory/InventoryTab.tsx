@@ -480,7 +480,7 @@ function ItemRowView({ sheet, item, onEdit, flash, onFlashEnd }: ItemRowProps) {
   const canRoll = useCanRoll()
 
   function openRoll() {
-    if (rollable && canRoll) roll({ target: rollable.target, immediate: false })
+    if (rollable && canRoll) roll({ target: rollable.target })
   }
 
   // Telefono: verso sinistra l'azione principale, verso destra Modifica

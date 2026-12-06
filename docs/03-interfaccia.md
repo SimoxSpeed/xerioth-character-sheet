@@ -86,9 +86,9 @@ La scheda occupa **tutta la pagina**, senza link "indietro" (si torna con il log
 
 ### Sempre modificabile (niente modalità Modifica)
 La scheda è **sempre modificabile**, come una scheda di carta con la matita in mano. Non esiste un pulsante "Modifica".
-- **Tiro**: un tocco su una caratteristica, capacità o potere **tira subito** il d20. **Pressione lunga** (o clic destro, o Maiusc+Invio) apre le opzioni prima del tiro: dado fisico, tiro nascosto.
+- **Tiro**: un tocco su una caratteristica, capacità o potere (per gli oggetti il dado nella riga) apre il **pannello del tiro**, senza tirare: il tiro lo fa l'utente dal pannello (Tira il d20, dado fisico, tiro nascosto).
 - **Solo sui propri personaggi**: sulla scheda di un giocatore il Master **non tira**. Le righe non sono tirabili (niente icona del dado, niente evidenziazione al passaggio), il dado flottante non c'è e la linguetta Tiri mostra solo lo storico. Il clic sui numeri per modificarli resta.
-- **Numeri** (valore della caratteristica, livello, riuscita per il Master, aspetto): un clic sul numero lo modifica (bordo tratteggiato al passaggio); il clic sul resto della riga, barra di avanzamento compresa, tira.
+- **Numeri** (valore della caratteristica, livello, riuscita per il Master, aspetto): un clic sul numero lo modifica (bordo tratteggiato al passaggio); il clic sul resto della riga, barra di avanzamento compresa, apre il pannello del tiro.
 - **Campo in modifica**: grande quanto il numero, stesso carattere; niente riquadro, solo una **sottolineatura "a matita"** e un velo di colore. Lo stesso vale per il campo "quanti punti", compatto e in riga (− + ✕ senza bordi).
 - **Avanzamento**: un clic sui punti ("7 / 100") apre il campo per aggiungere o togliere punti.
 - **Controlli dell'elemento** (MAX, caratteristica usata nei tiri, acquisizione, modifica completa, elimina, domanda al Master): nel **dettaglio** che si apre con la freccia a destra, per tenere pulite le righe.
@@ -124,7 +124,7 @@ Destrezza                             LIV
 ```
 - Nome a sinistra (a capo solo tra parole, mai tagliato); a destra **Liv** sopra e livello grande sotto, centrati (NA tenue).
 - Avanzamento: linea sottile sotto il nome con i punti piccoli; al MAX la scritta **MAX** prende il posto della barra.
-- Dado: compare solo al passaggio del mouse (il tocco tira comunque). Freccia della descrizione tenue, piena al passaggio.
+- Dado: compare solo al passaggio del mouse (il tocco apre comunque il pannello del tiro). Freccia della descrizione tenue, piena al passaggio.
 - Separatori leggeri tra le righe.
 - Freccia a destra: descrizione e domanda al Master. **Niente requisiti**: la capacità è già posseduta (i requisiti si vedono solo nel catalogo, quando la si aggiunge).
 - **Aggiungi** (sempre visibile nella barra in alto): dal catalogo (filtrabile, con requisiti soddisfatti/mancanti) oppure capacità personalizzata.
@@ -355,11 +355,11 @@ Uguale in tutti gli stili:
 │           ⟳ Nuovo tiro            │
 └───────────────────────────────────┘
 ```
-- Con il tocco sulla scheda il tiro parte **subito**: il d20 "rotola" al centro e si ferma sul risultato (il 20 naturale brilla), resta **fermo al centro per 0,5 secondi**, poi **scivola a sinistra** rimpicciolendosi e a destra compare il **totale**, grande, che sale dal valore del dado fino al risultato.
+- Dalla scheda (tocco su una caratteristica, capacità o potere, dado nella riga di un oggetto) il pannello si apre sulle opzioni: **Tira il d20**, dado fisico, tiro nascosto. Al tiro il d20 "rotola" al centro e si ferma sul risultato (il 20 naturale brilla), resta **fermo al centro per 0,5 secondi**, poi **scivola a sinistra** rimpicciolendosi e a destra compare il **totale**, grande, che sale dal valore del dado fino al risultato.
 - **Nessuna scritta Successo / Fallimento.** Poteri: l'esito si legge dal totale contro la riuscita, e dado e totale si colorano di verde o rosso. Caratteristiche e capacità: colore neutro, nessun esito (le classi difficoltà le sa il Master).
 - Il totale è la somma di d20, caratteristica, modificatore e livello (doc 01 §7), ma la somma **non si scrive**: si vedono i riquadri di riferimento e il totale. Per le caratteristiche il riquadro Livello non c'è.
 - **Ritiro (poteri)**: se il primo dado fallisce (rosso) compare **Ritira il fallimento!** (con dado fisico). Al ritiro si tira **davvero un secondo d20 sotto al primo**: il secondo entra crescendo e il primo **sale per fargli spazio**. A destra del secondo c'è il **Limite** (2 × livello; al MAX 19): verde se il ritiro è entro il limite, rosso altrimenti.
-- Dalla pressione lunga o da "Nuovo tiro" si parte invece dalle opzioni: **Tira il d20**, dado fisico, tiro nascosto.
+- Anche "Nuovo tiro" riparte dalle opzioni.
 - Storico dei tiri: l'esito compare solo per i poteri (automatico); niente menu per segnarlo a mano.
 
 ### Tiro libero

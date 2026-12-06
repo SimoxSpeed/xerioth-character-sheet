@@ -48,7 +48,7 @@ export function AttributesBox({ sheet }: { sheet: CharacterSheet }) {
 
 /**
  * Riga di una caratteristica, sempre modificabile come sulla carta:
- * clic sul valore = lo modifichi, clic sui punti = aggiungi/togli, clic sul resto = tiro.
+ * clic sul valore = lo modifichi, clic sui punti = aggiungi/togli, clic sul resto = pannello del tiro.
  */
 function AttributeRow({ sheet, attribute }: { sheet: CharacterSheet; attribute: AttributeKey }) {
   const update = useUpdateAttribute(sheet.id)
@@ -220,7 +220,7 @@ function EquippedRow({ sheet, item }: { sheet: CharacterSheet; item: ItemRow }) 
   const Icon = itemIcon(itemKind(item).icon)
 
   function openRoll() {
-    if (rollable && target) roll({ target, immediate: false })
+    if (rollable && target) roll({ target })
   }
 
   // Linguetta Inventario; l'Inventario porta l'oggetto in cima e lo fa lampeggiare

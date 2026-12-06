@@ -221,7 +221,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
 
           {/* Dado per i tiri liberi (desktop) */}
           {isOwner && (
-            <button type="button" className={styles.fab} onClick={() => roll({ immediate: false })} aria-label="Tiro libero" title="Tiro libero">
+            <button type="button" className={styles.fab} onClick={() => roll({})} aria-label="Tiro libero" title="Tiro libero">
               <DiceIcon aria-hidden />
             </button>
           )}
@@ -232,7 +232,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
               <NavButton key={t.key} tab={t} active={tab === t.key} onClick={() => go(t.key)} />
             ))}
             {isOwner && (
-              <button type="button" className={styles.navDice} onClick={() => roll({ immediate: false })} aria-label="Tiro libero">
+              <button type="button" className={styles.navDice} onClick={() => roll({})} aria-label="Tiro libero">
                 <DiceIcon aria-hidden />
               </button>
             )}
@@ -267,7 +267,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
           >
             {rollRequest &&
               (rollRequest.target ? (
-                <DiceRoller key={rollRequest.n} sheet={sheet} target={rollRequest.target} autoRoll={rollRequest.immediate} />
+                <DiceRoller key={rollRequest.n} sheet={sheet} target={rollRequest.target} />
               ) : (
                 <FreeRoller key={rollRequest.n} sheet={sheet} />
               ))}
