@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { forcedSuccessDie, powerSuccessTarget, rerollSafeThreshold, resolvePowerRoll, rollBonus } from './dice'
+import { forcedSuccessDie, isNaturalFailure, powerSuccessTarget, rerollSafeThreshold, resolvePowerRoll, rollBonus } from './dice'
 
 // Ruba tempo di Omnia: liv. 4, riuscita fissata 30 (dado 6 con Intelligenza 20).
 const rubaTempo = { target: 30, level: 4, isMaxed: false }
 
 describe('tiro di un potere', () => {
   it('riesce se il totale raggiunge la riuscita fissata', () => {
-    // Oggi Intelligenza 23 (mod +4), liv. 4 → bonus 31: riesce già con 1
-    expect(resolvePowerRoll({ ...rubaTempo, bonus: 31 }, 1)).toBe('success')
+    // Oggi Intelligenza 23 (mod +4), liv. 4 → bonus 31: riesce già con 2
+    expect(resolvePowerRoll({ ...rubaTempo, bonus: 31 }, 2)).toBe('success')
     // Con bonus 24 serve un d20 ≥ 6
     expect(resolvePowerRoll({ ...rubaTempo, bonus: 24 }, 6)).toBe('success')
     expect(resolvePowerRoll({ ...rubaTempo, bonus: 24 }, 5)).toBe('pending')
@@ -24,9 +24,33 @@ describe('tiro di un potere', () => {
     expect(resolvePowerRoll({ ...rubaTempo, isMaxed: true }, 1, 20)).toBe('failed')
   })
 
-  it('livello 0 o NA: il ritiro fallisce comunque', () => {
-    expect(resolvePowerRoll({ target: 43, level: 0, isMaxed: false, bonus: 23 }, 12, 1)).toBe('failed')
-    expect(resolvePowerRoll({ target: 40, level: null, isMaxed: false, bonus: 23 }, 2, 1)).toBe('failed')
+  it('un 1 naturale fallisce qualunque sia il totale, e si ritira', () => {
+    // Bonus 31: il totale 32 raggiungerebbe la riuscita 30
+    expect(resolvePowerRoll({ ...rubaTempo, bonus: 31 }, 1)).toBe('pending')
+    expect(resolvePowerRoll({ ...rubaTempo, bonus: 31 }, 1, 8)).toBe('saved')
+    expect(resolvePowerRoll({ ...rubaTempo, bonus: 31 }, 1, 9)).toBe('failed')
+  })
+
+  it('riuscita non fissata: nessun esito, salvo il 1 naturale', () => {
+    expect(resolvePowerRoll({ ...rubaTempo, target: null, bonus: 24 }, 15)).toBeNull()
+    expect(resolvePowerRoll({ ...rubaTempo, target: null, bonus: 24 }, 1)).toBe('pending')
+  })
+
+  it('livello 0: riesce solo con 20 naturale, altrimenti fallisce senza ritiro', () => {
+    // Corrosione fissata a 43: con Intelligenza 23 (bonus 27) il totale basterebbe già con 16
+    const corrosione = { target: 43, level: 0, isMaxed: false, bonus: rollBonus(23, 0) }
+    expect(resolvePowerRoll(corrosione, 20)).toBe('success')
+    expect(resolvePowerRoll(corrosione, 19)).toBe('failed')
+    expect(resolvePowerRoll(corrosione, 1)).toBe('failed')
+    expect(resolvePowerRoll({ ...corrosione, target: null }, 20)).toBe('success')
+  })
+})
+
+describe('1 naturale', () => {
+  it('solo il 1 è un fallimento naturale', () => {
+    expect(isNaturalFailure(1)).toBe(true)
+    expect(isNaturalFailure(2)).toBe(false)
+    expect(isNaturalFailure(20)).toBe(false)
   })
 })
 
@@ -45,9 +69,9 @@ describe('riuscita fissata dal Master', () => {
   })
 
   it('alzando la caratteristica dopo, il potere riesce più facilmente', () => {
-    // Corrosione fissata a 43 con Intelligenza 20: con 23 (bonus 27) basta un 16
-    expect(resolvePowerRoll({ target: 43, level: 0, isMaxed: false, bonus: rollBonus(23, 0) }, 16)).toBe('success')
-    expect(resolvePowerRoll({ target: 43, level: 0, isMaxed: false, bonus: rollBonus(23, 0) }, 15)).toBe('pending')
+    // Distruggere non morto minore fissato a 32 con Intelligenza 20: con 23 (bonus 28) basta un 4
+    expect(resolvePowerRoll({ target: 32, level: 1, isMaxed: false, bonus: rollBonus(23, 1) }, 4)).toBe('success')
+    expect(resolvePowerRoll({ target: 32, level: 1, isMaxed: false, bonus: rollBonus(23, 1) }, 3)).toBe('pending')
   })
 })
 

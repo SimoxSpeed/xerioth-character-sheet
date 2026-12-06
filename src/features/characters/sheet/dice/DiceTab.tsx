@@ -68,7 +68,7 @@ function CharacterHistory({ characterId }: { characterId: string }) {
               )}
             </span>
           </span>
-          {/* Esito solo dei poteri (automatico): capacità e caratteristiche non hanno classe difficoltà */}
+          {/* Esito automatico dei poteri; capacità e caratteristiche solo col 1 naturale (classi difficoltà del Master) */}
           {roll.die === 'd20' && <OutcomeBadge outcome={roll.outcome} />}
         </li>
       ))}

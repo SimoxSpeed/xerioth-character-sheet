@@ -5,6 +5,7 @@ import {
   DIE_LABELS,
   FREE_DICE,
   dieSides,
+  isNaturalFailure,
   rerollSafeThreshold,
   resolvePowerRoll,
   rollBonus,
@@ -45,7 +46,8 @@ type Tone = 'success' | 'failure' | 'neutral'
 
 /**
  * Tiro d20 con i dati di riferimento (caratteristica, modificatore, livello) a vista.
- * Nessun esito scritto: per i poteri parlano i colori (totale contro riuscita fissata, poi ritiro).
+ * Nessun esito scritto: parlano i colori. Poteri: totale contro riuscita fissata (livello 0: solo 20), poi ritiro;
+ * un 1 naturale è sempre rosso, anche per capacità e caratteristiche (che altrimenti non hanno esito).
  */
 export function DiceRoller({ sheet, target }: { sheet: CharacterSheet; target: RollTarget }) {
   const save = useSaveRoll()
@@ -64,7 +66,7 @@ export function DiceRoller({ sheet, target }: { sheet: CharacterSheet; target: R
   const label = target.label
   // Totale = d20 + caratteristica + modificatore + livello (docs/01 §7)
   const bonus = rollBonus(attributeValue, level)
-  const power = successTarget === null ? null : { target: successTarget, level, isMaxed, bonus }
+  const power = target.power ? { target: successTarget, level, isMaxed, bonus } : null
 
   const physicalInvalid = physical.trim() !== '' && parsePhysical(physical) === null
 
@@ -107,8 +109,10 @@ export function DiceRoller({ sheet, target }: { sheet: CharacterSheet; target: R
     rolls.current += 1
     const n = rolls.current
     if (power === null) {
-      setPhase({ step: 'done', n, results: [value], state: null })
-      return persist([value], null)
+      // Capacità e caratteristiche: nessun esito, salvo il 1 naturale (fallimento, senza ritiro)
+      const state = isNaturalFailure(value) ? 'failed' : null
+      setPhase({ step: 'done', n, results: [value], state })
+      return persist([value], state)
     }
     const state = resolvePowerRoll(power, value)
     if (state === 'pending') {
@@ -132,8 +136,9 @@ export function DiceRoller({ sheet, target }: { sheet: CharacterSheet; target: R
   const first = phase.step === 'reroll' ? phase.first : phase.step === 'done' ? phase.results[0] : undefined
   const second = phase.step === 'done' ? phase.results[1] : undefined
   const state = phase.step === 'done' ? phase.state : null
-  // Il primo dado è rosso se ha chiesto il ritiro; il secondo dice l'esito vero
-  const firstTone: Tone = power === null ? 'neutral' : phase.step === 'reroll' || second !== undefined || state === 'failed' ? 'failure' : 'success'
+  // Il primo dado è rosso se ha chiesto il ritiro o ha fallito; il secondo dice l'esito vero
+  const firstTone: Tone =
+    phase.step === 'reroll' || second !== undefined || state === 'failed' ? 'failure' : state === 'success' ? 'success' : 'neutral'
   const secondTone: Tone = state === 'saved' ? 'success' : 'failure'
 
   return (

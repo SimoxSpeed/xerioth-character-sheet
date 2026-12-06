@@ -244,23 +244,26 @@ Es. Spada (Abilità 15, mod +1, liv. 1) con d20 = 7 → totale **24**. L'app mos
 
 ### Caratteristiche e capacità
 
-Non hanno un dado riuscita e **non hanno esito**: le classi difficoltà le conosce solo il Master. Si vede solo il totale.
+Non hanno un dado riuscita e **non hanno esito**: le classi difficoltà le conosce solo il Master. Si vede solo il totale. Unica eccezione: un **1 naturale** è sempre un **fallimento**, qualunque sia il totale, e **non si ritira**.
 
 ### Poteri e miracoli: riuscita fissata dal Master
 
 - Quando conferisce il potere, il **Master sceglie il dado riuscita** (`success_die`, 0–20) e vede subito la **riuscita** che il personaggio dovrà fare: dado + caratteristica + modificatore + livello **di quel momento** (foglio "Dadi riuscita"; es. Corrosione: 20 + Intelligenza 20 + 3 + liv. 0 = **43**).
 - Nel database si salva **il totale** (`success_target`), che poi **resta fisso**: alzando dopo caratteristica o livello il potere riesce più facilmente (es. Corrosione 43 con Intelligenza 23: basta un 16 invece di un 20). Si ricalcola solo se il Master cambia il dado.
-- **Regola fissa: un potere a livello 0 parte solo con dado 20** (l'app lo imposta da sola, il database rifiuta altri dadi).
+- **Regola fissa: un potere a livello 0 parte solo con dado 20** (l'app lo imposta da sola, il database rifiuta altri dadi). A livello 0 il potere **riesce solo con un 20 naturale**, qualunque sia il totale; la riuscita fissata vale dal livello 1 in poi.
+- Un potere a livello **NA** (non appreso) non si tira.
 - Il giocatore non può cambiare dado né riuscita (lo impedisce il database).
 - Il potere **riesce se il totale del tiro è uguale o maggiore della riuscita**. Finché il Master non l'ha fissata, non c'è esito.
 - Riuscite di Omnia prese dal foglio "Dadi riuscita" (colonna Riuscita, calcolate con Intelligenza 20).
 
 ### Ritirare il fallimento (solo poteri e miracoli)
 
-Se il totale non raggiunge la riuscita:
+Se il totale non raggiunge la riuscita, o se il primo d20 è un **1 naturale** (fallimento qualunque sia il totale, anche senza riuscita fissata):
 1. si **ritira**;
 2. se il ritiro (d20 **naturale**, senza somme) è **≤ 2 × livello** del potere, il potere **riesce**; altrimenti **fallisce davvero**;
 3. un **20** al ritiro fallisce sempre; con il potere **al massimo** si salva fino a 19 (regola del foglio "Critico negativo").
+
+A **livello 0** non si ritira: senza un 20 naturale il potere fallisce subito.
 
 ### Punti Fato
 

@@ -49,7 +49,7 @@ export function rollBonus(attributeValue: number | null, level: number | null): 
 // ---------------------------------------------------------------------------
 // Poteri e miracoli: riuscita fissata dal Master
 
-/** Un potere a livello 0 parte solo con dado 20. */
+/** Un potere a livello 0 parte solo con dado 20, e riesce solo con un 20 naturale. */
 export const LEVEL_ZERO_SUCCESS_DIE = 20
 
 /** Dado imposto dalla regola (livello 0 → 20); null = lo sceglie il Master. */
@@ -83,20 +83,32 @@ export function isRerollFailure(reroll: number, level: number | null, isMaxed: b
   return reroll > rerollSafeThreshold(level, isMaxed)
 }
 
+/** Un 1 naturale al primo d20 è sempre un fallimento, qualunque sia il totale. */
+export function isNaturalFailure(roll: number): boolean {
+  return roll === 1
+}
+
 /**
  * - `success`: il totale (d20 + caratteristica + modificatore + livello) raggiunge la riuscita fissata;
- * - `pending`: fallito, serve il ritiro;
+ *   a livello 0 serve un 20 naturale;
+ * - `pending`: fallito (o 1 naturale), serve il ritiro;
  * - `saved`: ritiro (d20 naturale) ≤ 2 × livello, il potere riesce;
- * - `failed`: fallimento vero.
+ * - `failed`: fallimento vero (a livello 0 subito, senza ritiro).
  */
 export type PowerRollState = 'success' | 'pending' | 'saved' | 'failed'
 
+/** null = nessun esito: riuscita non ancora fissata dal Master (e nessun 1 naturale). */
 export function resolvePowerRoll(
-  power: { target: number; level: number | null; isMaxed: boolean; /** Si somma al primo d20. */ bonus?: number },
+  power: { target: number | null; level: number | null; isMaxed: boolean; /** Si somma al primo d20. */ bonus?: number },
   roll: number,
   reroll?: number,
-): PowerRollState {
-  if (meetsSuccessTarget(roll + (power.bonus ?? 0), power.target)) return 'success'
+): PowerRollState | null {
+  // Livello 0: riesce solo con 20 naturale, altrimenti fallisce senza ritiro
+  if (power.level === 0) return roll === LEVEL_ZERO_SUCCESS_DIE ? 'success' : 'failed'
+  if (!isNaturalFailure(roll)) {
+    if (power.target === null) return null
+    if (meetsSuccessTarget(roll + (power.bonus ?? 0), power.target)) return 'success'
+  }
   if (reroll === undefined) return 'pending'
   return isRerollFailure(reroll, power.level, power.isMaxed) ? 'failed' : 'saved'
 }

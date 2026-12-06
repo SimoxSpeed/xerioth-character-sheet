@@ -380,11 +380,12 @@ Uguale in tutti gli stili:
 └───────────────────────────────────┘
 ```
 - Dalla scheda (dado nella riga, clic su una caratteristica) il pannello si apre sulle opzioni: **Tira il d20**, dado fisico, tiro nascosto. Al tiro il d20 "rotola" al centro e si ferma sul risultato (il 20 naturale brilla), resta **fermo al centro per 0,5 secondi**, poi **scivola a sinistra** rimpicciolendosi e a destra compare il **totale**, grande, che sale dal valore del dado fino al risultato.
-- **Nessuna scritta Successo / Fallimento.** Poteri: l'esito si legge dal totale contro la riuscita, e dado e totale si colorano di verde o rosso. Caratteristiche e capacità: colore neutro, nessun esito (le classi difficoltà le sa il Master).
+- **Nessuna scritta Successo / Fallimento.** Poteri: l'esito si legge dal totale contro la riuscita (a livello 0 solo dal 20 naturale), e dado e totale si colorano di verde o rosso; senza riuscita fissata colore neutro. Caratteristiche e capacità: colore neutro, nessun esito (le classi difficoltà le sa il Master).
+- **1 naturale** al primo d20: sempre rosso, qualunque sia il totale, anche per caratteristiche e capacità (che però non si ritirano).
 - Il totale è la somma di d20, caratteristica, modificatore e livello (doc 01 §7), ma la somma **non si scrive**: si vedono i riquadri di riferimento e il totale. Per le caratteristiche il riquadro Livello non c'è.
-- **Ritiro (poteri)**: se il primo dado fallisce (rosso) compare **Ritira il fallimento!** (con dado fisico). Al ritiro si tira **davvero un secondo d20 sotto al primo**: il secondo entra crescendo e il primo **sale per fargli spazio**. A destra del secondo c'è il **Limite** (2 × livello; al MAX 19): verde se il ritiro è entro il limite, rosso altrimenti.
+- **Ritiro (poteri)**: se il primo dado fallisce (rosso, anche per un 1 naturale) compare **Ritira il fallimento!** (con dado fisico); a livello 0 no, il fallimento è subito definitivo. Al ritiro si tira **davvero un secondo d20 sotto al primo**: il secondo entra crescendo e il primo **sale per fargli spazio**. A destra del secondo c'è il **Limite** (2 × livello; al MAX 19): verde se il ritiro è entro il limite, rosso altrimenti.
 - Anche "Nuovo tiro" riparte dalle opzioni.
-- Storico dei tiri: l'esito compare solo per i poteri (automatico); niente menu per segnarlo a mano.
+- Storico dei tiri: l'esito compare per i poteri (automatico) e, col 1 naturale, per caratteristiche e capacità (fallimento); niente menu per segnarlo a mano.
 
 ### Tiro libero
 Dal dado flottante (o dalla linguetta Tiri): **qualsiasi dado classico** — d4, d6, d8, d10, d12, d20, d100 — anche più d'uno (− 3 + → **Tira 3d6**: si tirano **davvero 3 dadi**, piccoli e in fila, che rotolano e si fermano uno dopo l'altro; fermi tutti, sotto compare il **totale** grande, che sale fino alla somma). Non è legato alla scheda: **niente caratteristica, niente dado fisico, niente esito**; resta solo "Nascosto".
