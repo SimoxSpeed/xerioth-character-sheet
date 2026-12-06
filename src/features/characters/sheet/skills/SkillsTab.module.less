@@ -60,7 +60,7 @@ input.search {
   color: var(--accent-contrast);
 }
 
-// --- Gruppi per caratteristica -----------------------------------------------
+// --- Gruppi per caratteristica: riquadri col nastro, come nell'Inventario ------
 // Se il pannello è largo, i gruppi si dispongono su due colonne.
 .tab {
   container-type: inline-size;
@@ -70,7 +70,12 @@ input.search {
 .column {
   display: flex;
   flex-direction: column;
-  gap: @space-4;
+  gap: @space-6;
+}
+
+// Spazio per il nastro del primo gruppo, che sporge sopra il riquadro
+.groups {
+  margin-top: 6px;
 }
 
 // Niente "columns" CSS: con la frammentazione ogni :hover rifaceva il layout di tutta la lista.
@@ -78,73 +83,61 @@ input.search {
   .groups {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: @space-6;
+    column-gap: @space-5;
     align-items: start;
   }
 }
 
+// Riquadro del gruppo (mixin in tokens.less): la cima col nastro resta in cima al pannello
+// finché il gruppo è in vista. Copre il padding in alto del pannello (16px, 12px su telefono).
 .group {
-  display: flex;
-  flex-direction: column;
+  .group-box();
 }
 
-.group-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: @space-3;
-  padding: 0 0 4px @space-3;
-  border-bottom: 2px solid var(--frame);
-  font-size: 15px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-
-  @media @bp-mobile {
-    padding-left: @space-2;
-  }
+.group-top {
+  .group-box-top(@space-4);
 }
 
-// Interruttore "Raggruppa"
-.group-toggle {
+.group-header {
+  .group-box-header();
+}
+
+.group-icon {
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text-soft);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
+  width: 15px;
+  height: 15px;
+}
 
-  &:hover {
-    border-color: var(--accent);
+// Valore e modificatore della caratteristica, dopo il nome
+.group-value {
+  margin-left: 2px;
+  font-family: @font-body;
+  font-size: 13px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+
+  small {
+    font-size: 11px;
+    opacity: 0.8;
   }
 }
 
-.group-toggle-on {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+.group-actions {
+  flex: none;
+  display: flex;
+  gap: 6px;
 }
 
-// Elenco senza gruppi: una riga sopra, come il titolo dei gruppi
-.flat-list {
-  border-top: 2px solid var(--frame);
+.group-actions :global(.btn).sort {
+  .group-box-sort();
 }
 
-// Sigla della caratteristica accanto al nome (solo senza gruppi)
-.attr-tag {
-  margin-left: 8px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-  vertical-align: 1px;
+.group-actions :global(.btn).add {
+  .group-box-add();
+}
+
+.empty {
+  margin: @space-2;
 }
 
 // Capacità al massimo: la scritta MAX sta dove sarebbe la barra di avanzamento
@@ -196,24 +189,6 @@ input.search {
 
 .maxed .level-value {
   color: var(--accent-strong);
-}
-
-.group-value {
-  margin-left: @space-3;
-  font-family: @font-body;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-
-  // Modificatore: testo semplice, niente ovale
-  small {
-    margin-left: 6px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--accent-strong);
-  }
 }
 
 .list {

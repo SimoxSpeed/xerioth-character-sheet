@@ -202,4 +202,17 @@ describe('inventario: riordino alfabetico', () => {
     ]
     expect(ids(alphabeticalSortOrders(potions, 'asc'))).toEqual(['p2', 'p10'])
   })
+
+  it('capacità (senza "in uso"): solo ordine alfabetico', () => {
+    const skills = [
+      { id: 's1', name: 'Scassinare', sort_order: 4 },
+      { id: 's2', name: 'Arco corto', sort_order: 9 },
+      { id: 's3', name: 'Lancio rapido', sort_order: 15 },
+    ]
+    expect(alphabeticalSortOrders(skills, 'asc')).toEqual([
+      { id: 's2', sort_order: 4 },
+      { id: 's3', sort_order: 9 },
+      { id: 's1', sort_order: 15 },
+    ])
+  })
 })

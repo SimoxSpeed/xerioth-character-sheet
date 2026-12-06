@@ -7,9 +7,9 @@ import { Collapse } from '../../../../components/Collapse'
 import { Dialog } from '../../../../components/Dialog'
 import { NumberField } from '../../../../components/NumberField'
 import {
+  ATTRIBUTE_ICONS,
   AddIcon,
   AskIcon,
-  GroupIcon,
   CollapseIcon,
   DeleteIcon,
   EditIcon,
@@ -19,6 +19,7 @@ import {
 import {
   attributeValues,
   useDeleteSkill,
+  useReorderSkills,
   useUpdateSkill,
   type CharacterSheet,
   type SkillRow,
@@ -28,48 +29,45 @@ import { skillDisplayName } from '../sheetHelpers'
 import { useCanRoll, useRoll } from '../sheetContext'
 import { NoRoll, ProgressLine } from '../SheetBits'
 import { RowDice, RowMore, RowSlot } from '../RowActions'
+import { SortGroupButton } from '../SortGroupButton'
 import { useSheetRow } from '../useSheetRow'
 import { ThreadDot } from '../ThreadDot'
 import { EditMark } from '../EditMark'
 import { AddSkillDialog, EditSkillDialog } from './AddSkillDialog'
 import styles from './SkillsTab.module.less'
 
-/** Capacità raggruppate per caratteristica: dado = tiro, livello e avanzamento sempre a vista. */
+/** Un gruppo della vista: le capacità di una caratteristica. */
+interface Group {
+  key: AttributeKey
+  skills: SkillRow[]
+}
+
+/**
+ * Capacità a sezioni, una per caratteristica, come i gruppi dell'Inventario: riquadro col nastro
+ * (icona, nome, valore e modificatore) che resta in alto scorrendo, con Aggiungi e Riordina.
+ * Dado = tiro, livello e avanzamento sempre a vista.
+ */
 export function SkillsTab({ sheet }: { sheet: CharacterSheet }) {
   const [search, setSearch] = useState('')
   const [attributeFilter, setAttributeFilter] = useState<AttributeKey | ''>('')
-  const [adding, setAdding] = useState(false)
+  // Aggiungi dalla barra (nessuna caratteristica) o dal nastro di un gruppo (catalogo già filtrato)
+  const [adding, setAdding] = useState<{ attribute?: AttributeKey } | null>(null)
+  const reorder = useReorderSkills(sheet.id)
 
   const attributes = attributeValues(sheet)
 
-  const skills = useMemo(() => {
+  // Nell'ordine salvato (sort_order); con un filtro solo quel gruppo
+  const groups = useMemo((): Group[] => {
     const query = search.trim().toLowerCase()
-    return sheet.character_skills.filter(
-      (s) =>
-        (!attributeFilter || s.attribute === attributeFilter) &&
-        (!query || skillDisplayName(s).toLowerCase().includes(query)),
-    )
+    const all = ATTRIBUTE_KEYS.filter((key) => !attributeFilter || key === attributeFilter).map((key) => ({
+      key,
+      skills: sheet.character_skills.filter(
+        (s) => s.attribute === key && (!query || skillDisplayName(s).toLowerCase().includes(query)),
+      ),
+    }))
+    // Con la ricerca, i gruppi senza risultati spariscono; senza, i vuoti restano con "—"
+    return query ? all.filter((g) => g.skills.length > 0) : all
   }, [sheet.character_skills, search, attributeFilter])
-
-  const [grouped, setGrouped] = useState(readGrouped)
-  function toggleGrouped() {
-    const next = !grouped
-    setGrouped(next)
-    try {
-      localStorage.setItem(GROUPED_KEY, next ? '1' : '0')
-    } catch {
-      // Memoria del browser non disponibile: la scelta vale solo per questa visita.
-    }
-  }
-
-  const groups = ATTRIBUTE_KEYS.map((key) => ({ key, skills: skills.filter((s) => s.attribute === key) })).filter(
-    (g) => g.skills.length > 0,
-  )
-
-  // Senza gruppi: elenco unico in ordine alfabetico, diviso a metà fra le due colonne.
-  const sorted = [...skills].sort((a, b) => skillDisplayName(a).localeCompare(skillDisplayName(b), 'it'))
-  const half = Math.ceil(sorted.length / 2)
-  const flatColumns = [sorted.slice(0, half), sorted.slice(half)]
 
   return (
     <section className={styles.tab}>
@@ -98,82 +96,80 @@ export function SkillsTab({ sheet }: { sheet: CharacterSheet }) {
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          className={`${styles.groupToggle} ${grouped ? styles.groupToggleOn : ''}`}
-          aria-pressed={grouped}
-          onClick={toggleGrouped}
-        >
-          <GroupIcon aria-hidden /> Raggruppa
-        </button>
         {/* Sempre visibile: aggiungere apre una finestra, non c'è rischio di tocchi accidentali */}
-        <button className="btn btn--primary" onClick={() => setAdding(true)}>
+        <button className="btn btn--primary" onClick={() => setAdding({})}>
           <AddIcon aria-hidden /> Aggiungi
         </button>
       </div>
 
       {/* Due colonne bilanciate (non "columns" CSS: ricalcolerebbe tutto a ogni passaggio del mouse) */}
-      {!grouped && (
-        <div className={styles.groups}>
-          {flatColumns.map((column, i) => (
-            <ul key={i} className={`${styles.list} ${styles.flatList}`}>
-              {column.map((skill) => (
-                <SkillItem key={skill.id} sheet={sheet} skill={skill} showAttribute />
-              ))}
-            </ul>
-          ))}
-        </div>
-      )}
-
-      {grouped && (
       <div className={styles.groups}>
         {splitColumns(groups).map((column, i) => (
           <div key={i} className={styles.column}>
-            {column.map((group) => (
-              <div key={group.key} className={styles.group}>
-                <h3 className={styles.groupTitle}>
-                  <span>
-                    {ATTRIBUTES[group.key].label}
-                    <span className={styles.groupValue}>
-                      {attributes[group.key]} <small>+{attributeModifier(attributes[group.key])}</small>
-                    </span>
-                  </span>
-                </h3>
-                <ul className={styles.list}>
-                  {group.skills.map((skill) => (
-                    <SkillItem key={skill.id} sheet={sheet} skill={skill} />
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {column.map((group) => {
+              const label = ATTRIBUTES[group.key].label
+              const Icon = ATTRIBUTE_ICONS[group.key]
+              const value = attributes[group.key]
+              return (
+                <section key={group.key} className={styles.group} aria-label={label}>
+                  {/* Cima del riquadro col nastro: scorrendo resta in alto finché c'è il gruppo */}
+                  <div className={styles.groupTop}>
+                    <header className={styles.groupHeader}>
+                      <h3>
+                        <Icon aria-hidden className={styles.groupIcon} />
+                        {label}
+                        <span className={styles.groupValue}>
+                          {value} <small>+{attributeModifier(value)}</small>
+                        </span>
+                      </h3>
+                      <span className={styles.groupActions}>
+                        {/* Su telefono solo il "+" */}
+                        <button
+                          type="button"
+                          className={`btn btn--primary ${styles.add}`}
+                          aria-label={`Aggiungi a ${label}`}
+                          title="Aggiungi"
+                          onClick={() => setAdding({ attribute: group.key })}
+                        >
+                          <AddIcon aria-hidden /> <span>Aggiungi</span>
+                        </button>
+                        <SortGroupButton
+                          groupLabel={label}
+                          // Tutte le capacità del gruppo, non solo quelle trovate dalla ricerca
+                          rows={sheet.character_skills
+                            .filter((s) => s.attribute === group.key)
+                            .map((s) => ({ id: s.id, name: skillDisplayName(s), sort_order: s.sort_order }))}
+                          noun="capacità"
+                          onReorder={(orders) => reorder.mutate(orders)}
+                          className={styles.sort}
+                        />
+                      </span>
+                    </header>
+                  </div>
+                  <ul className={styles.list}>
+                    {group.skills.map((skill) => (
+                      <SkillItem key={skill.id} sheet={sheet} skill={skill} />
+                    ))}
+                  </ul>
+                  {group.skills.length === 0 && <p className={`muted ${styles.empty}`}>—</p>}
+                </section>
+              )
+            })}
           </div>
         ))}
       </div>
-      )}
 
-      {skills.length === 0 && (
-        <p className="muted">{sheet.character_skills.length === 0 ? 'Nessuna capacità.' : 'Nessun risultato.'}</p>
-      )}
+      {groups.length === 0 && <p className="muted">Nessun risultato.</p>}
 
-      <AddSkillDialog sheet={sheet} open={adding} onClose={() => setAdding(false)} />
+      <AddSkillDialog sheet={sheet} open={adding !== null} attribute={adding?.attribute} onClose={() => setAdding(null)} />
     </section>
   )
 }
 
-const GROUPED_KEY = 'xerioth.capacita.raggruppa'
-
-/** Scelta "Raggruppa" ricordata nel browser (predefinito: raggruppate). */
-function readGrouped(): boolean {
-  try {
-    return localStorage.getItem(GROUPED_KEY) !== '0'
-  } catch {
-    return true
-  }
-}
-
 /** Divide i gruppi in due colonne con circa lo stesso numero di righe (titoli compresi), in ordine. */
-function splitColumns<T extends { skills: unknown[] }>(groups: T[]): [T[], T[]] {
-  const weight = (g: T) => g.skills.length + 1.5
+function splitColumns(groups: Group[]): [Group[], Group[]] {
+  // Un gruppo vuoto occupa comunque una riga ("—")
+  const weight = (g: Group) => Math.max(1, g.skills.length) + 1.5
   const total = groups.reduce((s, g) => s + weight(g), 0)
   let acc = 0
   let cut = groups.length
@@ -192,8 +188,6 @@ function splitColumns<T extends { skills: unknown[] }>(groups: T[]): [T[], T[]] 
 interface ItemProps {
   sheet: CharacterSheet
   skill: SkillRow
-  /** Elenco senza gruppi: sigla della caratteristica accanto al nome. */
-  showAttribute?: boolean
 }
 
 /**
@@ -201,7 +195,7 @@ interface ItemProps {
  * clic sul livello = lo modifichi, clic sui punti = aggiungi/togli, dado = pannello del tiro,
  * clic sul resto = descrizione; menu "⋯" (anche clic destro e pressione lunga) con le azioni.
  */
-function SkillItem({ sheet, skill, showAttribute = false }: ItemProps) {
+function SkillItem({ sheet, skill }: ItemProps) {
   const update = useUpdateSkill(sheet.id)
   const remove = useDeleteSkill(sheet.id)
   const [asking, setAsking] = useState(false)
@@ -240,11 +234,6 @@ function SkillItem({ sheet, skill, showAttribute = false }: ItemProps) {
   const nameBlock = (
     <span className={styles.name}>
       {name}
-      {showAttribute && (
-        <span className={styles.attrTag} title={ATTRIBUTES[skill.attribute].label}>
-          {ATTRIBUTES[skill.attribute].short}
-        </span>
-      )}
       <ThreadDot characterId={sheet.id} targetType="skill" targetId={skill.id} />
       <EditMark characterId={sheet.id} filters={[{ type: 'skill', id: skill.id }]} />
     </span>

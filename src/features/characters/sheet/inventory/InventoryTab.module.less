@@ -237,113 +237,21 @@ button.tools-close {
 }
 
 // Gruppo: riquadro della scheda, con il nome sul nastro e i pulsanti appoggiati al bordo superiore.
-// Il bordo superiore lo disegna .group-top, che scorrendo resta in alto.
+// Il bordo superiore lo disegna .group-top, che scorrendo resta in alto (mixin in tokens.less).
 .group {
-  .sheet-box();
-  display: flex;
-  flex-direction: column;
-  padding: 0 @space-2 @space-2;
-  border-top: 0;
+  .group-box();
 }
 
-// Dove si ferma la cima scorrendo (px dalla cima della lista), quanto è alta (bordo compreso)
-// e la sfumatura sotto. Come STICKY_TOP e TOP_HEIGHT (cima + sfumatura) in InventoryTab.tsx.
+// Spazio in alto della lista, dove si ferma la cima scorrendo. Come STICKY_TOP e TOP_HEIGHT
+// (cima + sfumatura, @group-top-height + @group-top-fade) in InventoryTab.tsx.
 @list-pad-top: 18px;
-// Dove sta da ferma: scorrendo non si sposta
-@top-sticky: @list-pad-top;
-@top-height: 14px;
-@top-fade: 10px;
 
-// Cima del riquadro: bordo superiore, angoli arrotondati, borchie e filetto interno, come .sheet-box().
-// Da ferma coincide con la cima del riquadro; scorrendo resta in alto finché c'è il gruppo e le righe ci passano sotto.
 .group-top {
-  position: sticky;
-  // Lo sticky si misura dentro lo spazio in alto della lista: per fermarsi a @top-sticky dal bordo lo si toglie
-  top: calc(@top-sticky - @list-pad-top);
-  z-index: 3;
-  flex: none;
-  height: @top-height;
-  // Larga quanto il riquadro: copre il padding (8px) e i bordi laterali (1px).
-  // Da ferma cima + margine = i 25px (bordo compreso) che il riquadro aveva sopra le righe.
-  margin: 0 calc(-@space-2 - 1px) (25px - @top-height);
-  border: 1px solid var(--frame);
-  border-bottom: 0;
-  border-radius: 5px 5px 0 0;
-  background:
-    radial-gradient(circle at 7px 7px, var(--frame) 2.6px, transparent 3.2px) top left / 14px 14px no-repeat,
-    radial-gradient(circle at 7px 7px, var(--frame) 2.6px, transparent 3.2px) top right / 14px 14px no-repeat,
-    linear-gradient(var(--frame-soft), var(--frame-soft)) top / 100% 4px no-repeat,
-    linear-gradient(var(--frame-soft), var(--frame-soft)) left / 4px 100% no-repeat,
-    linear-gradient(var(--frame-soft), var(--frame-soft)) right / 4px 100% no-repeat,
-    var(--grain),
-    var(--surface);
-
-  // Sopra il bordo e fuori dagli angoli arrotondati, lo sfondo della lista: le righe salite oltre la cima
-  // e i bordi laterali del riquadro sotto non si vedono
-  &::before {
-    content: '';
-    position: absolute;
-    // Dal bordo esterno (il riferimento è l'interno del bordo) fin sotto gli angoli
-    top: calc(-1px - @top-sticky);
-    left: -1px;
-    right: -1px;
-    height: @top-sticky + 5px;
-    background: var(--grain), var(--surface);
-    mask:
-      linear-gradient(#000, #000) top / 100% @top-sticky no-repeat,
-      radial-gradient(circle at 5px 5px, transparent 5px, #000 5.5px) bottom left / 5px 5px no-repeat,
-      radial-gradient(circle at 0 5px, transparent 5px, #000 5.5px) bottom right / 5px 5px no-repeat;
-    pointer-events: none;
-  }
-
-  // Sotto, tra i filetti: le righe che passano sotto la cima sfumano invece di tagliarsi
-  &::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: 4px;
-    right: 4px;
-    height: @top-fade;
-    background: var(--grain), var(--surface);
-    mask: linear-gradient(#000, transparent);
-    pointer-events: none;
-  }
+  .group-box-top(@list-pad-top);
 }
 
-// Nastro e pulsanti: come sempre, sul bordo superiore
 .group-header {
-  position: absolute;
-  top: 0;
-  left: 18px;
-  right: 14px;
-  transform: translateY(-55%);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: @space-3;
-
-  h3 {
-    .sheet-caption();
-    position: static;
-    transform: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  // Pillole opache, così il bordo del riquadro non le attraversa
-  :global(.btn) {
-    padding: 2px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 700;
-    background-color: var(--surface);
-  }
-
-  :global(.btn--primary) {
-    background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
-  }
+  .group-box-header();
 }
 
 .group-icon {
@@ -710,6 +618,12 @@ button.tools-close {
   @media @bp-mobile {
     width: @row-action-size-mobile;
     height: @row-action-size-mobile;
+
+    // Su telefono il disegno più grande, come dado e "⋯"
+    svg {
+      width: 21px;
+      height: 21px;
+    }
   }
 }
 
@@ -928,14 +842,11 @@ button.tools-close {
 
 // Riordina: tastino tondo con la sola icona, a destra di Aggiungi
 .group-actions :global(.btn).sort {
-  width: 26px;
-  padding: 0;
-  justify-content: center;
+  .group-box-sort();
+}
 
-  svg {
-    width: 14px;
-    height: 14px;
-  }
+.group-actions :global(.btn).add {
+  .group-box-add();
 }
 
 // Modifica della categoria: stessa pillola di Aggiungi, ma contornata (azione secondaria)

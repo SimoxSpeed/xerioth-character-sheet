@@ -22,11 +22,13 @@ interface Props {
   sheet: CharacterSheet
   open: boolean
   onClose: () => void
+  /** Aggiungi dal gruppo di una caratteristica: catalogo già filtrato, personalizzata con quella caratteristica. */
+  attribute?: AttributeKey
 }
 
 type Mode = 'catalog' | 'custom'
 
-export function AddSkillDialog({ sheet, open, onClose }: Props) {
+export function AddSkillDialog({ sheet, open, onClose, attribute }: Props) {
   const [mode, setMode] = useState<Mode>('catalog')
 
   return (
@@ -49,16 +51,20 @@ export function AddSkillDialog({ sheet, open, onClose }: Props) {
           Personalizzata
         </button>
       </div>
-      {mode === 'catalog' ? <CatalogPicker sheet={sheet} /> : <SkillForm sheet={sheet} onDone={onClose} />}
+      {mode === 'catalog' ? (
+        <CatalogPicker sheet={sheet} attribute={attribute} />
+      ) : (
+        <SkillForm sheet={sheet} attribute={attribute} onDone={onClose} />
+      )}
     </Dialog>
   )
 }
 
-function CatalogPicker({ sheet }: { sheet: CharacterSheet }) {
+function CatalogPicker({ sheet, attribute }: { sheet: CharacterSheet; attribute?: AttributeKey }) {
   const add = useAddSkill(sheet.id)
   const catalog = useCatalog()
   const [search, setSearch] = useState('')
-  const [attributeFilter, setAttributeFilter] = useState<AttributeKey | ''>('')
+  const [attributeFilter, setAttributeFilter] = useState<AttributeKey | ''>(attribute ?? '')
   const [onlyAvailable, setOnlyAvailable] = useState(false)
 
   const attributes = attributeValues(sheet)
@@ -162,11 +168,21 @@ export function EditSkillDialog({ sheet, skill, onClose }: { sheet: CharacterShe
 }
 
 /** Capacità personalizzata: nuova, o da modificare se c'è skill (il livello si cambia nella riga). */
-function SkillForm({ sheet, skill, onDone }: { sheet: CharacterSheet; skill?: SkillRow; onDone: () => void }) {
+function SkillForm({
+  sheet,
+  skill,
+  attribute: initialAttribute,
+  onDone,
+}: {
+  sheet: CharacterSheet
+  skill?: SkillRow
+  attribute?: AttributeKey
+  onDone: () => void
+}) {
   const add = useAddSkill(sheet.id)
   const update = useUpdateSkill(sheet.id)
   const [name, setName] = useState(skill?.custom_name ?? '')
-  const [attribute, setAttribute] = useState<AttributeKey>(skill?.attribute ?? 'abilita')
+  const [attribute, setAttribute] = useState<AttributeKey>(skill?.attribute ?? initialAttribute ?? 'abilita')
   const [level, setLevel] = useState('0')
   const [description, setDescription] = useState(skill?.description ?? '')
   const mutation = skill ? update : add

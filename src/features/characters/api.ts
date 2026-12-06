@@ -382,6 +382,29 @@ export function useUpdateSkill(characterId: string) {
   )
 }
 
+/** Nuovo ordine di alcune capacità (riordino di un gruppo): un update per capacità, solo se cambia. */
+export function useReorderSkills(characterId: string) {
+  return useSheetMutation(
+    characterId,
+    async (orders: { id: string; sort_order: number }[], reason) => {
+      for (const { id, sort_order } of orders) {
+        unwrap(await withReason(supabase.from('character_skills').update({ sort_order }).eq('id', id), reason))
+      }
+    },
+    (sheet, orders) => {
+      const next = new Map(orders.map((o) => [o.id, o.sort_order]))
+      return {
+        ...sheet,
+        character_skills: sheet.character_skills
+          .map((s) => (next.has(s.id) ? { ...s, sort_order: next.get(s.id)! } : s))
+          .sort((a, b) => a.sort_order - b.sort_order),
+      }
+    },
+    // L'ordine non è una modifica da segnalare (il registro del Master ignora sort_order)
+    () => ({ filters: [], changes: [] }),
+  )
+}
+
 export interface NewSkillInput {
   skillKey: string | null
   customName: string | null

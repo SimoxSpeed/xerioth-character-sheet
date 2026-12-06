@@ -211,6 +211,16 @@ import {
   type LucideIcon as Icon,
 } from 'lucide-react'
 import type { ItemIconName } from '../game/data/items'
+import type { AttributeKey } from '../game/data/attributes'
+import {
+  AbilityIcon,
+  CharmIcon,
+  ComposureIcon,
+  ConstitutionIcon,
+  IntelligenceIcon,
+  ReflexesIcon,
+  type GlyphIcon,
+} from './AttributeIcons'
 
 /** Icona di ogni risorsa (Punti Spirito, Mana, Mente, Anima). */
 export const RESOURCE_ICONS: Record<string, Icon> = {
@@ -341,4 +351,24 @@ export const ITEM_ICONS: Record<ItemIconName, Icon> = {
 /** Icona dal nome salvato (categoria personalizzata); un nome sconosciuto diventa una scatola. */
 export function itemIcon(name: string): Icon {
   return ITEM_ICONS[name as ItemIconName] ?? BoxGlyph
+}
+
+/** Icona di ogni caratteristica (game-icons.net, CC BY 3.0: vedi AttributeIcons.tsx). */
+export const ATTRIBUTE_ICONS: Record<AttributeKey, GlyphIcon> = {
+  abilita: AbilityIcon,
+  costituzione: ConstitutionIcon,
+  intelligenza: IntelligenceIcon,
+  riflessi: ReflexesIcon,
+  freddezza: ComposureIcon,
+  fascino: CharmIcon,
+}
+
+/** Crediti delle icone delle caratteristiche (licenza CC BY 3.0), mostrati nelle Impostazioni. */
+export const ATTRIBUTE_ICON_CREDITS: Record<AttributeKey, { title: string; author: string; url: string }> = {
+  abilita: { title: 'Bullseye', author: 'Skoll', url: 'https://game-icons.net/1x1/skoll/bullseye.html' },
+  costituzione: { title: 'Biceps', author: 'Delapouite', url: 'https://game-icons.net/1x1/delapouite/biceps.html' },
+  intelligenza: { title: 'Brain', author: 'Lorc', url: 'https://game-icons.net/1x1/lorc/brain.html' },
+  riflessi: { title: 'Sprint', author: 'Lorc', url: 'https://game-icons.net/1x1/lorc/sprint.html' },
+  freddezza: { title: 'Meditation', author: 'Lorc', url: 'https://game-icons.net/1x1/lorc/meditation.html' },
+  fascino: { title: 'Rose', author: 'Lorc', url: 'https://game-icons.net/1x1/lorc/rose.html' },
 }

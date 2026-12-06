@@ -8,8 +8,7 @@ import {
 } from 'react'
 import { useSearchParams } from 'react-router'
 import { ITEM_SECTIONS, type ItemSection } from '../../../../game/data/items'
-import { alphabeticalSortOrders, type AlphabeticalOrder } from '../../../../game/rules'
-import { ActionMenu, type ActionMenuAnchor } from '../../../../components/ActionMenu'
+import { ActionMenu } from '../../../../components/ActionMenu'
 import { Collapse } from '../../../../components/Collapse'
 import { Dialog } from '../../../../components/Dialog'
 import { CHARGES_CONTROL_WIDTH, QUANTITY_CONTROL_WIDTH, QuantityControl } from '../../../../components/QuantityControl'
@@ -27,9 +26,6 @@ import {
   itemIcon,
   RechargeIcon,
   SearchIcon,
-  SortAscIcon,
-  SortDescIcon,
-  SortIcon,
   type LucideIcon,
 } from '../../../../components/icons'
 import { useSettings } from '../../../settings/store'
@@ -45,6 +41,7 @@ import { useItemActions } from './useItemActions'
 import { SWIPE_THRESHOLD } from '../useRowGestures'
 import { useSheetRow } from '../useSheetRow'
 import { RowDice, RowMore, RowSlot } from '../RowActions'
+import { SortGroupButton } from '../SortGroupButton'
 import styles from './InventoryTab.module.less'
 
 /** Un gruppo della vista: uno dei tre fissi o una categoria personalizzata. */
@@ -66,9 +63,9 @@ type DialogState =
   | { kind: 'category'; category: ItemCategoryRow }
   | null
 
-/** Dove si ferma la cima di un gruppo scorrendo (px dalla cima della lista); come @top-sticky nel LESS. */
+/** Dove si ferma la cima di un gruppo scorrendo (px dalla cima della lista); come @list-pad-top nel LESS. */
 const STICKY_TOP = 18
-/** Quanto copre la cima del gruppo, bordo e sfumatura compresi; come @top-height + @top-fade nel LESS. */
+/** Quanto copre la cima del gruppo, bordo e sfumatura compresi; come @group-top-height + @group-top-fade (tokens.less). */
 const TOP_HEIGHT = 24
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -336,9 +333,12 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
                       <EditIcon aria-hidden /> Modifica
                     </button>
                   )}
+                  {/* Su telefono solo il "+" */}
                   <button
                     type="button"
-                    className="btn btn--primary"
+                    className={`btn btn--primary ${styles.add}`}
+                    aria-label={`Aggiungi a ${group.label}`}
+                    title="Aggiungi"
                     onClick={() =>
                       setDialog({
                         kind: 'item',
@@ -347,7 +347,7 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
                       })
                     }
                   >
-                    <AddIcon aria-hidden /> Aggiungi
+                    <AddIcon aria-hidden /> <span>Aggiungi</span>
                   </button>
                   <SortButton sheet={sheet} group={group} />
                 </span>
@@ -409,45 +409,17 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
 /** Riordina il gruppo (A-Z / Z-A) e salva l'ordine, dopo conferma. Tutti gli oggetti del gruppo, non solo quelli trovati dalla ricerca. */
 function SortButton({ sheet, group }: { sheet: CharacterSheet; group: Group }) {
   const reorder = useReorderItems(sheet.id)
-  const [menu, setMenu] = useState<ActionMenuAnchor | null>(null)
   const items = sheet.character_items.filter((i) =>
     group.category ? i.category_id === group.category.id : !i.category_id && i.section === group.section,
   )
-
-  function sort(order: AlphabeticalOrder) {
-    const direction = order === 'asc' ? 'dalla A alla Z' : 'dalla Z alla A'
-    if (!window.confirm(`Riordinare ${items.length} oggetti di ${group.label} ${direction}?`)) return
-    const current = new Map(items.map((i) => [i.id, i.sort_order]))
-    const changed = alphabeticalSortOrders(items, order).filter((o) => current.get(o.id) !== o.sort_order)
-    if (changed.length > 0) reorder.mutate(changed)
-  }
-
   return (
-    <>
-      <button
-        type="button"
-        className={`btn ${styles.sort}`}
-        aria-label={`Riordina ${group.label}`}
-        aria-haspopup="menu"
-        aria-expanded={menu !== null}
-        title="Riordina"
-        disabled={items.length < 2}
-        onClick={(e) => setMenu({ element: e.currentTarget })}
-      >
-        <SortIcon aria-hidden />
-      </button>
-      {menu && (
-        <ActionMenu
-          label={`Riordina ${group.label}`}
-          anchor={menu}
-          onClose={() => setMenu(null)}
-          items={[
-            { key: 'asc', label: 'Ordine alfabetico A-Z', icon: SortAscIcon, onSelect: () => sort('asc') },
-            { key: 'desc', label: 'Ordine alfabetico Z-A', icon: SortDescIcon, onSelect: () => sort('desc') },
-          ]}
-        />
-      )}
-    </>
+    <SortGroupButton
+      groupLabel={group.label}
+      rows={items}
+      noun="oggetti"
+      onReorder={(orders) => reorder.mutate(orders)}
+      className={styles.sort}
+    />
   )
 }
 

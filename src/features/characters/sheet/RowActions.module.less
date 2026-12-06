@@ -38,6 +38,12 @@
   @media @bp-mobile {
     width: @row-action-size-mobile;
     height: @row-action-size-mobile;
+
+    // Su telefono il disegno più grande, non solo il pulsante
+    svg {
+      width: 22px;
+      height: 22px;
+    }
   }
 }
 
@@ -54,5 +60,10 @@
   svg {
     width: 18px;
     height: 18px;
+
+    @media @bp-mobile {
+      width: 22px;
+      height: 22px;
+    }
   }
 }

@@ -115,7 +115,20 @@ La scheda è **sempre modificabile**, come una scheda di carta con la matita in 
 **Caratteri**: si scelgono nelle **Impostazioni**. Coppie titoli / testo (`src/styles/fonts.ts`): **Manuale** (Alegreya SC / Alegreya Sans, predefinito), Classico (Cinzel / Inter), Pergamena (Cormorant SC / EB Garamond), Grimorio (Uncial Antiqua / Spectral), Nitido (Marcellus SC / Source Sans 3). I numeri sono sempre allineati.
 
 ### 2. Capacità
-Interruttore **Raggruppa** (la scelta resta nel browser): acceso, gruppi per **caratteristica** (titolo con valore e modificatore, testo semplice); spento, elenco unico in ordine alfabetico con la sigla della caratteristica accanto al nome. Filtro rapido per caratteristica (ABI, COS…) e ricerca. Niente somma e niente stima dei giorni (stanno in *Allenamenti*).
+```
+Cerca…  [Tutte][ABI][COS][INT][RIF][FRE][FAS]  [+ Aggiungi]
+╭[Bullseye] ABILITÀ 16 +2 ╮─ [+ Aggiungi][⇅] ┐  ╭[Brain] INTELLIGENZA 13 +1 ╮ [+ Aggiungi][⇅] ┐
+│ Scassinare …                           │  │ Cartografia / Geografia …               │
+└────────────────────────────────────────┘  └─────────────────────────────────────────┘
+```
+**Gruppi**: uno per **caratteristica**, sempre a sezioni (non c'è più un elenco unico). Ogni gruppo è un riquadro come nell'Inventario, con l'etichetta a nastro: **icona**, nome della caratteristica, **valore** e **modificatore** (es. "ABILITÀ 16 +2"); a destra **Aggiungi** e il tastino **Riordina**.
+- **Icone** (`ATTRIBUTE_ICONS` in `src/components/icons.ts`, disegni in `AttributeIcons.tsx`), da [game-icons.net](https://game-icons.net) con licenza CC BY 3.0: Abilità = Bullseye (Skoll), Costituzione = Biceps (Delapouite), Intelligenza = Brain, Riflessi = Sprint, Freddezza = Meditation, Fascino = Rose (Lorc). Sono icone piene, non a contorno come quelle di lucide. Gli autori sono citati nelle Impostazioni (Crediti).
+- **Due colonne** bilanciate quando il pannello è largo (≥ 880px), una sola altrimenti e su telefono.
+- **Nastro fisso**: scorrendo il pannello, la cima del riquadro col nastro resta in alto nella sua colonna finché il gruppo è in vista, come nell'Inventario (stessi mixin `.group-box*()` in `tokens.less`).
+- **Aggiungi** del nastro (su telefono solo il "+", come nell'Inventario) apre "Aggiungi capacità" col catalogo già filtrato su quella caratteristica (il filtro si cambia) e, in "Personalizzata", quella caratteristica già scelta. L'**Aggiungi** della barra in alto resta, senza filtro.
+- **Riordina**, come nell'Inventario: **Ordine alfabetico A-Z** / **Z-A**, dopo la conferma ("Riordinare 5 capacità di Abilità dalla A alla Z?") il nuovo ordine si salva (`sort_order`) per tutte le capacità del gruppo, anche quelle nascoste dalla ricerca. Disabilitato con meno di due capacità. Le nuove vanno in fondo.
+- I gruppi **vuoti** si vedono comunque, con "—" e il loro Aggiungi; con del testo nella ricerca spariscono i gruppi senza risultati ("Nessun risultato." se non resta niente).
+- **Filtro rapido** per caratteristica (Tutte, ABI, COS…): mostra solo quel gruppo. **Ricerca** per nome. Niente somma e niente stima dei giorni (stanno in *Allenamenti*).
 
 **Gerarchia della riga** (in Gioco): devono saltare all'occhio solo **nome** e **livello**. Meno tabelle possibile: ogni numero ha la sua etichetta piccola **sopra**, non intestazioni di colonna.
 ```
@@ -194,7 +207,7 @@ Destrezza                             LIV
 
 Le altre armi (ascia, lancia, balestra…), ognuna legata alla sua capacità, si aggiungeranno più avanti.
 
-**Gruppi.** Prima i tre fissi, **Equipaggiamento** (`Swords`), **Consumabili** (`Pill`) e **Varie** (`Box`), poi un gruppo per ogni **categoria personalizzata** del personaggio, con la sua icona. Ogni gruppo ha l'etichetta a nastro con icona e numero di oggetti e il suo **Aggiungi**. A destra di Aggiungi un tastino tondo **Riordina** (frecce su e giù) apre un menu con **Ordine alfabetico A-Z** e **Ordine alfabetico Z-A**: dopo la conferma ("Riordinare 14 oggetti di Equipaggiamento dalla A alla Z?") il nuovo ordine si **salva** (`sort_order`) per tutti gli oggetti del gruppo, anche quelli nascosti dalla ricerca. Gli oggetti in uso restano in cima, in ordine alfabetico anche tra loro; maiuscole e accenti non contano e i numeri vanno in ordine naturale (+2 prima di +10). Con meno di due oggetti il tastino è disabilitato. I gruppi vuoti si vedono comunque, con "—"; con del testo nella ricerca, invece, i gruppi senza risultati spariscono.
+**Gruppi.** Prima i tre fissi, **Equipaggiamento** (`Swords`), **Consumabili** (`Pill`) e **Varie** (`Box`), poi un gruppo per ogni **categoria personalizzata** del personaggio, con la sua icona. Ogni gruppo ha l'etichetta a nastro con icona e numero di oggetti e il suo **Aggiungi** (su telefono solo il "+", tondo come Riordina, così non copre il nastro). A destra di Aggiungi un tastino tondo **Riordina** (frecce su e giù) apre un menu con **Ordine alfabetico A-Z** e **Ordine alfabetico Z-A**: dopo la conferma ("Riordinare 14 oggetti di Equipaggiamento dalla A alla Z?") il nuovo ordine si **salva** (`sort_order`) per tutti gli oggetti del gruppo, anche quelli nascosti dalla ricerca. Gli oggetti in uso restano in cima, in ordine alfabetico anche tra loro; maiuscole e accenti non contano e i numeri vanno in ordine naturale (+2 prima di +10). Con meno di due oggetti il tastino è disabilitato. I gruppi vuoti si vedono comunque, con "—"; con del testo nella ricerca, invece, i gruppi senza risultati spariscono.
 - **Nastro fisso**: scorrendo, il nastro del gruppo con Aggiungi e Riordina resta in cima alla lista finché il gruppo non è passato tutto, poi scorre via insieme alla fine del gruppo. Da fermo è identico a prima, appoggiato al bordo. Fisso in cima, porta con sé la **cima del riquadro** (bordo, angoli arrotondati, borchie e filetto interno): le righe ci scorrono sotto sfumando appena sotto il nastro, e sopra il bordo non si vede niente. Le etichette laterali e "Vai all'oggetto" portano il gruppo o l'oggetto appena sotto il nastro.
 
 **Equipaggia e Usa** non dipendono dalla categoria:
@@ -217,7 +230,7 @@ Le altre armi (ascia, lancia, balestra…), ognuna legata alla sua capacità, si
 - **Dado**: solo sugli oggetti con un tiro (vedi "Tiro dell'oggetto"), a sinistra dell'azione principale.
 - Ogni passaggio del mouse nell'inventario ha una transizione di 0,3 s. Righe alterne leggermente velate e riga sotto il mouse evidenziata, così è chiaro a quale oggetto appartengono i controlli.
 - Righe staccate fra loro da uno spazio di 4 px; sotto ogni riga la stessa linea sottile di Capacità e Poteri (tranne l'ultima e l'oggetto aperto). Il focus da tastiera è il bordo dorato di tutta l'app, disegnato dentro la riga.
-- Su telefono: nome sopra con l'etichetta del tipo a capo sotto, quantità e azioni sotto; le cariche, se ci sono, su una riga loro.
+- Su telefono: nome sopra con l'etichetta del tipo a capo sotto, quantità e azioni sotto; le cariche, se ci sono, su una riga loro. Dado, azione principale e "⋯" hanno pulsanti da 36 px con icone più grandi (22 px), come in Capacità e Poteri; "+" e Riordina del nastro sono tondi da 28 px.
 
 **Menu "⋯"** (`ActionMenu` in `src/components/`): si apre dal pulsante, col **clic destro** sulla riga (nel punto del clic) e con la **pressione lunga** su telefono. Contiene **tutte** le azioni dell'oggetto, anche quella già nella riga; il tiro no, ha il suo dado:
 - **Usa**, se l'oggetto ce l'ha;
@@ -227,7 +240,7 @@ Le altre armi (ascia, lancia, balestra…), ognuna legata alla sua capacità, si
 - Modifica, Domanda al Master;
 - **Elimina**, in rosso, con la conferma di sempre.
 - Tastiera: ↑↓, Home/End, Invio sceglie, Esc chiude e torna al "⋯".
-- Un nuovo clic (o tocco) sul pulsante che l'ha aperto lo chiude, come il clic fuori; vale per tutti i menu (`useMenuButton` in `ActionMenu`): "⋯" delle righe e di Equipaggiato.
+- Un nuovo clic (o tocco) sul pulsante che l'ha aperto lo chiude, come il clic fuori; vale per tutti i menu (`useMenuButton` in `ActionMenu`): "⋯" delle righe e di Equipaggiato, Riordina.
 
 **Telefono, scorrimento della riga:** verso **sinistra** l'azione principale (Usa o Equipaggia / Disequipaggia), verso **destra** Modifica (apre la finestra dell'oggetto). Elimina resta nel menu "⋯", con conferma. Sotto la riga compare l'azione, più accesa oltre la soglia; parte al rilascio oltre 80 px, altrimenti la riga torna a posto. Senza azione da un lato la riga si muove appena. Lo scorrimento verticale della lista resta normale.
 
@@ -314,6 +327,7 @@ In fondo alla pagina, sempre a vista (scorre solo il contenuto sopra), **Riprist
   - **Tema**: Scuro / Chiaro.
   - **Caratteri**: le coppie titoli / testo, ognuna con un'anteprima scritta in quei caratteri.
 - **Inventario → Quantità**: i quattro stili, ognuno su un riquadro con righe di prova (Afrodisiaco a 20.000, Pozione del Ritorno a 0, Spada a 1) da usare subito, per provarli prima di scegliere. Le righe di prova non toccano le schede.
+- **Crediti**: le icone delle caratteristiche (licenza CC BY 3.0), una riga ciascuna con icona, caratteristica, nome dell'icona (link alla sua pagina su game-icons.net) e autore; sotto, i link a game-icons.net e alla licenza.
 
 **Da dove vengono le impostazioni:**
 1. Dopo l'accesso l'app **non si mostra** finché non ha letto le impostazioni dell'account, come succede con i cataloghi.

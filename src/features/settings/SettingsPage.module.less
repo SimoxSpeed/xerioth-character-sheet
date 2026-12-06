@@ -288,3 +288,47 @@
   display: flex;
   gap: @space-2;
 }
+
+// --- Crediti: icona, caratteristica, nome dell'icona (link) e autore ----------
+.credits {
+  display: grid;
+  grid-template-columns: 20px max-content max-content 1fr;
+  align-items: center;
+  gap: 6px @space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+
+  li {
+    display: contents;
+  }
+
+  a {
+    color: var(--accent-strong);
+  }
+}
+
+.credit-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.credit-attribute {
+  font-weight: 700;
+}
+
+.credit-author {
+  color: var(--text-muted);
+}
+
+.credit-license {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+
+  a {
+    color: inherit;
+  }
+}

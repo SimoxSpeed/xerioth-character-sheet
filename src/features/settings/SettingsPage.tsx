@@ -1,7 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { QUANTITY_CONTROL_WIDTH, QuantityControl } from '../../components/QuantityControl'
-import { BackIcon, MoonIcon, SunIcon, UndoIcon } from '../../components/icons'
+import {
+  ATTRIBUTE_ICON_CREDITS,
+  ATTRIBUTE_ICONS,
+  BackIcon,
+  MoonIcon,
+  SunIcon,
+  UndoIcon,
+} from '../../components/icons'
+import { ATTRIBUTES, ATTRIBUTE_KEYS } from '../../game/data/attributes'
 import { FONT_PRESETS } from '../../styles/fonts'
 import {
   QUANTITY_CONTROL_STYLES,
@@ -136,6 +144,40 @@ export function SettingsPage() {
                   onSelect={() => update({ quantityControl: style })}
                 />
               ))}
+            </div>
+          </section>
+
+          <section className={styles.box} aria-labelledby="settings-credits">
+            <h2 id="settings-credits" className={styles.caption}>
+              Crediti
+            </h2>
+            <div className={styles.field}>
+              <span className={styles.label}>Icone delle caratteristiche</span>
+              <ul className={styles.credits}>
+                {ATTRIBUTE_KEYS.map((key) => {
+                  const Icon = ATTRIBUTE_ICONS[key]
+                  const credit = ATTRIBUTE_ICON_CREDITS[key]
+                  return (
+                    <li key={key}>
+                      <Icon aria-hidden className={styles.creditIcon} />
+                      <span className={styles.creditAttribute}>{ATTRIBUTES[key].label}</span>
+                      <a href={credit.url} target="_blank" rel="noreferrer">
+                        {credit.title}
+                      </a>
+                      <span className={styles.creditAuthor}>{credit.author}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+              <p className={styles.creditLicense}>
+                <a href="https://game-icons.net" target="_blank" rel="noreferrer">
+                  game-icons.net
+                </a>
+                {' · '}
+                <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
+                  CC BY 3.0
+                </a>
+              </p>
             </div>
           </section>
         </div>
