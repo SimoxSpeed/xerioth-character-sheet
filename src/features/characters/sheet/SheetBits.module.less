@@ -33,12 +33,16 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  cursor: pointer;
+  // Come i numeri modificabili (livello, valore): cursore di testo e trattini al passaggio
+  cursor: text;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 
-  // Si capisce che è modificabile solo avvicinandosi
+  // Si capisce che è modificabile solo avvicinandosi; trattini visibili anche sulla riga evidenziata
   &:hover,
   &:focus-visible {
-    border-color: var(--border);
+    border-color: var(--frame);
     color: var(--text);
   }
 }

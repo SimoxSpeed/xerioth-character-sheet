@@ -288,11 +288,23 @@ a {
     border-color: var(--accent);
     outline: none;
   }
+
+  // Non modificabile: si legge, ma è spento
+  &:disabled {
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
 }
 
 .textarea {
   min-height: 90px;
   resize: vertical;
+
+  &:disabled {
+    resize: none;
+  }
 }
 
 .field {

@@ -86,6 +86,8 @@ export {
   ArrowDownUp as SortIcon,
   ArrowDownAZ as SortAscIcon,
   ArrowDownZA as SortDescIcon,
+  // Capacità e Poteri: MAX dal menu della riga
+  ChevronsUp as MaxIcon,
 } from 'lucide-react'
 export type { LucideIcon } from 'lucide-react'
 export { GoogleIcon } from './GoogleIcon'

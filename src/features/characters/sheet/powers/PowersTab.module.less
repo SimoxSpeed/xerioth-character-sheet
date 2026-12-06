@@ -62,9 +62,24 @@ input.search {
 // --- Riga di un potere -------------------------------------------------------------
 .item {
   border-bottom: 1px solid color-mix(in srgb, var(--frame-soft) 55%, transparent);
+  border-radius: @radius-sm;
+  transition: background 0.3s;
 
-  // Freccia della descrizione: tenue, piena al passaggio
-  &:hover .expand,
+  // Come nell'inventario: la riga sotto il mouse si evidenzia, e la freccia si accende con lei
+  .row-lit({
+    background: var(--accent-soft);
+
+    // Il binario della barra ha quasi il colore dell'evidenziazione: più scuro, se no sparisce
+    [role='progressbar'] {
+      background: color-mix(in srgb, var(--text) 16%, transparent);
+    }
+
+    .expand {
+      opacity: 1;
+    }
+  });
+
+  // Freccia della descrizione: tenue, piena con la descrizione aperta
   .expand[aria-expanded='true'] {
     opacity: 1;
   }
@@ -81,44 +96,40 @@ input.search {
   flex: 1;
   min-width: 0;
   display: grid;
-  // Come le capacità: il dado sta a sinistra del livello
-  grid-template-columns: minmax(0, 1fr) 18px auto;
+  // Come le capacità e l'inventario: dado e "⋯" in fondo a destra
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'main blocks actions';
   align-items: center;
   gap: @space-3;
   padding: 10px @space-2 10px @space-3;
   border-radius: @radius-sm;
+  // Clic sulla riga = descrizione
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
-// Pannello stretto: i tre blocchi vanno sotto il nome (e il dado sparisce)
+// Dado del tiro e "⋯" (RowActions)
+.actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// Pannello stretto: i tre blocchi vanno sotto il nome, dado e "⋯" restano accanto al nome
 @container (max-width: 820px) {
   .grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'main actions'
+      'blocks blocks';
     gap: @space-2;
     padding: 10px 4px 10px @space-2;
-  }
-
-  .dice,
-  .dice-idle {
-    display: none;
-  }
-}
-
-.rollable {
-  .rollable();
-
-  // Il dado compare solo passando sopra la riga
-  &:hover .dice,
-  &:focus-visible .dice {
-    opacity: 1;
-  }
-
-  &:hover .dice {
-    color: var(--accent);
-    transform: rotate(-12deg) scale(1.1);
   }
 }
 
 .main {
+  grid-area: main;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -197,6 +208,7 @@ input.search {
 // qualunque cosa ci sia scritto ("ND", "Istant.", "100 / ora"). Larghezza = la maggiore tra
 // etichetta ("RIUSCITA") e valore tipico; i testi rari più lunghi vanno coi puntini.
 .blocks {
+  grid-area: blocks;
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
@@ -331,24 +343,6 @@ input.search {
   line-height: 16px;
 }
 
-// Stesso dado delle capacità: più grande, tenue, si accende al passaggio
-.dice {
-  width: 18px !important;
-  height: 18px !important;
-  color: var(--text-muted);
-  opacity: 0;
-  transition:
-    opacity 0.12s,
-    color 0.12s,
-    transform 0.15s;
-}
-
-// Potere NA: niente dado, ma la colonna resta allineata
-.dice-idle {
-  .dice();
-  visibility: hidden;
-}
-
 .expand {
   flex: none;
   width: 32px;
@@ -358,11 +352,12 @@ input.search {
   color: var(--text-muted);
   cursor: pointer;
   opacity: 0.35;
-  transition: opacity 0.12s;
+  // Stessa durata dello sfondo della riga
+  transition: opacity 0.3s;
+  .row-expand-square();
 
   &:hover {
     color: var(--text);
-    background: var(--surface-2);
   }
 
   // Senza mouse non c'è passaggio: un po' più visibile
@@ -424,35 +419,22 @@ input.search {
   align-items: center;
   gap: 4px;
   margin-left: auto;
-}
 
-// Interruttore MAX nel dettaglio
-.max-toggle {
-  padding: 3px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  cursor: pointer;
+  // Icone un po' più grandi di quelle dei bottoni (16px)
+  :global(.btn--square) {
+    width: 30px;
+    height: 30px;
 
-  &:hover {
-    border-color: var(--accent);
-    color: var(--accent-strong);
+    svg {
+      width: 18px;
+      height: 18px;
+    }
   }
 }
 
-.max-toggle-on {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-contrast);
-
-  &:hover {
-    color: var(--accent-contrast);
-  }
+// Modifica: oro d'accento, come nel dettaglio dell'inventario (Elimina resta rosso)
+.detail-actions :global(.btn).edit {
+  color: var(--accent-strong);
 }
 
 // Numeri modificabili con un clic (livello, riuscita per il Master)

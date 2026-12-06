@@ -7,14 +7,27 @@ import {
   usesManaRules,
   type PowerSection,
 } from '../../../../game/rules'
+import { ActionMenu, type ActionMenuItem } from '../../../../components/ActionMenu'
 import { Collapse } from '../../../../components/Collapse'
+import { Dialog } from '../../../../components/Dialog'
 import { NumberField } from '../../../../components/NumberField'
-import { AddIcon, CollapseIcon, DeleteIcon, DiceIcon, EditIcon, ExpandIcon, QuickCastIcon } from '../../../../components/icons'
+import {
+  AddIcon,
+  AskIcon,
+  CollapseIcon,
+  DeleteIcon,
+  EditIcon,
+  ExpandIcon,
+  MaxIcon,
+  QuickCastIcon,
+} from '../../../../components/icons'
 import { useIsMaster } from '../../../campaigns/api'
 import { skillLevel, useDeletePower, useUpdatePower, type CharacterSheet, type PowerRow } from '../../api'
-import { AskMasterButton } from '../../../threads/AskMasterButton'
-import { useCanRoll, useRollTrigger } from '../sheetContext'
+import { AskMasterButton, ThreadPanel } from '../../../threads/AskMasterButton'
+import { useCanRoll, useRoll } from '../sheetContext'
 import { NoRoll, ProgressLine } from '../SheetBits'
+import { RowDice, RowMore, RowSlot } from '../RowActions'
+import { useSheetRow } from '../useSheetRow'
 import { ThreadDot } from '../ThreadDot'
 import { EditMark } from '../EditMark'
 import { PowerDialog } from './PowerDialog'
@@ -105,13 +118,13 @@ interface CardProps {
 
 /**
  * Riga di un potere, sempre modificabile come sulla carta:
- * clic sul livello = lo modifichi, clic sui punti = aggiungi/togli, clic sul resto = tiro.
- * Acquisizione, MAX, modifica ed elimina stanno nel dettaglio (freccia a destra).
+ * clic sul livello = lo modifichi, clic sui punti = aggiungi/togli, dado = pannello del tiro,
+ * clic sul resto = descrizione; menu "⋯" (anche clic destro e pressione lunga) con le azioni.
+ * L'acquisizione sta nella descrizione (freccia a destra).
  */
 function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
   const update = useUpdatePower(sheet.id)
   const remove = useDeletePower(sheet.id)
-  const [expanded, setExpanded] = useState(false)
 
   // Costo: chi usa Mana, Punti Mente o Anima vede direttamente quello della tabella A108 (livello × acquisizione);
   // tutti gli altri (es. Sacerdoti, Punti Spirito) quello scritto, così com'è ("ND" compreso).
@@ -125,21 +138,28 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
   const shownTime = quickTime ?? (power.cast_time || '—')
 
   const nextCost = skillNextCost(power.level, power.is_maxed)
-  const Chevron = expanded ? CollapseIcon : ExpandIcon
 
-  const trigger = useRollTrigger(
-    power.level === null
-      ? null
-      : {
-          label: power.name,
-          attribute: section.attribute,
-          level: power.level,
-          isMaxed: power.is_maxed,
-          power: { successTarget: power.success_target },
-        },
-  )
+  // Senza livello (NA) non si tira; sulla scheda di un altro nemmeno
+  const roll = useRoll()
   const canRoll = useCanRoll()
   const rollable = power.level !== null && canRoll
+
+  function openRoll() {
+    if (!rollable) return
+    roll({
+      target: {
+        label: power.name,
+        attribute: section.attribute,
+        level: power.level,
+        isMaxed: power.is_maxed,
+        power: { successTarget: power.success_target },
+      },
+    })
+  }
+
+  const row = useSheetRow({ onRoll: openRoll })
+  const Chevron = row.expanded ? CollapseIcon : ExpandIcon
+  const [asking, setAsking] = useState(false)
 
   // Raggio, area, durata: sempre a vista nel blocco Effetto ("—" se vuoti).
   // Raggio e area uguali: un valore solo che occupa entrambe le colonne.
@@ -151,6 +171,18 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
   function confirmDelete() {
     if (window.confirm(`Eliminare "${power.name}"?`)) remove.mutate(power.id)
   }
+
+  const menuItems: ActionMenuItem[] = [
+    {
+      key: 'max',
+      label: power.is_maxed ? 'Togli MAX' : 'Segna come MAX',
+      icon: MaxIcon,
+      onSelect: () => update.mutate({ id: power.id, patch: { is_maxed: !power.is_maxed } }),
+    },
+    { key: 'edit', label: 'Modifica', icon: EditIcon, onSelect: onEdit, separated: true },
+    { key: 'ask', label: 'Domanda al Master', icon: AskIcon, onSelect: () => setAsking(true) },
+    { key: 'delete', label: 'Elimina', icon: DeleteIcon, onSelect: confirmDelete, danger: true, separated: true },
+  ]
 
   // Clic sul numero per modificarlo (senza far partire il tiro)
   const levelValue = (
@@ -168,7 +200,7 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
   )
 
   // Gerarchia: il nome in evidenza con l'avanzamento sotto; a destra tre blocchi
-  // Tiro (evidenziato) · Lancio · Effetto; dado a sinistra del Tiro, solo al passaggio.
+  // Tiro (evidenziato) · Lancio · Effetto; poi dado e "⋯".
   // Riuscita: totale fissato dal Master (dado scelto nella modifica del potere), non si ricalcola.
   const body = (
     <>
@@ -193,8 +225,6 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
           />
         )}
       </div>
-
-      <DiceIcon aria-hidden className={rollable ? styles.dice : styles.diceIdle} />
 
       <div className={styles.blocks}>
         <div className={`${styles.block} ${styles.blockRoll}`}>
@@ -238,29 +268,44 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
 
   return (
     <li className={styles.item}>
-      <div className={styles.row}>
-        {rollable ? (
-          <div className={`${styles.grid} ${styles.rollable}`} role="button" tabIndex={0} aria-label={`Tira ${power.name}`} {...trigger}>
-            {body}
-          </div>
-        ) : (
-          <div className={styles.grid}>{body}</div>
-        )}
+      <div className={styles.row} {...row.rowProps}>
+        <div className={styles.grid} aria-label={power.name} {...row.cellsProps}>
+          {body}
+          {/* Senza tiro niente dado, ma il posto resta: le icone restano in colonna */}
+          <span className={styles.actions}>
+            {rollable ? <RowDice label={`Tira ${power.name}`} onClick={openRoll} /> : <RowSlot />}
+            <RowMore name={power.name} open={row.menu !== null} onOpen={row.openMenu} />
+          </span>
+        </div>
         <button
           type="button"
           className={styles.expand}
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          aria-label={expanded ? 'Chiudi descrizione' : 'Descrizione'}
+          onClick={row.toggle}
+          aria-expanded={row.expanded}
+          aria-label={row.expanded ? 'Chiudi descrizione' : 'Descrizione'}
         >
           <Chevron aria-hidden />
         </button>
       </div>
 
-      <Collapse open={expanded}>
+      {/* Creati solo quando servono */}
+      {row.menu && <ActionMenu items={menuItems} label={`Azioni ${power.name}`} anchor={row.menu} onClose={row.closeMenu} />}
+      {asking && (
+        <Dialog open onClose={() => setAsking(false)} title="Domanda al Master" width={640}>
+          <ThreadPanel
+            characterId={sheet.id}
+            ownerId={sheet.owner_id}
+            targetType="power"
+            targetId={power.id}
+            defaultTitle={`${section.singular}: ${power.name}`}
+          />
+        </Dialog>
+      )}
+
+      <Collapse open={row.expanded}>
         <div className={styles.detail}>
           {power.description ? <p>{power.description}</p> : <p className="muted">—</p>}
-          {/* Controlli del potere: sempre disponibili, ma fuori dalla riga */}
+          {/* Acquisizione; poi, come nell'inventario, domanda al Master, Modifica (oro) ed Elimina (rosso), solo icone */}
           <div className={styles.detailFooter}>
             <label className={styles.acquisition}>
               Acquisizione
@@ -278,14 +323,6 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
               {quickCost && <>Senza Lancio Rapido: {baseCost} / {power.cast_time || '—'}</>}
             </span>
             <span className={styles.detailActions}>
-              <button
-                type="button"
-                className={`${styles.maxToggle} ${power.is_maxed ? styles.maxToggleOn : ''}`}
-                onClick={() => update.mutate({ id: power.id, patch: { is_maxed: !power.is_maxed } })}
-                aria-pressed={power.is_maxed}
-              >
-                MAX
-              </button>
               <AskMasterButton
                 characterId={sheet.id}
                 ownerId={sheet.owner_id}
@@ -293,7 +330,7 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
                 targetId={power.id}
                 defaultTitle={`${section.singular}: ${power.name}`}
               />
-              <button type="button" className="btn btn--ghost btn--square" onClick={onEdit} title="Modifica" aria-label={`Modifica ${power.name}`}>
+              <button type="button" className={`btn btn--ghost btn--square ${styles.edit}`} onClick={onEdit} title="Modifica" aria-label={`Modifica ${power.name}`}>
                 <EditIcon aria-hidden />
               </button>
               <button type="button" className="btn btn--ghost btn--square btn--danger" onClick={confirmDelete} title="Elimina" aria-label={`Elimina ${power.name}`}>

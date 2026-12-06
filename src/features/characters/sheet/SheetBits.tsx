@@ -6,8 +6,8 @@ import styles from './SheetBits.module.less'
 const stop = (event: SyntheticEvent) => event.stopPropagation()
 
 /**
- * Contenitore per i campi modificabili dentro una riga "tirabile":
- * il clic modifica il valore, non fa partire il tiro.
+ * Contenitore per i campi modificabili dentro una riga (tirabile o con dettaglio):
+ * il clic modifica il valore, non apre il pannello del tiro né il dettaglio.
  */
 export function NoRoll({ children, className }: { children: ReactNode; className?: string }) {
   return (

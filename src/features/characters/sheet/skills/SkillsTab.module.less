@@ -224,13 +224,28 @@ input.search {
 
 .item {
   border-bottom: 1px solid color-mix(in srgb, var(--frame-soft) 55%, transparent);
+  border-radius: @radius-sm;
+  transition: background 0.3s;
+
+  // Come nell'inventario: la riga sotto il mouse si evidenzia, e la freccia si accende con lei
+  .row-lit({
+    background: var(--accent-soft);
+
+    // Il binario della barra ha quasi il colore dell'evidenziazione: più scuro, se no sparisce
+    [role='progressbar'] {
+      background: color-mix(in srgb, var(--text) 16%, transparent);
+    }
+
+    .expand {
+      opacity: 1;
+    }
+  });
 
   &:last-child {
     border-bottom: 0;
   }
 
-  // Freccia della descrizione: tenue, piena al passaggio
-  &:hover .expand,
+  // Freccia della descrizione: tenue, piena con la descrizione aperta
   .expand[aria-expanded='true'] {
     opacity: 1;
   }
@@ -238,31 +253,28 @@ input.search {
 
 // --- Riga in Gioco: solo nome e livello in evidenza ---------------------------
 .cells.play-cells {
-  grid-template-columns: minmax(0, 1fr) 18px 40px;
+  grid-template-columns: minmax(0, 1fr) 40px auto;
   gap: @space-2;
   padding: 9px @space-2 9px @space-3;
+  border-radius: @radius-sm;
+  // Clic sulla riga = descrizione
+  cursor: pointer;
+  touch-action: manipulation;
 
   @media @bp-mobile {
-    grid-template-columns: minmax(0, 1fr) 16px 40px;
     padding: 9px 4px 9px @space-2;
   }
 
   .level {
     font-size: 24px;
   }
+}
 
-  // Il dado compare solo passando sopra la riga
-  .dice {
-    opacity: 0;
-    transition:
-      opacity 0.12s,
-      transform 0.15s;
-  }
-
-  &:hover .dice,
-  &:focus-visible .dice {
-    opacity: 1;
-  }
+// Dado del tiro e "⋯" (RowActions)
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .main {
@@ -332,16 +344,6 @@ input.search {
   }
 }
 
-.rollable {
-  .rollable();
-  border-radius: @radius-sm;
-
-  &:hover .dice {
-    color: var(--accent);
-    transform: rotate(-12deg) scale(1.1);
-  }
-}
-
 .name {
   min-width: 0;
   font-size: 15.5px;
@@ -399,20 +401,6 @@ input.search {
   text-overflow: ellipsis;
 }
 
-.dice {
-  width: 18px !important;
-  height: 18px !important;
-  color: var(--text-muted);
-  transition:
-    color 0.12s,
-    transform 0.15s;
-}
-
-// Scheda di un altro: niente dado, ma la colonna resta allineata
-.dice-idle {
-  visibility: hidden;
-}
-
 .edit-actions {
   display: flex;
   align-items: center;
@@ -428,17 +416,18 @@ input.search {
   background: transparent;
   color: var(--text-muted);
   opacity: 0.35;
-  transition: opacity 0.12s;
+  // Stessa durata dello sfondo della riga
+  transition: opacity 0.3s;
 
   // Senza mouse non c'è passaggio: un po' più visibile
   @media (hover: none) {
     opacity: 0.6;
   }
   cursor: pointer;
+  .row-expand-square();
 
   &:hover {
     color: var(--text);
-    background: var(--surface-2);
   }
 }
 
@@ -460,10 +449,6 @@ input.search {
   }
 }
 
-
-
-
-
 .detail-footer {
   display: flex;
   flex-wrap: wrap;
@@ -476,35 +461,22 @@ input.search {
   align-items: center;
   gap: 4px;
   margin-left: auto;
-}
 
-// Interruttore MAX nel dettaglio
-.max-toggle {
-  padding: 3px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  cursor: pointer;
+  // Icone un po' più grandi di quelle dei bottoni (16px)
+  :global(.btn--square) {
+    width: 30px;
+    height: 30px;
 
-  &:hover {
-    border-color: var(--accent);
-    color: var(--accent-strong);
+    svg {
+      width: 18px;
+      height: 18px;
+    }
   }
 }
 
-.max-toggle-on {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-contrast);
-
-  &:hover {
-    color: var(--accent-contrast);
-  }
+// Modifica: oro d'accento, come nel dettaglio dell'inventario (Elimina resta rosso)
+.detail-actions :global(.btn).edit {
+  color: var(--accent-strong);
 }
 
 .meta {
@@ -513,13 +485,4 @@ input.search {
   gap: @space-2;
   font-size: 12.5px;
   color: var(--text-muted);
-}
-
-.inline-select {
-  padding: 2px 6px;
-  border: 1px solid var(--border);
-  border-radius: @radius-sm;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
 }

@@ -5,6 +5,8 @@
   background: color-mix(in srgb, var(--frame-soft) 75%, var(--surface-2));
   box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.08);
   overflow: hidden;
+  // Se il colore cambia con la riga che lo contiene (es. evidenziata al passaggio), sfuma insieme a lei
+  transition: background-color 0.3s;
 }
 
 .fill {

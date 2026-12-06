@@ -86,12 +86,14 @@ La scheda occupa **tutta la pagina**, senza link "indietro" (si torna con il log
 
 ### Sempre modificabile (niente modalità Modifica)
 La scheda è **sempre modificabile**, come una scheda di carta con la matita in mano. Non esiste un pulsante "Modifica".
-- **Tiro**: un tocco su una caratteristica, capacità o potere (per gli oggetti il dado nella riga) apre il **pannello del tiro**, senza tirare: il tiro lo fa l'utente dal pannello (Tira il d20, dado fisico, tiro nascosto).
-- **Solo sui propri personaggi**: sulla scheda di un giocatore il Master **non tira**. Le righe non sono tirabili (niente icona del dado, niente evidenziazione al passaggio), il dado flottante non c'è e la linguetta Tiri mostra solo lo storico. Il clic sui numeri per modificarli resta.
-- **Numeri** (valore della caratteristica, livello, riuscita per il Master, aspetto): un clic sul numero lo modifica (bordo tratteggiato al passaggio); il clic sul resto della riga, barra di avanzamento compresa, apre il pannello del tiro.
+- **Tiro**: il **dado** nella riga di una capacità, di un potere o di un oggetto apre il **pannello del tiro**, subito e senza tirare: il tiro lo fa l'utente dal pannello (Tira il d20, dado fisico, tiro nascosto). Le caratteristiche non hanno dettaglio: lì il pannello si apre col clic sulla riga. Da tastiera **Spazio** sulla riga. Niente doppio clic, uguale su telefono.
+- **Righe delle liste** (Capacità, Poteri, Inventario): clic in un punto qualsiasi della riga = **dettaglio**, subito; da tastiera **Invio**. Il menu **"⋯"** in fondo alla riga (anche col **clic destro** e con la **pressione lunga** su telefono) ha tutte le azioni dell'elemento; il tiro no, ha il suo dado. La riga si evidenzia sotto il mouse, col focus da tastiera dentro o col suo menu aperto, non dopo un clic del mouse (si spegne quando il mouse se ne va); sfondo, binario della barra di avanzamento (più scuro, se no sparirebbe nell'evidenziazione) e freccia sfumano insieme in 0,3 s. La freccia del dettaglio è cliccabile per tutta l'altezza della riga, ma al passaggio si accende solo un quadrato come quello del "⋯" (sui telefoni no).
+- **Solo sui propri personaggi**: sulla scheda di un giocatore il Master **non tira**. Niente dado nelle righe (il posto resta vuoto), le caratteristiche non si evidenziano al passaggio, il dado flottante non c'è e la linguetta Tiri mostra solo lo storico. Il clic sui numeri per modificarli, il dettaglio e il menu "⋯" restano.
+- **Numeri** (valore della caratteristica, livello, riuscita per il Master, aspetto): un clic sul numero lo modifica (al passaggio cursore di testo e bordo tratteggiato nel colore della cornice, visibile anche sulla riga evidenziata; i trattini indicano sempre ciò che si modifica con un clic); il clic sul resto della riga, barra di avanzamento compresa, apre il dettaglio (o, per le caratteristiche, il pannello del tiro).
 - **Campo in modifica**: grande quanto il numero, stesso carattere; niente riquadro, solo una **sottolineatura "a matita"** e un velo di colore. Lo stesso vale per il campo "quanti punti", compatto e in riga (− + ✕ senza bordi).
-- **Avanzamento**: un clic sui punti ("7 / 100") apre il campo per aggiungere o togliere punti.
-- **Controlli dell'elemento** (MAX, caratteristica usata nei tiri, acquisizione, modifica completa, elimina, domanda al Master): nel **dettaglio** che si apre con la freccia a destra, per tenere pulite le righe.
+- **Avanzamento**: un clic sui punti ("7 / 100") apre il campo per aggiungere o togliere punti; al passaggio, come i numeri, cursore di testo e trattini.
+- **Controlli dell'elemento** (MAX, caratteristica usata nei tiri, acquisizione, modifica completa, elimina, domanda al Master): nel menu **"⋯"** e, in parte, nel **dettaglio** che si apre con la freccia a destra o col clic sulla riga, per tenere pulite le righe.
+- **Campi disabilitati** nelle finestre: a vista ma spenti (testo tenue, niente sfondo, cursore "non consentito").
 - **Elemento aperto**: la riga resta **identica e al suo posto**; sotto, il dettaglio (riquadro con bordo a sinistra) **scende** con un'animazione di 0,16 s in ease-out marcato e risale quando si chiude, spingendo giù la lista in modo graduale (componente `Collapse` in `src/components/`). Con il movimento ridotto del sistema si apre e si chiude di colpo. Vale per capacità, poteri e oggetti.
 - **Finestre**: titolo a sinistra, con un eventuale sottotitolo più piccolo e tenue sotto; **✕** in alto a destra, sulla riga del titolo, sempre nel suo riquadro (bordo e sfondo leggero), non solo al passaggio del mouse.
 - Sempre a portata: PF, risorse, Follia, Fato, oro, esperienza, quantità, cariche, "Usa", "Equipaggia", e **Aggiungi** in ogni sezione.
@@ -117,18 +119,21 @@ Interruttore **Raggruppa** (la scelta resta nel browser): acceso, gruppi per **c
 **Gerarchia della riga** (in Gioco): devono saltare all'occhio solo **nome** e **livello**. Meno tabelle possibile: ogni numero ha la sua etichetta piccola **sopra**, non intestazioni di colonna.
 ```
 Spada (armi medie)                    LIV
-▬▬───────────────────── 7 / 100        1
+▬▬───────────────────── 7 / 100        1   [dado] ⋯
 
 Destrezza                             LIV
-[MAX]                                  4
+[MAX]                                  4   [dado] ⋯
 ```
 - Nome a sinistra (a capo solo tra parole, mai tagliato); a destra **Liv** sopra e livello grande sotto, centrati (NA tenue).
 - Avanzamento: linea sottile sotto il nome con i punti piccoli; al MAX la scritta **MAX** prende il posto della barra.
-- Dado: compare solo al passaggio del mouse (il tocco apre comunque il pannello del tiro). Freccia della descrizione tenue, piena al passaggio.
-- Separatori leggeri tra le righe.
-- Freccia a destra: descrizione e domanda al Master. **Niente requisiti**: la capacità è già posseduta (i requisiti si vedono solo nel catalogo, quando la si aggiunge).
-- **Aggiungi** (sempre visibile nella barra in alto): dal catalogo (filtrabile, con requisiti soddisfatti/mancanti) oppure capacità personalizzata.
-- Clic sul livello per cambiarlo, sui punti per aggiungere/togliere; nel dettaglio: **MAX**, caratteristica usata nei tiri, domanda al Master, elimina.
+- In fondo a destra, come nell'Inventario, **dado** (pannello del tiro) e **"⋯"**, sempre visibili, in posti fissi. Freccia della descrizione tenue, piena al passaggio.
+- Separatori leggeri tra le righe; la riga sotto il mouse si evidenzia, come nell'Inventario.
+- Clic sulla riga o freccia a destra: descrizione e controlli. **Niente requisiti**: la capacità è già posseduta (i requisiti si vedono solo nel catalogo, quando la si aggiunge).
+- **Aggiungi** (sempre visibile nella barra in alto): dal catalogo (filtrabile, con requisiti soddisfatti/mancanti) oppure capacità personalizzata (nome, caratteristica, livello, descrizione).
+- Clic sul livello per cambiarlo, sui punti per aggiungere/togliere.
+- Dettaglio, come nell'Inventario: descrizione; in fondo "Max N" (o "Personalizzata") e, a destra, solo icone: domanda al Master, **Modifica** (oro d'accento, solo per le personalizzate), **Elimina** (rosso, con conferma).
+- Menu **"⋯"**: **Segna come MAX** / **Togli MAX**, **Modifica** (solo per le personalizzate), Domanda al Master, **Elimina** (in rosso, con conferma).
+- **Modifica** (finestra, solo capacità personalizzate): nome, caratteristica usata nei tiri, descrizione; la caratteristica si cambia solo qui. Le capacità del **catalogo non si modificano**: nome, descrizione e caratteristica sono quelli del manuale.
 
 ### 3. Poteri (Miracoli / Incantesimi / Poteri mentali)
 - Una linguetta sola; con più tipi di potere si sceglie il tipo in cima. Due classi dello stesso tipo condividono la sezione.
@@ -142,8 +147,11 @@ Destrezza                             LIV
   - **Tiro** (Liv, Riuscita): evidenziato, sfondo d'accento, livello grande.
   - **Lancio** (Costo, Lancio) ed **Effetto** (Raggio, Area, Durata): tenui, valori più piccoli. Valore vuoto = "—" tenue; raggio e area uguali = un solo valore **Raggio/Area** su due colonne.
   - Etichetta piccola sopra (11px, niente icone), valore sotto, centrati; colonne a larghezza fissa, incolonnate tra le righe; testi lunghi coi puntini (intero nel tooltip).
-  - Come nelle capacità, il **dado sta a sinistra del Tiro**, 18px, tenue, al passaggio del mouse. Se il pannello è stretto (< 820px) i blocchi vanno sotto il nome, a capo se serve, e il dado sparisce.
-- Clic sul livello per cambiarlo, sui punti per aggiungere/togliere; nel dettaglio (freccia a destra): descrizione, acquisizione, MAX, domanda al Master, modifica completa, elimina.
+  - Come nelle capacità, in fondo a destra **dado** (pannello del tiro; non c'è per i poteri senza livello) e **"⋯"**, sempre visibili. Se il pannello è stretto (< 820px) i blocchi vanno sotto il nome, a capo se serve, e dado e "⋯" restano accanto al nome.
+- La riga sotto il mouse si evidenzia, come nell'Inventario.
+- Clic sul livello per cambiarlo, sui punti per aggiungere/togliere.
+- Dettaglio (clic sulla riga o freccia a destra), come nell'Inventario: descrizione; in fondo **acquisizione** (modificabile) e, a destra, solo icone: domanda al Master, **Modifica** (oro d'accento, la finestra del potere), **Elimina** (rosso, con conferma).
+- Menu **"⋯"**: **Segna come MAX** / **Togli MAX**, **Modifica** (la finestra del potere), Domanda al Master, **Elimina** (in rosso, con conferma).
 - **Riuscita**: il totale fissato (es. 43), in sola lettura nella riga. Il Master la fissa dalla **modifica del potere**: sceglie il **Dado riuscita** e accanto vede la **Riuscita** che ne risulta; al salvataggio si salva quel totale. A livello 0 il dado è bloccato a 20.
 - **Lancio Rapido**: interruttore nella barra in alto (solo se il personaggio ha la capacità); acceso, costo e tempo mostrati sono quelli modificati.
 - Classi con Mana, Punti Mente o Anima: sotto **Costo** c'è direttamente il **costo della tabella A108**. Le altre (es. Sacerdoti) vedono il costo scritto, anche "ND". Nessuna etichetta "da tabella".
@@ -355,7 +363,7 @@ Uguale in tutti gli stili:
 │           ⟳ Nuovo tiro            │
 └───────────────────────────────────┘
 ```
-- Dalla scheda (tocco su una caratteristica, capacità o potere, dado nella riga di un oggetto) il pannello si apre sulle opzioni: **Tira il d20**, dado fisico, tiro nascosto. Al tiro il d20 "rotola" al centro e si ferma sul risultato (il 20 naturale brilla), resta **fermo al centro per 0,5 secondi**, poi **scivola a sinistra** rimpicciolendosi e a destra compare il **totale**, grande, che sale dal valore del dado fino al risultato.
+- Dalla scheda (dado nella riga, clic su una caratteristica) il pannello si apre sulle opzioni: **Tira il d20**, dado fisico, tiro nascosto. Al tiro il d20 "rotola" al centro e si ferma sul risultato (il 20 naturale brilla), resta **fermo al centro per 0,5 secondi**, poi **scivola a sinistra** rimpicciolendosi e a destra compare il **totale**, grande, che sale dal valore del dado fino al risultato.
 - **Nessuna scritta Successo / Fallimento.** Poteri: l'esito si legge dal totale contro la riuscita, e dado e totale si colorano di verde o rosso. Caratteristiche e capacità: colore neutro, nessun esito (le classi difficoltà le sa il Master).
 - Il totale è la somma di d20, caratteristica, modificatore e livello (doc 01 §7), ma la somma **non si scrive**: si vedono i riquadri di riferimento e il totale. Per le caratteristiche il riquadro Livello non c'è.
 - **Ritiro (poteri)**: se il primo dado fallisce (rosso) compare **Ritira il fallimento!** (con dado fisico). Al ritiro si tira **davvero un secondo d20 sotto al primo**: il secondo entra crescendo e il primo **sale per fargli spazio**. A destra del secondo c'è il **Limite** (2 × livello; al MAX 19): verde se il ritiro è entro il limite, rosso altrimenti.
@@ -371,7 +379,7 @@ Ogni tiro va nel registro della campagna, visibile al gruppo secondo le regole d
 
 ## Domande al Master
 
-- L'icona domanda sta nel dettaglio di ogni elemento (freccia a destra); per le caratteristiche è in fondo alla riga, tenue, piena al passaggio. Se una domanda è aperta o ha una risposta, accanto al nome compare l'icona colorata (azzurra in attesa, verde con risposta). Il giocatore scrive la domanda; se ce n'è già una aperta, si apre la conversazione.
+- L'icona domanda sta nel dettaglio di ogni elemento (freccia a destra), e "Domanda al Master" nel suo menu "⋯"; per le caratteristiche è in fondo alla riga, tenue, piena al passaggio. Se una domanda è aperta o ha una risposta, accanto al nome compare l'icona colorata (azzurra in attesa, verde con risposta). Il giocatore scrive la domanda; se ce n'è già una aperta, si apre la conversazione.
 - Il Master vede una **lista di domande in attesa**. Un clic porta alla scheda, con l'elemento evidenziato.
 - Stati: *in attesa del Master* → *risposta ricevuta* → *chiusa* (la chiude il giocatore).
 - **Linguetta Domande**, filtri: Aperte, In attesa, Con risposta, Chiuse, **Modifiche del Master**. Il Master che apre la scheda di un giocatore usa la stessa linguetta: risponde subito alle domande e consulta lo storico delle modifiche.

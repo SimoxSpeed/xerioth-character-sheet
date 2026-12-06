@@ -387,6 +387,8 @@ export interface NewSkillInput {
   customName: string | null
   attribute: AttributeKey
   level: number | null
+  /** Solo per le personalizzate. */
+  description?: string | null
 }
 
 export function useAddSkill(characterId: string) {
@@ -404,6 +406,7 @@ export function useAddSkill(characterId: string) {
             custom_name: input.customName?.trim() || null,
             attribute: input.attribute,
             level: input.level,
+            description: input.description ?? null,
             sort_order: nextOrder,
           }),
           reason,

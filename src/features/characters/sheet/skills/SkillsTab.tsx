@@ -2,15 +2,19 @@ import { useMemo, useState } from 'react'
 import { ATTRIBUTES, ATTRIBUTE_KEYS, type AttributeKey } from '../../../../game/data/attributes'
 import { useCatalog } from '../../../catalog/store'
 import { attributeModifier, skillNextCost } from '../../../../game/rules'
+import { ActionMenu, type ActionMenuItem } from '../../../../components/ActionMenu'
 import { Collapse } from '../../../../components/Collapse'
+import { Dialog } from '../../../../components/Dialog'
 import { NumberField } from '../../../../components/NumberField'
 import {
   AddIcon,
+  AskIcon,
   GroupIcon,
   CollapseIcon,
   DeleteIcon,
-  DiceIcon,
+  EditIcon,
   ExpandIcon,
+  MaxIcon,
 } from '../../../../components/icons'
 import {
   attributeValues,
@@ -19,16 +23,18 @@ import {
   type CharacterSheet,
   type SkillRow,
 } from '../../api'
-import { AskMasterButton } from '../../../threads/AskMasterButton'
+import { AskMasterButton, ThreadPanel } from '../../../threads/AskMasterButton'
 import { skillDisplayName } from '../sheetHelpers'
-import { useCanRoll, useRollTrigger } from '../sheetContext'
+import { useCanRoll, useRoll } from '../sheetContext'
 import { NoRoll, ProgressLine } from '../SheetBits'
+import { RowDice, RowMore, RowSlot } from '../RowActions'
+import { useSheetRow } from '../useSheetRow'
 import { ThreadDot } from '../ThreadDot'
 import { EditMark } from '../EditMark'
-import { AddSkillDialog } from './AddSkillDialog'
+import { AddSkillDialog, EditSkillDialog } from './AddSkillDialog'
 import styles from './SkillsTab.module.less'
 
-/** Capacità raggruppate per caratteristica: tocco = tiro, livello e avanzamento sempre a vista. */
+/** Capacità raggruppate per caratteristica: dado = tiro, livello e avanzamento sempre a vista. */
 export function SkillsTab({ sheet }: { sheet: CharacterSheet }) {
   const [search, setSearch] = useState('')
   const [attributeFilter, setAttributeFilter] = useState<AttributeKey | ''>('')
@@ -192,27 +198,44 @@ interface ItemProps {
 
 /**
  * Riga di una capacità, sempre modificabile come sulla carta:
- * clic sul livello = lo modifichi, clic sui punti = aggiungi/togli, clic sul resto = tiro.
- * MAX, caratteristica ed elimina stanno nel dettaglio (freccia a destra).
+ * clic sul livello = lo modifichi, clic sui punti = aggiungi/togli, dado = pannello del tiro,
+ * clic sul resto = descrizione; menu "⋯" (anche clic destro e pressione lunga) con le azioni.
  */
 function SkillItem({ sheet, skill, showAttribute = false }: ItemProps) {
   const update = useUpdateSkill(sheet.id)
   const remove = useDeleteSkill(sheet.id)
-  const [expanded, setExpanded] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const [editing, setEditing] = useState(false)
 
   const name = skillDisplayName(skill)
   const definition = useCatalog().skill(skill.skill_key)
   const description = skill.description || definition?.description || ''
   const nextCost = skillNextCost(skill.level, skill.is_maxed)
-  const trigger = useRollTrigger({ label: name, attribute: skill.attribute, level: skill.level, isMaxed: skill.is_maxed })
+  const roll = useRoll()
   const canRoll = useCanRoll()
 
+  function openRoll() {
+    if (!canRoll) return
+    roll({ target: { label: name, attribute: skill.attribute, level: skill.level, isMaxed: skill.is_maxed } })
+  }
 
-  const Chevron = expanded ? CollapseIcon : ExpandIcon
+  const row = useSheetRow({ onRoll: openRoll })
+  const Chevron = row.expanded ? CollapseIcon : ExpandIcon
 
   function confirmDelete() {
     if (window.confirm(`Rimuovere "${name}"?`)) remove.mutate(skill.id)
   }
+
+  const toggleMax = () => update.mutate({ id: skill.id, patch: { is_maxed: !skill.is_maxed } })
+
+  // Le capacità del catalogo non si modificano (nome, descrizione e caratteristica sono del manuale)
+  const editable = skill.skill_key === null
+  const menuItems: ActionMenuItem[] = [
+    { key: 'max', label: skill.is_maxed ? 'Togli MAX' : 'Segna come MAX', icon: MaxIcon, onSelect: toggleMax },
+    ...(editable ? [{ key: 'edit', label: 'Modifica', icon: EditIcon, onSelect: () => setEditing(true), separated: true }] : []),
+    { key: 'ask', label: 'Domanda al Master', icon: AskIcon, onSelect: () => setAsking(true), separated: !editable },
+    { key: 'delete', label: 'Elimina', icon: DeleteIcon, onSelect: confirmDelete, danger: true, separated: true },
+  ]
 
   const nameBlock = (
     <span className={styles.name}>
@@ -229,13 +252,9 @@ function SkillItem({ sheet, skill, showAttribute = false }: ItemProps) {
 
   return (
     <li className={`${styles.item} ${skill.is_maxed ? styles.maxed : ''}`}>
-      <div className={styles.row}>
-        {/* Gerarchia: nome e livello in evidenza; avanzamento sottile sotto il nome; dado solo al passaggio */}
-        <div
-          className={`${styles.cells} ${styles.playCells} ${canRoll ? styles.rollable : ''}`}
-          {...(canRoll && { role: 'button', tabIndex: 0, 'aria-label': `Tira ${name}` })}
-          {...trigger}
-        >
+      <div className={styles.row} {...row.rowProps}>
+        {/* Gerarchia: nome e livello in evidenza; avanzamento sottile sotto il nome; dado e "⋯" a destra */}
+        <div className={`${styles.cells} ${styles.playCells}`} aria-label={name} {...row.cellsProps}>
           <span className={styles.main}>
             {nameBlock}
             {/* Al MAX la scritta prende il posto della barra */}
@@ -250,7 +269,6 @@ function SkillItem({ sheet, skill, showAttribute = false }: ItemProps) {
               />
             )}
           </span>
-          <DiceIcon aria-hidden className={canRoll ? styles.dice : `${styles.dice} ${styles.diceIdle}`} />
           {/* "Liv" sopra, il numero sotto: clic sul numero per modificarlo */}
           <span className={styles.levelPair}>
             <small>Liv</small>
@@ -266,47 +284,45 @@ function SkillItem({ sheet, skill, showAttribute = false }: ItemProps) {
               />
             </NoRoll>
           </span>
+          {/* Sulla scheda di un altro niente dado, ma il posto resta: le icone restano in colonna */}
+          <span className={styles.actions}>
+            {canRoll ? <RowDice label={`Tira ${name}`} onClick={openRoll} /> : <RowSlot />}
+            <RowMore name={name} open={row.menu !== null} onOpen={row.openMenu} />
+          </span>
         </div>
         <button
           type="button"
           className={styles.expand}
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          aria-label={expanded ? 'Chiudi descrizione' : 'Descrizione'}
+          onClick={row.toggle}
+          aria-expanded={row.expanded}
+          aria-label={row.expanded ? 'Chiudi descrizione' : 'Descrizione'}
         >
           <Chevron aria-hidden />
         </button>
       </div>
 
-      <Collapse open={expanded}>
+      {/* Creati solo quando servono */}
+      {row.menu && <ActionMenu items={menuItems} label={`Azioni ${name}`} anchor={row.menu} onClose={row.closeMenu} />}
+      {asking && (
+        <Dialog open onClose={() => setAsking(false)} title="Domanda al Master" width={640}>
+          <ThreadPanel
+            characterId={sheet.id}
+            ownerId={sheet.owner_id}
+            targetType="skill"
+            targetId={skill.id}
+            defaultTitle={`Capacità: ${name}`}
+          />
+        </Dialog>
+      )}
+      {editing && <EditSkillDialog sheet={sheet} skill={skill} onClose={() => setEditing(false)} />}
+
+      <Collapse open={row.expanded}>
         <div className={styles.detail}>
           {description ? <p>{description}</p> : <p className="muted">—</p>}
-          {/* Controlli della capacità: sempre disponibili, ma fuori dalla riga */}
+          {/* Come nell'inventario: domanda al Master, Modifica (oro, solo personalizzate) ed Elimina (rosso), solo icone */}
           <div className={styles.detailFooter}>
             <span className={styles.meta}>{definition ? `Max ${definition.maxLevel}` : 'Personalizzata'}</span>
-            <label className={styles.meta}>
-              Caratteristica
-              <select
-                className={styles.inlineSelect}
-                value={skill.attribute}
-                onChange={(e) => update.mutate({ id: skill.id, patch: { attribute: e.target.value as AttributeKey } })}
-              >
-                {ATTRIBUTE_KEYS.map((k) => (
-                  <option key={k} value={k}>
-                    {ATTRIBUTES[k].label}
-                  </option>
-                ))}
-              </select>
-            </label>
             <span className={styles.detailActions}>
-              <button
-                type="button"
-                className={`${styles.maxToggle} ${skill.is_maxed ? styles.maxToggleOn : ''}`}
-                onClick={() => update.mutate({ id: skill.id, patch: { is_maxed: !skill.is_maxed } })}
-                aria-pressed={skill.is_maxed}
-              >
-                MAX
-              </button>
               <AskMasterButton
                 characterId={sheet.id}
                 ownerId={sheet.owner_id}
@@ -314,6 +330,17 @@ function SkillItem({ sheet, skill, showAttribute = false }: ItemProps) {
                 targetId={skill.id}
                 defaultTitle={`Capacità: ${name}`}
               />
+              {editable && (
+                <button
+                  type="button"
+                  className={`btn btn--ghost btn--square ${styles.edit}`}
+                  onClick={() => setEditing(true)}
+                  aria-label={`Modifica ${name}`}
+                  title="Modifica"
+                >
+                  <EditIcon aria-hidden />
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn--ghost btn--square btn--danger"
