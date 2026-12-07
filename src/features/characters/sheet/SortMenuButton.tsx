@@ -23,8 +23,10 @@ interface Props<K extends string> {
   onChange: (next: SortChoice<K>) => void
   /** Es. "Ordina miracoli", "Ordina Abilità": nome del menu e inizio dell'etichetta del pulsante. */
   menuLabel: string
-  /** Solo l'icona (il tastino tondo dei gruppi delle Capacità); il criterio resta nel tooltip. */
+  /** Solo l'icona (il tastino tondo dei gruppi di Capacità e Inventario); il criterio resta nel tooltip. */
   compact?: boolean
+  /** Voci in cima al menu, prima dei criteri (es. la casella "Equipaggiati in cima" dell'Inventario). */
+  extras?: ActionMenuItem[]
   className?: string
 }
 
@@ -38,11 +40,11 @@ function sortIcon(by: string, direction: SortDirection): LucideIcon {
 }
 
 /**
- * Ordinamento (sezioni dei Poteri, gruppi delle Capacità): pulsante col criterio attivo e menu con una riga per criterio.
+ * Ordinamento (sezioni dei Poteri, gruppi delle Capacità e dell'Inventario): pulsante col criterio attivo e menu con una riga per criterio.
  * Sulla riga attiva il verso tra parentesi, "Livello (Decrescente)"; cliccarla lo inverte,
  * un altro criterio parte crescente. Personalizzato non ha verso.
  */
-export function SortMenuButton<K extends string>({ labels, sort, onChange, menuLabel, compact, className }: Props<K>) {
+export function SortMenuButton<K extends string>({ labels, sort, onChange, menuLabel, compact, extras = [], className }: Props<K>) {
   const [menu, setMenu] = useState<ActionMenuAnchor | null>(null)
   // Un nuovo clic col menu aperto lo chiude
   const toggle = useMenuButton(menu !== null, (element) => setMenu({ element }))
@@ -57,8 +59,8 @@ export function SortMenuButton<K extends string>({ labels, sort, onChange, menuL
       label: active ? full : labels[by],
       icon: sortIcon(by, active ? sort.direction : 'asc'),
       checked: active,
-      // Dopo Personalizzato, i criteri con un verso
-      separated: index === 1,
+      // Dopo le voci in cima, e dopo Personalizzato (i criteri con un verso)
+      separated: index === 1 || (index === 0 && extras.length > 0),
       onSelect: () => {
         if (!active) onChange({ by, direction: 'asc' })
         else if (by !== 'custom') onChange({ by, direction: sort.direction === 'asc' ? 'desc' : 'asc' })
@@ -80,7 +82,14 @@ export function SortMenuButton<K extends string>({ labels, sort, onChange, menuL
         <Icon aria-hidden />
         {!compact && <> {full}</>}
       </button>
-      {menu && <ActionMenu label={menuLabel} anchor={menu} onClose={() => setMenu(null)} items={items} />}
+      {menu && (
+        <ActionMenu
+          label={menuLabel}
+          anchor={menu}
+          onClose={() => setMenu(null)}
+          items={[...extras, ...items]}
+        />
+      )}
     </>
   )
 }

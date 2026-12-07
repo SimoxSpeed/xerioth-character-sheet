@@ -82,15 +82,16 @@ export {
   Hash as QuantityIcon,
   Search as SearchIcon,
   Shapes as IconChoiceIcon,
-  // Riordina dell'Inventario (A-Z / Z-A); Personalizzato dell'ordinamento
+  // Personalizzato dell'ordinamento
   ArrowDownUp as SortIcon,
-  ArrowDownAZ as SortAscIcon,
-  ArrowDownZA as SortDescIcon,
   // Ordinamento: su = crescente (A-Z, barre da strette a larghe), giù = decrescente (Z-A, barre da larghe a strette)
   ArrowUpAZ as SortNameUpIcon,
   ArrowDownZA as SortNameDownIcon,
   ArrowUpNarrowWide as SortValueUpIcon,
   ArrowDownWideNarrow as SortValueDownIcon,
+  // Casella di una voce di menu (es. "Equipaggiati in cima")
+  SquareCheck as CheckboxOnIcon,
+  Square as CheckboxOffIcon,
   // Capacità e Poteri: MAX dal menu della riga
   ChevronsUp as MaxIcon,
 } from 'lucide-react'

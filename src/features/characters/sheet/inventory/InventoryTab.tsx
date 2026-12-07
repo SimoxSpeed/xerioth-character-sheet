@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { useSearchParams } from 'react-router'
 import { ITEM_SECTIONS, type ItemSection } from '../../../../game/data/items'
+import { sortLikeSheets, type SheetCell } from '../../../../game/rules'
 import { ActionMenu } from '../../../../components/ActionMenu'
 import { Collapse } from '../../../../components/Collapse'
 import { Dialog } from '../../../../components/Dialog'
@@ -29,7 +30,14 @@ import {
   type LucideIcon,
 } from '../../../../components/icons'
 import { useSettings } from '../../../settings/store'
-import { useReorderItems, type CharacterSheet, type ItemCategoryRow, type ItemRow } from '../../api'
+import {
+  useSetItemSort,
+  type CharacterSheet,
+  type ItemCategoryRow,
+  type ItemRow,
+  type ItemSortPatch,
+  type ItemSortRow,
+} from '../../api'
 import { AskMasterButton, ThreadPanel } from '../../../threads/AskMasterButton'
 import { useCanRoll, useRoll } from '../sheetContext'
 import { itemKind, itemRoll } from '../sheetHelpers'
@@ -41,7 +49,7 @@ import { useItemActions } from './useItemActions'
 import { SWIPE_THRESHOLD } from '../useRowGestures'
 import { useSheetRow } from '../useSheetRow'
 import { RowDice, RowMore, RowSlot } from '../RowActions'
-import { SortGroupButton } from '../SortGroupButton'
+import { SortMenuButton } from '../SortMenuButton'
 import styles from './InventoryTab.module.less'
 
 /** Un gruppo della vista: uno dei tre fissi o una categoria personalizzata. */
@@ -52,8 +60,12 @@ interface Group {
   /** Uno dei due: gruppo fisso o categoria personalizzata. */
   section?: ItemSection
   category?: ItemCategoryRow
+  /** Ordinamento salvato del gruppo. */
+  sort: ItemSortPatch
   items: ItemRow[]
 }
+
+type ItemSortBy = ItemSortRow['item_sort_by']
 
 /** "all", "equipped" oppure la chiave di un gruppo. */
 type Filter = string
@@ -99,25 +111,33 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
       i.description.toLowerCase().includes(query) ||
       i.notes.toLowerCase().includes(query) ||
       (i.value ?? '').toLowerCase().includes(query)
-    // In uso per primi
-    const sorted = (rows: ItemRow[]) => rows.filter(matches).sort((a, b) => Number(b.equipped) - Number(a.equipped))
+    // Nell'ordinamento scelto per il gruppo (gli oggetti arrivano nell'ordine personalizzato)
+    const sorted = (rows: ItemRow[], sort: ItemSortPatch) => sortItems(rows.filter(matches), sort)
     return [
-      ...ITEM_SECTIONS.map((s) => ({
-        key: s.key,
-        section: s.key,
-        label: s.label,
-        icon: ITEM_ICONS[s.icon],
-        items: sorted(sheet.character_items.filter((i) => !i.category_id && i.section === s.key)),
-      })),
-      ...categories.map((c) => ({
-        key: `category:${c.id}`,
-        label: c.name,
-        icon: itemIcon(c.icon),
-        category: c,
-        items: sorted(sheet.character_items.filter((i) => i.category_id === c.id)),
-      })),
+      ...ITEM_SECTIONS.map((s) => {
+        const sort = groupSort(sheet, { section: s.key })
+        return {
+          key: s.key,
+          section: s.key,
+          label: s.label,
+          icon: ITEM_ICONS[s.icon],
+          sort,
+          items: sorted(sheet.character_items.filter((i) => !i.category_id && i.section === s.key), sort),
+        }
+      }),
+      ...categories.map((c) => {
+        const sort = groupSort(sheet, { category: c })
+        return {
+          key: `category:${c.id}`,
+          label: c.name,
+          icon: itemIcon(c.icon),
+          category: c,
+          sort,
+          items: sorted(sheet.character_items.filter((i) => i.category_id === c.id), sort),
+        }
+      }),
     ]
-  }, [sheet.character_items, categories, search])
+  }, [sheet, categories, search])
 
   // Filtro di un gruppo che non esiste più (categoria eliminata): torna a "Tutto"
   const activeFilter =
@@ -406,19 +426,64 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
   )
 }
 
-/** Riordina il gruppo (A-Z / Z-A) e salva l'ordine, dopo conferma. Tutti gli oggetti del gruppo, non solo quelli trovati dalla ricerca. */
+const SORT_LABELS: Record<ItemSortBy, string> = {
+  custom: 'Personalizzato',
+  name: 'Alfabetico',
+  type: 'Tipo',
+  quantity: 'Quantità',
+  charges: 'Cariche',
+}
+
+/** Senza una scelta salvata: Personalizzato, equipaggiati insieme agli altri. */
+const DEFAULT_SORT: ItemSortPatch = { item_sort_by: 'custom', item_sort_direction: 'asc', equipped_first: false }
+
+/** Ordinamento salvato del gruppo: sulla riga della categoria o in character_item_sorts per una sezione. */
+function groupSort(sheet: CharacterSheet, group: { section?: ItemSection; category?: ItemCategoryRow }): ItemSortPatch {
+  const row = group.category ?? sheet.character_item_sorts.find((s) => s.section === group.section) ?? DEFAULT_SORT
+  return { item_sort_by: row.item_sort_by, item_sort_direction: row.item_sort_direction, equipped_first: row.equipped_first }
+}
+
+/** Il valore mostrato nella riga per quel criterio. */
+function sortCell(item: ItemRow, by: ItemSortBy): SheetCell {
+  if (by === 'name') return item.name
+  if (by === 'type') return itemKind(item).label
+  if (by === 'quantity') return item.quantity
+  if (by === 'charges') return item.charges_remaining
+  return null
+}
+
+/**
+ * Oggetti del gruppo nell'ordinamento scelto, come Google Fogli; a parità l'ordine personalizzato.
+ * Con "Equipaggiati in cima" prima gli equipaggiati e poi gli altri, ognuno nello stesso ordinamento.
+ */
+function sortItems(items: ItemRow[], sort: ItemSortPatch): ItemRow[] {
+  const { item_sort_by: by, item_sort_direction: direction } = sort
+  const ordered = by === 'custom' ? items : sortLikeSheets(items, (i) => sortCell(i, by), direction)
+  return sort.equipped_first ? [...ordered.filter((i) => i.equipped), ...ordered.filter((i) => !i.equipped)] : ordered
+}
+
+/** Tastino dell'ordinamento del gruppo, salvato col personaggio. */
 function SortButton({ sheet, group }: { sheet: CharacterSheet; group: Group }) {
-  const reorder = useReorderItems(sheet.id)
-  const items = sheet.character_items.filter((i) =>
-    group.category ? i.category_id === group.category.id : !i.category_id && i.section === group.section,
-  )
+  const setSort = useSetItemSort(sheet.id)
+  const { sort } = group
+  const target = group.category ? { categoryId: group.category.id } : { section: group.section ?? 'misc' }
+  const save = (patch: Partial<ItemSortPatch>) => setSort.mutate({ group: target, patch: { ...sort, ...patch } })
   return (
-    <SortGroupButton
-      groupLabel={group.label}
-      rows={items}
-      noun="oggetti"
-      onReorder={(orders) => reorder.mutate(orders)}
+    <SortMenuButton
+      compact
       className={styles.sort}
+      labels={SORT_LABELS}
+      sort={{ by: sort.item_sort_by, direction: sort.item_sort_direction }}
+      onChange={(next) => save({ item_sort_by: next.by, item_sort_direction: next.direction })}
+      menuLabel={`Ordina ${group.label}`}
+      extras={[
+        {
+          key: 'equipped-first',
+          label: 'Equipaggiati in cima',
+          toggled: sort.equipped_first,
+          onSelect: () => save({ equipped_first: !sort.equipped_first }),
+        },
+      ]}
     />
   )
 }

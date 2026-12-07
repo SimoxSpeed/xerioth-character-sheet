@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent } from 'react'
-import type { LucideIcon } from './icons'
+import { CheckboxOffIcon, CheckboxOnIcon, type LucideIcon } from './icons'
 import styles from './ActionMenu.module.less'
 
 export interface ActionMenuItem {
@@ -15,6 +15,8 @@ export interface ActionMenuItem {
   separated?: boolean
   /** Voce di una scelta (es. ordinamento): true = quella attiva, false = le altre. */
   checked?: boolean
+  /** Casella (es. "Equipaggiati in cima"): spuntata o no; cliccarla non chiude il menu. */
+  toggled?: boolean
 }
 
 /** Dove si apre: sotto un elemento (il pulsante "⋯") o nel punto del clic destro. */
@@ -31,7 +33,7 @@ interface Props {
 
 const GAP = 4
 const EDGE = 8
-const ITEMS = '[role="menuitem"], [role="menuitemradio"]'
+const ITEMS = '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]'
 
 /**
  * Menu di azioni in un popover (sopra a tutto, chiuso da clic fuori ed Esc).
@@ -73,7 +75,7 @@ export function ActionMenu({ items, label, anchor, onClose }: Props) {
   }
 
   function choose(item: ActionMenuItem) {
-    close()
+    if (item.toggled === undefined) close()
     item.onSelect()
   }
 
@@ -98,23 +100,27 @@ export function ActionMenu({ items, label, anchor, onClose }: Props) {
 
   return (
     <div ref={ref} id={id} popover="auto" role="menu" aria-label={label} className={styles.menu} onKeyDown={onKeyDown}>
-      {items.map((item) => (
-        <div key={item.key} role="none">
-          {item.separated && <hr className={styles.separator} role="separator" />}
-          <button
-            type="button"
-            role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
-            aria-checked={item.checked}
-            tabIndex={-1}
-            className={item.danger ? styles.itemDanger : item.checked ? styles.itemChecked : styles.item}
-            onClick={() => choose(item)}
-          >
-            {item.icon && <item.icon aria-hidden className={styles.icon} />}
-            <span className={styles.label}>{item.label}</span>
-            {item.hint && <span className={styles.hint}>{item.hint}</span>}
-          </button>
-        </div>
-      ))}
+      {items.map((item) => {
+        const Icon = item.toggled === undefined ? item.icon : item.toggled ? CheckboxOnIcon : CheckboxOffIcon
+        const role = item.toggled !== undefined ? 'menuitemcheckbox' : item.checked !== undefined ? 'menuitemradio' : 'menuitem'
+        return (
+          <div key={item.key} role="none">
+            {item.separated && <hr className={styles.separator} role="separator" />}
+            <button
+              type="button"
+              role={role}
+              aria-checked={item.toggled ?? item.checked}
+              tabIndex={-1}
+              className={item.danger ? styles.itemDanger : item.checked ? styles.itemChecked : styles.item}
+              onClick={() => choose(item)}
+            >
+              {Icon && <Icon aria-hidden className={styles.icon} />}
+              <span className={styles.label}>{item.label}</span>
+              {item.hint && <span className={styles.hint}>{item.hint}</span>}
+            </button>
+          </div>
+        )
+      })}
     </div>
   )
 }

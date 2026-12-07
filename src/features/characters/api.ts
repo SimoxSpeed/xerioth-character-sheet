@@ -22,6 +22,8 @@ export type SkillRow = Tables<'character_skills'>
 export type PowerRow = Tables<'character_powers'>
 export type ItemRow = Tables<'character_items'>
 export type ItemCategoryRow = Tables<'character_item_categories'>
+/** Ordinamento di una sezione fissa dell'Inventario; senza riga vale Personalizzato. Le categorie lo hanno sulla loro riga. */
+export type ItemSortRow = Tables<'character_item_sorts'>
 export type XpEntryRow = Tables<'character_xp_entries'>
 
 export interface CharacterSheet extends CharacterRow {
@@ -33,6 +35,7 @@ export interface CharacterSheet extends CharacterRow {
   character_power_sorts: PowerSortRow[]
   character_items: ItemRow[]
   character_item_categories: ItemCategoryRow[]
+  character_item_sorts: ItemSortRow[]
   character_xp_entries: XpEntryRow[]
 }
 
@@ -75,7 +78,7 @@ export function useCharacterSheet(id: string) {
         await supabase
           .from('characters')
           .select(
-            '*, character_attributes(*), character_classes(*), character_resources(*), character_skills(*), character_powers(*), character_power_sorts(*), character_items(*), character_item_categories(*), character_xp_entries(*)',
+            '*, character_attributes(*), character_classes(*), character_resources(*), character_skills(*), character_powers(*), character_power_sorts(*), character_items(*), character_item_categories(*), character_item_sorts(*), character_xp_entries(*)',
           )
           .eq('id', id)
           .order('sort_order', { referencedTable: 'character_classes' })
@@ -607,25 +610,45 @@ export function useUpdateItem(characterId: string) {
   )
 }
 
-/** Nuovo ordine di alcuni oggetti (riordino di un gruppo): un update per oggetto, solo se cambia. */
-export function useReorderItems(characterId: string) {
+/** Ordinamento di un gruppo dell'Inventario: criterio, verso ed "Equipaggiati in cima". */
+export type ItemSortPatch = Pick<ItemSortRow, 'item_sort_by' | 'item_sort_direction' | 'equipped_first'>
+
+/**
+ * Ordinamento di un gruppo dell'Inventario, salvato col personaggio: una sezione fissa in character_item_sorts
+ * (la riga si crea alla prima scelta), una categoria sulla sua riga.
+ */
+export function useSetItemSort(characterId: string) {
   return useSheetMutation(
     characterId,
-    async (orders: { id: string; sort_order: number }[], reason) => {
-      for (const { id, sort_order } of orders) {
-        unwrap(await withReason(supabase.from('character_items').update({ sort_order }).eq('id', id), reason))
-      }
+    async (vars: { group: { section: ItemSortRow['section'] } | { categoryId: string }; patch: ItemSortPatch }, reason) => {
+      const { group, patch } = vars
+      unwrap(
+        await withReason(
+          'section' in group
+            ? supabase
+                .from('character_item_sorts')
+                .upsert({ character_id: characterId, section: group.section, ...patch }, { onConflict: 'character_id,section' })
+            : supabase.from('character_item_categories').update(patch).eq('id', group.categoryId),
+          reason,
+        ),
+      )
     },
-    (sheet, orders) => {
-      const next = new Map(orders.map((o) => [o.id, o.sort_order]))
-      return {
-        ...sheet,
-        character_items: sheet.character_items
-          .map((i) => (next.has(i.id) ? { ...i, sort_order: next.get(i.id)! } : i))
-          .sort((a, b) => a.sort_order - b.sort_order),
-      }
-    },
-    // L'ordine non è una modifica da segnalare (il registro del Master ignora sort_order)
+    (sheet, { group, patch }) =>
+      'section' in group
+        ? {
+            ...sheet,
+            character_item_sorts: [
+              ...sheet.character_item_sorts.filter((s) => s.section !== group.section),
+              { character_id: characterId, section: group.section, created_at: '', updated_at: '', ...patch },
+            ],
+          }
+        : {
+            ...sheet,
+            character_item_categories: sheet.character_item_categories.map((c) =>
+              c.id === group.categoryId ? { ...c, ...patch } : c,
+            ),
+          },
+    // L'ordinamento non è una modifica da segnalare (il registro del Master lo ignora)
     () => ({ filters: [], changes: [] }),
   )
 }

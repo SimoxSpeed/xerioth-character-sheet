@@ -136,6 +136,7 @@ erDiagram
   characters ||--o{ character_power_sorts : ""
   characters ||--o{ character_items : ""
   characters ||--o{ character_item_categories : ""
+  characters ||--o{ character_item_sorts : ""
   character_item_categories ||--o{ character_items : ""
   character_skills |o--o{ character_items : "tiro"
   characters ||--o{ character_xp_entries : ""
@@ -369,8 +370,20 @@ Vincoli:
 | `name` | text, unico per personaggio | "Collane"; è anche il nome del gruppo |
 | `icon` | text | nome dell'icona scelta dall'IconPicker (`Gem`), elenco in `src/game/data/items.ts` |
 | `sort_order` | int | ordine dei gruppi dopo i tre fissi |
+| `item_sort_by` | enum `item_sort` (`custom`, `name`, `type`, `quantity`, `charges`) | ordinamento del gruppo (docs/03 "Inventario"): Personalizzato (`sort_order` degli oggetti), Alfabetico, Tipo, Quantità, Cariche; predefinito `custom` |
+| `item_sort_direction` | enum `sort_direction` (`asc`, `desc`) | verso (non vale per `custom`); predefinito `asc` |
+| `equipped_first` | boolean | "Equipaggiati in cima": prima gli equipaggiati, poi gli altri, ognuno nello stesso ordinamento; predefinito false |
 
-Regole di accesso come `character_items` (`can_access_character`). Le modifiche del Master si registrano anche qui (§2.3b).
+Regole di accesso come `character_items` (`can_access_character`). Le modifiche del Master si registrano anche qui (§2.3b), esclusi i campi dell'ordinamento.
+
+**`character_item_sorts`** (Ordinamento dei gruppi fissi dell'inventario, uno per personaggio e sezione)
+| Colonna | Tipo | Note |
+|---|---|---|
+| `character_id` | → characters, `on delete cascade` | PK composta |
+| `section` | enum `item_section` | il gruppo fisso: Equipaggiamento, Consumabili, Varie |
+| `item_sort_by`, `item_sort_direction`, `equipped_first` | come in `character_item_categories` | |
+
+Le categorie personalizzate hanno l'ordinamento sulla loro riga; i gruppi fissi qui. La riga si crea alla prima scelta (`upsert`); senza riga vale Personalizzato, equipaggiati insieme agli altri. Regole di accesso come le altre tabelle del personaggio (`can_access_character`): la scelta la vede anche il Master. Non è nel registro delle modifiche del Master (§2.3b).
 
 **Migrazione degli oggetti esistenti** (tutti di Omnia Tenem): tipo e gruppo di ogni oggetto sono scelti a mano, uno per uno, e la migrazione li applica per `id`. Crea anche due categorie personalizzate di Omnia: **Cavalcature** (`ChessKnight`, nessun comportamento) e **Rune** (`Sparkle`, Usa). Nessun oggetto in uso perde "In uso". La migrazione gira senza utente, quindi non crea modifiche del Master. In totale: Equipaggiamento 17, Consumabili 18, Varie 31, Cavalcature 1, Rune 1.
 
@@ -546,7 +559,7 @@ Conta come modifica del Master ogni scrittura fatta da un Master della campagna 
 | `updated_at` | timestamptz | ultima modifica della riga (vedi "Modifiche ripetute") |
 | `dismissed_at` | timestamptz nullable | il giocatore ha tolto il segno; serve solo al giocatore, il Master non lo vede |
 
-- **Le scrive il database**, non l'app: un trigger `after insert/update/delete` su `characters`, `character_classes`, `character_attributes`, `character_resources`, `character_skills`, `character_powers`, `character_items`, `character_item_categories` e `character_xp_entries` registra una riga per ogni colonna cambiata (esclusi `updated_at`, `sort_order`, `skill_sort_by` e `skill_sort_direction`: ordine e ordinamento non sono modifiche da segnalare). Così nessuna modifica sfugge, da qualunque punto della scheda arrivi.
+- **Le scrive il database**, non l'app: un trigger `after insert/update/delete` su `characters`, `character_classes`, `character_attributes`, `character_resources`, `character_skills`, `character_powers`, `character_items`, `character_item_categories` e `character_xp_entries` registra una riga per ogni colonna cambiata (esclusi `updated_at`, `sort_order` e i campi dell'ordinamento, `skill_sort_by`, `skill_sort_direction`, `item_sort_by`, `item_sort_direction`, `equipped_first`: ordine e ordinamento non sono modifiche da segnalare). Così nessuna modifica sfugge, da qualunque punto della scheda arrivi.
 - **Modifiche ripetute**: se lo stesso valore (stessi `target_type`, `target_id`, `field`) viene cambiato di nuovo mentre il segno è ancora presente (`dismissed_at` null), il trigger **aggiorna la riga esistente** invece di crearne una nuova: `old_value` resta il valore di partenza, `new_value` diventa l'ultimo, `reason` e `edited_by` diventano quelli dell'ultima modifica, `updated_at` si aggiorna. Dopo che il giocatore ha tolto il segno, una nuova modifica crea una riga nuova.
 - **Motivazione**: l'app la invia insieme alla scrittura in un'intestazione della richiesta (`x-edit-reason`, codificata in base64 per gli accenti); il trigger la legge da `request.headers` e la salva nelle righe.
 - **Togliere il segno**: funzione `dismiss_master_edits(ids)`, solo per il proprietario; imposta `dismissed_at`. Le righe non si cancellano mai.

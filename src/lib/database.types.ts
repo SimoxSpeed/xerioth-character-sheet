@@ -365,8 +365,11 @@ export type Database = {
         Row: {
           character_id: string
           created_at: string
+          equipped_first: boolean
           icon: string
           id: string
+          item_sort_by: Database["public"]["Enums"]["item_sort"]
+          item_sort_direction: Database["public"]["Enums"]["sort_direction"]
           name: string
           sort_order: number
           updated_at: string
@@ -375,8 +378,11 @@ export type Database = {
         Insert: {
           character_id: string
           created_at?: string
+          equipped_first?: boolean
           icon: string
           id?: string
+          item_sort_by?: Database["public"]["Enums"]["item_sort"]
+          item_sort_direction?: Database["public"]["Enums"]["sort_direction"]
           name: string
           sort_order?: number
           updated_at?: string
@@ -384,8 +390,11 @@ export type Database = {
         Update: {
           character_id?: string
           created_at?: string
+          equipped_first?: boolean
           icon?: string
           id?: string
+          item_sort_by?: Database["public"]["Enums"]["item_sort"]
+          item_sort_direction?: Database["public"]["Enums"]["sort_direction"]
           name?: string
           sort_order?: number
           updated_at?: string
@@ -393,6 +402,45 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "character_item_categories_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      character_item_sorts: {
+        Row: {
+          character_id: string
+          created_at: string
+          equipped_first: boolean
+          item_sort_by: Database["public"]["Enums"]["item_sort"]
+          item_sort_direction: Database["public"]["Enums"]["sort_direction"]
+          section: Database["public"]["Enums"]["item_section"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          character_id: string
+          created_at?: string
+          equipped_first?: boolean
+          item_sort_by?: Database["public"]["Enums"]["item_sort"]
+          item_sort_direction?: Database["public"]["Enums"]["sort_direction"]
+          section: Database["public"]["Enums"]["item_section"]
+          updated_at?: string
+        }
+        Update: {
+          character_id?: string
+          created_at?: string
+          equipped_first?: boolean
+          item_sort_by?: Database["public"]["Enums"]["item_sort"]
+          item_sort_direction?: Database["public"]["Enums"]["sort_direction"]
+          section?: Database["public"]["Enums"]["item_section"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "character_item_sorts_character_id_fkey"
             columns: ["character_id"]
             isOneToOne: false
             referencedRelation: "characters"
@@ -1594,6 +1642,7 @@ export type Database = {
         | "item_category"
         | "xp"
       item_section: "equipment" | "consumable" | "misc"
+      item_sort: "custom" | "name" | "type" | "quantity" | "charges"
       join_request_status: "pending" | "accepted" | "rejected"
       journal_kind:
         | "prayer"
@@ -1772,6 +1821,7 @@ export const Constants = {
         "xp",
       ],
       item_section: ["equipment", "consumable", "misc"],
+      item_sort: ["custom", "name", "type", "quantity", "charges"],
       join_request_status: ["pending", "accepted", "rejected"],
       journal_kind: [
         "prayer",

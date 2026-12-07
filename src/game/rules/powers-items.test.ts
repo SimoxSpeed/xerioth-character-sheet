@@ -12,7 +12,6 @@ import {
   isDischarged,
   suggestedEquippable,
   rechargeItemPatch,
-  alphabeticalSortOrders,
 } from '.'
 import type { ClassDefinition } from '../catalog'
 
@@ -170,36 +169,5 @@ describe('inventario: Equipaggiabile proposto', () => {
     expect(hasCharges({ charges_remaining: 3, charges_total: 7 })).toBe(true)
     expect(hasCharges({ charges_remaining: null, charges_total: 1 })).toBe(true)
     expect(hasCharges({ charges_remaining: null, charges_total: null })).toBe(false)
-  })
-})
-
-describe('inventario: riordino alfabetico', () => {
-  const items = [
-    { id: 'a', name: 'Spada elfica +5', equipped: true, sort_order: 3 },
-    { id: 'b', name: 'anello', equipped: false, sort_order: 7 },
-    { id: 'c', name: 'Arco corto', equipped: false, sort_order: 10 },
-    { id: 'd', name: 'Àscia', equipped: false, sort_order: 12 },
-    { id: 'e', name: 'Maglia di Mithril', equipped: true, sort_order: 20 },
-  ]
-  const ids = (rows: { id: string }[]) => rows.map((r) => r.id)
-
-  it('A-Z: in uso in cima (A-Z tra loro), poi gli altri; maiuscole e accenti non contano', () => {
-    expect(ids(alphabeticalSortOrders(items, 'asc'))).toEqual(['e', 'a', 'b', 'c', 'd'])
-  })
-
-  it('Z-A: in uso sempre in cima', () => {
-    expect(ids(alphabeticalSortOrders(items, 'desc'))).toEqual(['a', 'e', 'd', 'c', 'b'])
-  })
-
-  it('riusa i sort_order del gruppo, in ordine crescente', () => {
-    expect(alphabeticalSortOrders(items, 'asc').map((r) => r.sort_order)).toEqual([3, 7, 10, 12, 20])
-  })
-
-  it('numeri nel nome in ordine naturale', () => {
-    const potions = [
-      { id: 'p10', name: 'Pozione +10', equipped: false, sort_order: 1 },
-      { id: 'p2', name: 'Pozione +2', equipped: false, sort_order: 2 },
-    ]
-    expect(ids(alphabeticalSortOrders(potions, 'asc'))).toEqual(['p2', 'p10'])
   })
 })

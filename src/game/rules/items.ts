@@ -76,25 +76,3 @@ export function guessItemType(name: string): ItemTypeKey | null {
   }
   return null
 }
-
-export type AlphabeticalOrder = 'asc' | 'desc'
-
-const collator = new Intl.Collator('it', { sensitivity: 'base', numeric: true })
-
-/**
- * Riordino alfabetico di un gruppo (A-Z o Z-A), con gli oggetti in uso sempre in cima
- * (A-Z anche tra loro). Restituisce il nuovo sort_order di ogni oggetto: riusa i valori
- * che il gruppo ha già, così il gruppo non si mescola con gli altri.
- */
-export function alphabeticalSortOrders<T extends { id: string; name: string; equipped?: boolean; sort_order: number }>(
-  items: readonly T[],
-  order: AlphabeticalOrder,
-): { id: string; sort_order: number }[] {
-  const direction = order === 'asc' ? 1 : -1
-  const sorted = [...items].sort(
-    (a, b) =>
-      Number(b.equipped ?? false) - Number(a.equipped ?? false) || direction * collator.compare(a.name.trim(), b.name.trim()),
-  )
-  const slots = items.map((i) => i.sort_order).sort((a, b) => a - b)
-  return sorted.map((item, index) => ({ id: item.id, sort_order: slots[index] ?? index }))
-}
