@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase, unwrap } from '../../lib/supabase'
 import type { Json, Tables, TablesInsert, TablesUpdate } from '../../lib/database.types'
 import { ATTRIBUTES, ATTRIBUTE_KEYS, type AttributeKey } from '../../game/data/attributes'
+import type { SortDirection } from '../../game/rules'
 import { RESOURCES, type ResourceKey } from '../../game/data/classes'
 import { getCatalog } from '../catalog/store'
 import { useReasonGate, withReason, type EditPreview, type EditPrompt } from '../masterEdits/gate'
@@ -10,6 +11,9 @@ import { ACTION_LABELS, editValue, fieldLabel } from '../masterEdits/labels'
 
 export type CharacterRow = Tables<'characters'>
 export type AttributeRow = Tables<'character_attributes'>
+/** Ordinamento di una sezione dei Poteri (Miracoli, Incantesimi…), salvato col personaggio; senza riga vale Personalizzato. */
+export type PowerSortRow = Tables<'character_power_sorts'>
+export type PowerSortBy = PowerSortRow['power_sort_by']
 export type ClassRow = Tables<'character_classes'>
 export type ResourceRow = Tables<'character_resources'>
 export type SkillRow = Tables<'character_skills'>
@@ -24,6 +28,7 @@ export interface CharacterSheet extends CharacterRow {
   character_resources: ResourceRow[]
   character_skills: SkillRow[]
   character_powers: PowerRow[]
+  character_power_sorts: PowerSortRow[]
   character_items: ItemRow[]
   character_item_categories: ItemCategoryRow[]
   character_xp_entries: XpEntryRow[]
@@ -68,7 +73,7 @@ export function useCharacterSheet(id: string) {
         await supabase
           .from('characters')
           .select(
-            '*, character_attributes(*), character_classes(*), character_resources(*), character_skills(*), character_powers(*), character_items(*), character_item_categories(*), character_xp_entries(*)',
+            '*, character_attributes(*), character_classes(*), character_resources(*), character_skills(*), character_powers(*), character_power_sorts(*), character_items(*), character_item_categories(*), character_xp_entries(*)',
           )
           .eq('id', id)
           .order('sort_order', { referencedTable: 'character_classes' })
@@ -401,6 +406,29 @@ export function useReorderSkills(characterId: string) {
       }
     },
     // L'ordine non è una modifica da segnalare (il registro del Master ignora sort_order)
+    () => ({ filters: [], changes: [] }),
+  )
+}
+
+/** Ordinamento di una sezione dei Poteri, salvato col personaggio (la riga si crea alla prima scelta). */
+export function useSetPowerSort(characterId: string) {
+  return useSheetMutation(
+    characterId,
+    async (vars: { kind: PowerRow['kind']; power_sort_by: PowerSortBy; power_sort_direction: SortDirection }, reason) =>
+      unwrap(
+        await withReason(
+          supabase.from('character_power_sorts').upsert({ character_id: characterId, ...vars }, { onConflict: 'character_id,kind' }),
+          reason,
+        ),
+      ),
+    (sheet, vars) => ({
+      ...sheet,
+      character_power_sorts: [
+        ...sheet.character_power_sorts.filter((s) => s.kind !== vars.kind),
+        { character_id: characterId, created_at: '', updated_at: '', ...vars },
+      ],
+    }),
+    // L'ordinamento non è una modifica da segnalare (la tabella non è nel registro del Master)
     () => ({ filters: [], changes: [] }),
   )
 }

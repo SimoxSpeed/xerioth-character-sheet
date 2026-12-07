@@ -6,8 +6,10 @@ import {
   rollBonus,
   scaleLeadingNumber,
   skillNextCost,
+  sortLikeSheets,
   usesManaRules,
   type PowerSection,
+  type SheetCell,
 } from '../../../../game/rules'
 import { ActionMenu, type ActionMenuItem } from '../../../../components/ActionMenu'
 import { Collapse } from '../../../../components/Collapse'
@@ -24,18 +26,62 @@ import {
   QuickCastIcon,
 } from '../../../../components/icons'
 import { useIsMaster } from '../../../campaigns/api'
-import { attributeValues, skillLevel, useDeletePower, useUpdatePower, type CharacterSheet, type PowerRow } from '../../api'
+import {
+  attributeValues,
+  skillLevel,
+  useDeletePower,
+  useSetPowerSort,
+  useUpdatePower,
+  type CharacterSheet,
+  type PowerRow,
+  type PowerSortBy,
+} from '../../api'
 import { AskMasterButton, ThreadPanel } from '../../../threads/AskMasterButton'
 import { useCanRoll, useRoll } from '../sheetContext'
 import { NoRoll, ProgressLine } from '../SheetBits'
 import { RowDice, RowMore, RowSlot } from '../RowActions'
 import { useSheetRow } from '../useSheetRow'
+import { SortMenuButton, type SortChoice } from '../SortMenuButton'
 import { ThreadDot } from '../ThreadDot'
 import { EditMark } from '../EditMark'
 import { PowerDialog } from './PowerDialog'
 import styles from './PowersTab.module.less'
 
 type DialogState = { mode: 'add' } | { mode: 'edit'; power: PowerRow } | null
+
+const SORT_LABELS: Record<PowerSortBy, string> = {
+  custom: 'Personalizzato',
+  name: 'Alfabetico',
+  level: 'Livello',
+  cost: 'Costo',
+  cast_time: 'Lancio',
+}
+
+/**
+ * Costo e tempo di lancio come si vedono nella riga ("" se vuoti).
+ * Chi usa Mana, Punti Mente o Anima vede direttamente il costo della tabella A108 (livello × acquisizione);
+ * tutti gli altri (es. Sacerdoti, Punti Spirito) quello scritto, così com'è ("ND" compreso).
+ * Lancio Rapido attivo: tempo ridotto e costo aumentato della stessa percentuale.
+ */
+function castValues(power: PowerRow, section: PowerSection, quickPct: number) {
+  const tableCost = usesManaRules(section.resource) ? castCost(power.level, power.acquisition_level) : null
+  const baseCost = tableCost !== null ? String(tableCost) : power.cost.trim()
+  const quickTime = quickPct > 0 ? scaleLeadingNumber(power.cast_time, -quickPct) : null
+  const quickCost = quickPct > 0 ? scaleLeadingNumber(baseCost, quickPct) : null
+  return { baseCost, quickCost, quickTime, cost: quickCost ?? baseCost, time: quickTime ?? power.cast_time }
+}
+
+/** Ordina come Google Fogli i valori mostrati; Personalizzato = l'ordine salvato (sort_order). */
+function sortPowers(powers: PowerRow[], sort: SortChoice<PowerSortBy>, section: PowerSection, quickPct: number): PowerRow[] {
+  const cell: Record<Exclude<PowerSortBy, 'custom'>, (p: PowerRow) => SheetCell> = {
+    name: (p) => p.name,
+    // NA come la scheda: un testo, dopo i livelli
+    level: (p) => p.level ?? 'NA',
+    cost: (p) => castValues(p, section, quickPct).cost,
+    cast_time: (p) => castValues(p, section, quickPct).time,
+  }
+  return sort.by === 'custom' ? powers : sortLikeSheets(powers, cell[sort.by], sort.direction)
+}
 
 /** Una scheda per tipo di potere: "Miracoli", "Incantesimi"… */
 export function PowersTab({ sheet, section }: { sheet: CharacterSheet; section: PowerSection }) {
@@ -47,12 +93,20 @@ export function PowersTab({ sheet, section }: { sheet: CharacterSheet; section: 
   const quickPct = quickCastPercent(skillLevel(sheet, 'lancio_rapido'))
   const activeQuickPct = quickCast ? quickPct : 0
 
+  // Ordinamento di questa sezione, salvato col personaggio (senza riga: Personalizzato)
+  const setSort = useSetPowerSort(sheet.id)
+  const saved = sheet.character_power_sorts.find((s) => s.kind === section.kind)
+  const sortBy = saved?.power_sort_by ?? 'custom'
+  const sortDirection = saved?.power_sort_direction ?? 'asc'
+
   const all = useMemo(() => sheet.character_powers.filter((p) => p.kind === section.kind), [sheet.character_powers, section.kind])
   const powers = useMemo(() => {
     const query = search.trim().toLowerCase()
-    if (!query) return all
-    return all.filter((p) => p.name.toLowerCase().includes(query) || p.description.toLowerCase().includes(query))
-  }, [all, search])
+    const found = query
+      ? all.filter((p) => p.name.toLowerCase().includes(query) || p.description.toLowerCase().includes(query))
+      : all
+    return sortPowers(found, { by: sortBy, direction: sortDirection }, section, activeQuickPct)
+  }, [all, search, sortBy, sortDirection, section, activeQuickPct])
 
   return (
     <section className={styles.tab}>
@@ -64,6 +118,14 @@ export function PowersTab({ sheet, section }: { sheet: CharacterSheet; section: 
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label={`Cerca ${section.label.toLowerCase()}`}
+        />
+        <SortMenuButton
+          labels={SORT_LABELS}
+          sort={{ by: sortBy, direction: sortDirection }}
+          onChange={(next) =>
+            setSort.mutate({ kind: section.kind, power_sort_by: next.by, power_sort_direction: next.direction })
+          }
+          menuLabel={`Ordina ${section.label.toLowerCase()}`}
         />
         {quickPct > 0 && (
           <button
@@ -128,16 +190,9 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
   const update = useUpdatePower(sheet.id)
   const remove = useDeletePower(sheet.id)
 
-  // Costo: chi usa Mana, Punti Mente o Anima vede direttamente quello della tabella A108 (livello × acquisizione);
-  // tutti gli altri (es. Sacerdoti, Punti Spirito) quello scritto, così com'è ("ND" compreso).
-  const tableCost = usesManaRules(section.resource) ? castCost(power.level, power.acquisition_level) : null
-  const baseCost = tableCost !== null ? String(tableCost) : power.cost.trim()
-
-  // Lancio Rapido attivo: tempo ridotto e costo aumentato della stessa percentuale.
-  const quickTime = quickPct > 0 ? scaleLeadingNumber(power.cast_time, -quickPct) : null
-  const quickCost = quickPct > 0 ? scaleLeadingNumber(baseCost, quickPct) : null
-  const shownCost = quickCost ?? (baseCost || '—')
-  const shownTime = quickTime ?? (power.cast_time || '—')
+  const { baseCost, quickCost, quickTime, cost, time } = castValues(power, section, quickPct)
+  const shownCost = cost || '—'
+  const shownTime = time || '—'
 
   const nextCost = skillNextCost(power.level, power.is_maxed)
 

@@ -489,6 +489,42 @@ export type Database = {
           },
         ]
       }
+      character_power_sorts: {
+        Row: {
+          character_id: string
+          created_at: string
+          kind: Database["public"]["Enums"]["power_kind"]
+          power_sort_by: Database["public"]["Enums"]["power_sort"]
+          power_sort_direction: Database["public"]["Enums"]["sort_direction"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          character_id: string
+          created_at?: string
+          kind: Database["public"]["Enums"]["power_kind"]
+          power_sort_by?: Database["public"]["Enums"]["power_sort"]
+          power_sort_direction?: Database["public"]["Enums"]["sort_direction"]
+          updated_at?: string
+        }
+        Update: {
+          character_id?: string
+          created_at?: string
+          kind?: Database["public"]["Enums"]["power_kind"]
+          power_sort_by?: Database["public"]["Enums"]["power_sort"]
+          power_sort_direction?: Database["public"]["Enums"]["sort_direction"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "character_power_sorts_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       character_powers: {
         Row: {
           acquisition_level: number | null
@@ -1566,8 +1602,10 @@ export type Database = {
       journal_visibility: "private" | "master"
       member_role: "player" | "master"
       power_kind: "miracle" | "spell" | "mental"
+      power_sort: "custom" | "name" | "level" | "cost" | "cast_time"
       quantity_control: "pill" | "hover" | "spin" | "scrub"
       roll_outcome: "success" | "failure" | "critical_failure"
+      sort_direction: "asc" | "desc"
       thread_status: "open" | "answered" | "closed"
       thread_target:
         | "character"
@@ -1742,8 +1780,10 @@ export const Constants = {
       journal_visibility: ["private", "master"],
       member_role: ["player", "master"],
       power_kind: ["miracle", "spell", "mental"],
+      power_sort: ["custom", "name", "level", "cost", "cast_time"],
       quantity_control: ["pill", "hover", "spin", "scrub"],
       roll_outcome: ["success", "failure", "critical_failure"],
+      sort_direction: ["asc", "desc"],
       thread_status: ["open", "answered", "closed"],
       thread_target: [
         "character",

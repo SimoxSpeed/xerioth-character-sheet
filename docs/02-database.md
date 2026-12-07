@@ -133,6 +133,7 @@ erDiagram
   characters ||--o{ character_attributes : ""
   characters ||--o{ character_skills : ""
   characters ||--o{ character_powers : ""
+  characters ||--o{ character_power_sorts : ""
   characters ||--o{ character_items : ""
   characters ||--o{ character_item_categories : ""
   character_item_categories ||--o{ character_items : ""
@@ -317,6 +318,16 @@ Al massimo **una richiesta `pending`** per utente e campagna (indice unico parzi
 | `granted_by` | text nullable | "Vortex", "Eridani" |
 | `description` | text | |
 | `sort_order` | int | |
+
+**`character_power_sorts`** (Ordinamento dei Poteri, uno per personaggio e sezione)
+| Colonna | Tipo | Note |
+|---|---|---|
+| `character_id` | → characters, `on delete cascade` | PK composta |
+| `kind` | enum `power_kind` | la sezione: Miracoli, Incantesimi, Poteri mentali |
+| `power_sort_by` | enum `power_sort` (`custom`, `name`, `level`, `cost`, `cast_time`) | Personalizzato (`sort_order`), Alfabetico, Livello, Costo, Lancio (docs/03 "Poteri"); predefinito `custom` |
+| `power_sort_direction` | enum `sort_direction` (`asc`, `desc`) | verso (non vale per `custom`); predefinito `asc` |
+
+La riga si crea alla prima scelta (`upsert`); senza riga vale Personalizzato. Regole di accesso come le altre tabelle del personaggio (`can_access_character`): la scelta la vede anche il Master. Non è nel registro delle modifiche del Master (§2.3b).
 
 **`character_items`** (Inventario)
 | Colonna | Tipo | Note |

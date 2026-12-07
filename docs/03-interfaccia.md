@@ -168,6 +168,12 @@ Destrezza                             LIV
 - Menu **"⋯"**: **Segna come MAX** / **Togli MAX**, **Modifica** (la finestra del potere), Domanda al Master, **Elimina** (in rosso, con conferma).
 - **Riuscita**: il totale fissato (es. 43) e il **dado da fare** adesso (riuscita meno caratteristica, modificatore e livello attuali; doc 01), in sola lettura nel pannello del tiro e nel dettaglio. Il Master la fissa dalla **modifica del potere**: sceglie il **Dado riuscita** e accanto vede la **Riuscita** che ne risulta; al salvataggio si salva quel totale. A livello 0 il dado è bloccato a 20.
 - **Lancio Rapido**: interruttore nella barra in alto (solo se il personaggio ha la capacità); acceso, costo e tempo mostrati sono quelli modificati.
+- **Ordinamento**: pulsante nella barra in alto, accanto alla ricerca, con l'icona e il criterio attivo col verso tra parentesi ("Livello (Decrescente)").
+  - Menu con una riga per criterio: **Personalizzato**, poi **Alfabetico**, **Livello**, **Costo**, **Lancio**. La riga attiva è in oro, col verso tra parentesi, **(Crescente)** o **(Decrescente)**; cliccarla inverte il verso. Un altro criterio parte crescente.
+  - Icone: ⇅ per Personalizzato, lettere per Alfabetico, barre per gli altri, nel pulsante e sulla riga attiva. Crescente: freccia in su, A-Z, barre da strette a larghe; decrescente: freccia in giù, Z-A, barre da larghe a strette.
+  - **Personalizzato** (predefinito): l'ordine salvato dei poteri, oggi quello dei fogli Google, i nuovi in fondo. Non ha verso.
+  - Si ordina **come Google Fogli** sui valori mostrati nella riga (con Lancio Rapido acceso quelli modificati): crescente, prima i numeri e poi i testi in ordine alfabetico ("100 / ora", "ND", "Tarooth"…); decrescente, prima i testi dalla Z alla A e poi i numeri; i valori vuoti sempre in fondo. Il livello NA è un testo, come nella scheda. A parità resta l'ordine personalizzato.
+  - Ogni sezione (Miracoli, Incantesimi, Poteri mentali) ha il suo, **salvato col personaggio**: lo vede anche il Master e non è una modifica da segnalare.
 - Classi con Mana, Punti Mente o Anima: sotto **Costo** c'è direttamente il **costo della tabella A108**. Le altre (es. Sacerdoti) vedono il costo scritto, anche "ND". Nessuna etichetta "da tabella".
 
 ### 3b. Allenamenti
@@ -240,7 +246,7 @@ Le altre armi (ascia, lancia, balestra…), ognuna legata alla sua capacità, si
 - Modifica, Domanda al Master;
 - **Elimina**, in rosso, con la conferma di sempre.
 - Tastiera: ↑↓, Home/End, Invio sceglie, Esc chiude e torna al "⋯".
-- Un nuovo clic (o tocco) sul pulsante che l'ha aperto lo chiude, come il clic fuori; vale per tutti i menu (`useMenuButton` in `ActionMenu`): "⋯" delle righe e di Equipaggiato, Riordina.
+- Un nuovo clic (o tocco) sul pulsante che l'ha aperto lo chiude, come il clic fuori; vale per tutti i menu (`useMenuButton` in `ActionMenu`): "⋯" delle righe e di Equipaggiato, Riordina, ordinamento dei Poteri.
 
 **Telefono, scorrimento della riga:** verso **sinistra** l'azione principale (Usa o Equipaggia / Disequipaggia), verso **destra** Modifica (apre la finestra dell'oggetto). Elimina resta nel menu "⋯", con conferma. Sotto la riga compare l'azione, più accesa oltre la soglia; parte al rilascio oltre 80 px, altrimenti la riga torna a posto. Senza azione da un lato la riga si muove appena. Lo scorrimento verticale della lista resta normale.
 

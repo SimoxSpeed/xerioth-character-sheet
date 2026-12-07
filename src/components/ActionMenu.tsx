@@ -13,6 +13,8 @@ export interface ActionMenuItem {
   hint?: string
   /** Riga tratteggiata prima della voce. */
   separated?: boolean
+  /** Voce di una scelta (es. ordinamento): true = quella attiva, false = le altre. */
+  checked?: boolean
 }
 
 /** Dove si apre: sotto un elemento (il pulsante "⋯") o nel punto del clic destro. */
@@ -29,6 +31,7 @@ interface Props {
 
 const GAP = 4
 const EDGE = 8
+const ITEMS = '[role="menuitem"], [role="menuitemradio"]'
 
 /**
  * Menu di azioni in un popover (sopra a tutto, chiuso da clic fuori ed Esc).
@@ -61,7 +64,7 @@ export function ActionMenu({ items, label, anchor, onClose }: Props) {
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     if (!menu.matches(':popover-open')) menu.showPopover()
     place(menu, anchor)
-    menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+    menu.querySelector<HTMLElement>(ITEMS)?.focus()
   }, [anchor])
 
   function close() {
@@ -75,7 +78,7 @@ export function ActionMenu({ items, label, anchor, onClose }: Props) {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const entries = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
+    const entries = [...(ref.current?.querySelectorAll<HTMLElement>(ITEMS) ?? [])]
     const index = entries.indexOf(document.activeElement as HTMLElement)
     const move = (next: number) => {
       event.preventDefault()
@@ -100,9 +103,10 @@ export function ActionMenu({ items, label, anchor, onClose }: Props) {
           {item.separated && <hr className={styles.separator} role="separator" />}
           <button
             type="button"
-            role="menuitem"
+            role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+            aria-checked={item.checked}
             tabIndex={-1}
-            className={item.danger ? styles.itemDanger : styles.item}
+            className={item.danger ? styles.itemDanger : item.checked ? styles.itemChecked : styles.item}
             onClick={() => choose(item)}
           >
             {item.icon && <item.icon aria-hidden className={styles.icon} />}
