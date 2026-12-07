@@ -11,6 +11,8 @@ import { ACTION_LABELS, editValue, fieldLabel } from '../masterEdits/labels'
 
 export type CharacterRow = Tables<'characters'>
 export type AttributeRow = Tables<'character_attributes'>
+/** Ordinamento di un gruppo delle Capacità: Personalizzato (sort_order), Alfabetico, Livello. */
+export type SkillSortBy = AttributeRow['skill_sort_by']
 /** Ordinamento di una sezione dei Poteri (Miracoli, Incantesimi…), salvato col personaggio; senza riga vale Personalizzato. */
 export type PowerSortRow = Tables<'character_power_sorts'>
 export type PowerSortBy = PowerSortRow['power_sort_by']
@@ -311,6 +313,8 @@ export function useUpdateAttribute(characterId: string) {
               attribute: vars.attribute,
               value: vars.value ?? 10,
               advancement: vars.advancement ?? 0,
+              skill_sort_by: 'custom' as const,
+              skill_sort_direction: 'asc' as const,
               created_at: '',
               updated_at: '',
             },
@@ -387,25 +391,24 @@ export function useUpdateSkill(characterId: string) {
   )
 }
 
-/** Nuovo ordine di alcune capacità (riordino di un gruppo): un update per capacità, solo se cambia. */
-export function useReorderSkills(characterId: string) {
+/** Ordinamento delle capacità di un gruppo (caratteristica), salvato col personaggio. */
+export function useSetSkillSort(characterId: string) {
   return useSheetMutation(
     characterId,
-    async (orders: { id: string; sort_order: number }[], reason) => {
-      for (const { id, sort_order } of orders) {
-        unwrap(await withReason(supabase.from('character_skills').update({ sort_order }).eq('id', id), reason))
-      }
+    async (vars: { attribute: AttributeKey; skill_sort_by: SkillSortBy; skill_sort_direction: SortDirection }, reason) => {
+      const { attribute, ...patch } = vars
+      unwrap(
+        await withReason(
+          supabase.from('character_attributes').update(patch).eq('character_id', characterId).eq('attribute', attribute),
+          reason,
+        ),
+      )
     },
-    (sheet, orders) => {
-      const next = new Map(orders.map((o) => [o.id, o.sort_order]))
-      return {
-        ...sheet,
-        character_skills: sheet.character_skills
-          .map((s) => (next.has(s.id) ? { ...s, sort_order: next.get(s.id)! } : s))
-          .sort((a, b) => a.sort_order - b.sort_order),
-      }
-    },
-    // L'ordine non è una modifica da segnalare (il registro del Master ignora sort_order)
+    (sheet, { attribute, ...patch }) => ({
+      ...sheet,
+      character_attributes: sheet.character_attributes.map((a) => (a.attribute === attribute ? { ...a, ...patch } : a)),
+    }),
+    // L'ordinamento non è una modifica da segnalare (il registro del Master lo ignora)
     () => ({ filters: [], changes: [] }),
   )
 }

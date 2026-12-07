@@ -121,12 +121,14 @@ Cerca…  [Tutte][ABI][COS][INT][RIF][FRE][FAS]  [+ Aggiungi]
 │ Scassinare …                           │  │ Cartografia / Geografia …               │
 └────────────────────────────────────────┘  └─────────────────────────────────────────┘
 ```
-**Gruppi**: uno per **caratteristica**, sempre a sezioni (non c'è più un elenco unico). Ogni gruppo è un riquadro come nell'Inventario, con l'etichetta a nastro: **icona**, nome della caratteristica, **valore** e **modificatore** (es. "ABILITÀ 16 +2"); a destra **Aggiungi** e il tastino **Riordina**.
+**Gruppi**: uno per **caratteristica**, sempre a sezioni (non c'è più un elenco unico). Ogni gruppo è un riquadro come nell'Inventario, con l'etichetta a nastro: **icona**, nome della caratteristica, **valore** e **modificatore** (es. "ABILITÀ 16 +2"); a destra **Aggiungi** e il tastino dell'**ordinamento**.
 - **Icone** (`ATTRIBUTE_ICONS` in `src/components/icons.ts`, disegni in `AttributeIcons.tsx`), da [game-icons.net](https://game-icons.net) con licenza CC BY 3.0: Abilità = Bullseye (Skoll), Costituzione = Biceps (Delapouite), Intelligenza = Brain, Riflessi = Sprint, Freddezza = Meditation, Fascino = Rose (Lorc). Sono icone piene, non a contorno come quelle di lucide. Gli autori sono citati nelle Impostazioni (Crediti).
 - **Due colonne** bilanciate quando il pannello è largo (≥ 880px), una sola altrimenti e su telefono.
 - **Nastro fisso**: scorrendo il pannello, la cima del riquadro col nastro resta in alto nella sua colonna finché il gruppo è in vista, come nell'Inventario (stessi mixin `.group-box*()` in `tokens.less`).
 - **Aggiungi** del nastro (su telefono solo il "+", come nell'Inventario) apre "Aggiungi capacità" col catalogo già filtrato su quella caratteristica (il filtro si cambia) e, in "Personalizzata", quella caratteristica già scelta. L'**Aggiungi** della barra in alto resta, senza filtro.
-- **Riordina**, come nell'Inventario: **Ordine alfabetico A-Z** / **Z-A**, dopo la conferma ("Riordinare 5 capacità di Abilità dalla A alla Z?") il nuovo ordine si salva (`sort_order`) per tutte le capacità del gruppo, anche quelle nascoste dalla ricerca. Disabilitato con meno di due capacità. Le nuove vanno in fondo.
+- **Ordinamento** del gruppo: il tastino tondo accanto ad Aggiungi (con l'icona del criterio attivo, il criterio nel tooltip) apre lo stesso menu dell'ordinamento dei Poteri, con **Personalizzato**, **Alfabetico**, **Livello**: verso tra parentesi sulla riga attiva ("Livello (Decrescente)"), cliccarla lo inverte, un altro criterio parte crescente; stesse icone. Ogni gruppo ha il suo, **salvato col personaggio** (lo vede anche il Master; non è una modifica da segnalare).
+  - **Personalizzato** (predefinito): l'ordine salvato delle capacità del gruppo, oggi quello dei fogli Google, le nuove in fondo. Alfabetico e Livello sono solo viste: tornando a Personalizzato l'ordine è quello di prima.
+  - Si ordina **come Google Fogli**, come nei Poteri: il livello NA è un testo (dopo i numeri in crescente, prima in decrescente); a parità resta l'ordine personalizzato.
 - I gruppi **vuoti** si vedono comunque, con "—" e il loro Aggiungi; con del testo nella ricerca spariscono i gruppi senza risultati ("Nessun risultato." se non resta niente).
 - **Filtro rapido** per caratteristica (Tutte, ABI, COS…): mostra solo quel gruppo. **Ricerca** per nome. Niente somma e niente stima dei giorni (stanno in *Allenamenti*).
 
@@ -246,7 +248,7 @@ Le altre armi (ascia, lancia, balestra…), ognuna legata alla sua capacità, si
 - Modifica, Domanda al Master;
 - **Elimina**, in rosso, con la conferma di sempre.
 - Tastiera: ↑↓, Home/End, Invio sceglie, Esc chiude e torna al "⋯".
-- Un nuovo clic (o tocco) sul pulsante che l'ha aperto lo chiude, come il clic fuori; vale per tutti i menu (`useMenuButton` in `ActionMenu`): "⋯" delle righe e di Equipaggiato, Riordina, ordinamento dei Poteri.
+- Un nuovo clic (o tocco) sul pulsante che l'ha aperto lo chiude, come il clic fuori; vale per tutti i menu (`useMenuButton` in `ActionMenu`): "⋯" delle righe e di Equipaggiato, Riordina, ordinamento di Poteri e Capacità.
 
 **Telefono, scorrimento della riga:** verso **sinistra** l'azione principale (Usa o Equipaggia / Disequipaggia), verso **destra** Modifica (apre la finestra dell'oggetto). Elimina resta nel menu "⋯", con conferma. Sotto la riga compare l'azione, più accesa oltre la soglia; parte al rilascio oltre 80 px, altrimenti la riga torna a posto. Senza azione da un lato la riga si muove appena. Lo scorrimento verticale della lista resta normale.
 

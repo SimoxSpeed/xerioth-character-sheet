@@ -8,7 +8,7 @@ interface Props<T> {
   groupLabel: string
   /** Tutte le righe del gruppo, non solo quelle trovate dalla ricerca. */
   rows: readonly T[]
-  /** "oggetti", "capacità": nella conferma. */
+  /** "oggetti": nella conferma. */
   noun: string
   /** Salva i sort_order cambiati. */
   onReorder: (orders: { id: string; sort_order: number }[]) => void
@@ -16,7 +16,7 @@ interface Props<T> {
 }
 
 /**
- * Tastino "Riordina" di un gruppo (Inventario, Capacità): menu A-Z / Z-A, conferma, poi salva
+ * Tastino "Riordina" di un gruppo dell'Inventario: menu A-Z / Z-A, conferma, poi salva
  * il nuovo ordine. Disabilitato con meno di due righe.
  */
 export function SortGroupButton<T extends { id: string; name: string; equipped?: boolean; sort_order: number }>({

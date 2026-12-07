@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ATTRIBUTES, ATTRIBUTE_KEYS, type AttributeKey } from '../../../../game/data/attributes'
 import { useCatalog } from '../../../catalog/store'
-import { attributeModifier, skillNextCost } from '../../../../game/rules'
+import { attributeModifier, skillNextCost, sortLikeSheets } from '../../../../game/rules'
 import { ActionMenu, type ActionMenuItem } from '../../../../components/ActionMenu'
 import { Collapse } from '../../../../components/Collapse'
 import { Dialog } from '../../../../components/Dialog'
@@ -19,17 +19,18 @@ import {
 import {
   attributeValues,
   useDeleteSkill,
-  useReorderSkills,
+  useSetSkillSort,
   useUpdateSkill,
   type CharacterSheet,
   type SkillRow,
+  type SkillSortBy,
 } from '../../api'
 import { AskMasterButton, ThreadPanel } from '../../../threads/AskMasterButton'
 import { skillDisplayName } from '../sheetHelpers'
 import { useCanRoll, useRoll } from '../sheetContext'
 import { NoRoll, ProgressLine } from '../SheetBits'
 import { RowDice, RowMore, RowSlot } from '../RowActions'
-import { SortGroupButton } from '../SortGroupButton'
+import { SortMenuButton, type SortChoice } from '../SortMenuButton'
 import { useSheetRow } from '../useSheetRow'
 import { ThreadDot } from '../ThreadDot'
 import { EditMark } from '../EditMark'
@@ -40,11 +41,25 @@ import styles from './SkillsTab.module.less'
 interface Group {
   key: AttributeKey
   skills: SkillRow[]
+  sort: SortChoice<SkillSortBy>
+}
+
+const SORT_LABELS: Record<SkillSortBy, string> = {
+  custom: 'Personalizzato',
+  name: 'Alfabetico',
+  level: 'Livello',
+}
+
+/** Ordina come Google Fogli (NA è un testo, come nella scheda); Personalizzato = l'ordine salvato (sort_order). */
+function sortSkills(skills: SkillRow[], sort: SortChoice<SkillSortBy>): SkillRow[] {
+  if (sort.by === 'custom') return skills
+  const cell = sort.by === 'name' ? (s: SkillRow) => skillDisplayName(s) : (s: SkillRow) => s.level ?? 'NA'
+  return sortLikeSheets(skills, cell, sort.direction)
 }
 
 /**
  * Capacità a sezioni, una per caratteristica, come i gruppi dell'Inventario: riquadro col nastro
- * (icona, nome, valore e modificatore) che resta in alto scorrendo, con Aggiungi e Riordina.
+ * (icona, nome, valore e modificatore) che resta in alto scorrendo, con Aggiungi e l'ordinamento del gruppo.
  * Dado = tiro, livello e avanzamento sempre a vista.
  */
 export function SkillsTab({ sheet }: { sheet: CharacterSheet }) {
@@ -52,22 +67,24 @@ export function SkillsTab({ sheet }: { sheet: CharacterSheet }) {
   const [attributeFilter, setAttributeFilter] = useState<AttributeKey | ''>('')
   // Aggiungi dalla barra (nessuna caratteristica) o dal nastro di un gruppo (catalogo già filtrato)
   const [adding, setAdding] = useState<{ attribute?: AttributeKey } | null>(null)
-  const reorder = useReorderSkills(sheet.id)
+  const setSort = useSetSkillSort(sheet.id)
 
   const attributes = attributeValues(sheet)
 
-  // Nell'ordine salvato (sort_order); con un filtro solo quel gruppo
+  // Ogni gruppo col suo ordinamento, salvato col personaggio; con un filtro solo quel gruppo
   const groups = useMemo((): Group[] => {
     const query = search.trim().toLowerCase()
-    const all = ATTRIBUTE_KEYS.filter((key) => !attributeFilter || key === attributeFilter).map((key) => ({
-      key,
-      skills: sheet.character_skills.filter(
+    const all = ATTRIBUTE_KEYS.filter((key) => !attributeFilter || key === attributeFilter).map((key) => {
+      const row = sheet.character_attributes.find((a) => a.attribute === key)
+      const sort = { by: row?.skill_sort_by ?? 'custom', direction: row?.skill_sort_direction ?? 'asc' }
+      const found = sheet.character_skills.filter(
         (s) => s.attribute === key && (!query || skillDisplayName(s).toLowerCase().includes(query)),
-      ),
-    }))
+      )
+      return { key, sort, skills: sortSkills(found, sort) }
+    })
     // Con la ricerca, i gruppi senza risultati spariscono; senza, i vuoti restano con "—"
     return query ? all.filter((g) => g.skills.length > 0) : all
-  }, [sheet.character_skills, search, attributeFilter])
+  }, [sheet.character_skills, sheet.character_attributes, search, attributeFilter])
 
   return (
     <section className={styles.tab}>
@@ -133,14 +150,14 @@ export function SkillsTab({ sheet }: { sheet: CharacterSheet }) {
                         >
                           <AddIcon aria-hidden /> <span>Aggiungi</span>
                         </button>
-                        <SortGroupButton
-                          groupLabel={label}
-                          // Tutte le capacità del gruppo, non solo quelle trovate dalla ricerca
-                          rows={sheet.character_skills
-                            .filter((s) => s.attribute === group.key)
-                            .map((s) => ({ id: s.id, name: skillDisplayName(s), sort_order: s.sort_order }))}
-                          noun="capacità"
-                          onReorder={(orders) => reorder.mutate(orders)}
+                        <SortMenuButton
+                          labels={SORT_LABELS}
+                          sort={group.sort}
+                          onChange={(next) =>
+                            setSort.mutate({ attribute: group.key, skill_sort_by: next.by, skill_sort_direction: next.direction })
+                          }
+                          menuLabel={`Ordina ${label}`}
+                          compact
                           className={styles.sort}
                         />
                       </span>

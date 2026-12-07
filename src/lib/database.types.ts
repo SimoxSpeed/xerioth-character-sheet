@@ -259,6 +259,8 @@ export type Database = {
           attribute: Database["public"]["Enums"]["attribute_key"]
           character_id: string
           created_at: string
+          skill_sort_by: Database["public"]["Enums"]["skill_sort"]
+          skill_sort_direction: Database["public"]["Enums"]["sort_direction"]
           updated_at: string
           value: number
         }
@@ -268,6 +270,8 @@ export type Database = {
           attribute: Database["public"]["Enums"]["attribute_key"]
           character_id: string
           created_at?: string
+          skill_sort_by?: Database["public"]["Enums"]["skill_sort"]
+          skill_sort_direction?: Database["public"]["Enums"]["sort_direction"]
           updated_at?: string
           value?: number
         }
@@ -276,6 +280,8 @@ export type Database = {
           attribute?: Database["public"]["Enums"]["attribute_key"]
           character_id?: string
           created_at?: string
+          skill_sort_by?: Database["public"]["Enums"]["skill_sort"]
+          skill_sort_direction?: Database["public"]["Enums"]["sort_direction"]
           updated_at?: string
           value?: number
         }
@@ -1605,6 +1611,7 @@ export type Database = {
       power_sort: "custom" | "name" | "level" | "cost" | "cast_time"
       quantity_control: "pill" | "hover" | "spin" | "scrub"
       roll_outcome: "success" | "failure" | "critical_failure"
+      skill_sort: "custom" | "name" | "level"
       sort_direction: "asc" | "desc"
       thread_status: "open" | "answered" | "closed"
       thread_target:
@@ -1783,6 +1790,7 @@ export const Constants = {
       power_sort: ["custom", "name", "level", "cost", "cast_time"],
       quantity_control: ["pill", "hover", "spin", "scrub"],
       roll_outcome: ["success", "failure", "critical_failure"],
+      skill_sort: ["custom", "name", "level"],
       sort_direction: ["asc", "desc"],
       thread_status: ["open", "answered", "closed"],
       thread_target: [

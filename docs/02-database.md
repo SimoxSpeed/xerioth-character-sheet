@@ -285,6 +285,8 @@ Al massimo **una richiesta `pending`** per utente e campagna (indice unico parzi
 | `attribute` | enum | `abilita`, `costituzione`, `intelligenza`, `riflessi`, `freddezza`, `fascino` |
 | `value` | int | 23 |
 | `advancement` | int | punti accumulati finora verso il valore successivo |
+| `skill_sort_by` | enum `skill_sort` (`custom`, `name`, `level`) | ordinamento del gruppo di capacità di questa caratteristica (docs/03 "Capacità"): Personalizzato (`sort_order`), Alfabetico, Livello; predefinito `custom` |
+| `skill_sort_direction` | enum `sort_direction` (`asc`, `desc`) | verso (non vale per `custom`); predefinito `asc` |
 
 **`character_skills`** (Capacità)
 | Colonna | Tipo | Note |
@@ -544,7 +546,7 @@ Conta come modifica del Master ogni scrittura fatta da un Master della campagna 
 | `updated_at` | timestamptz | ultima modifica della riga (vedi "Modifiche ripetute") |
 | `dismissed_at` | timestamptz nullable | il giocatore ha tolto il segno; serve solo al giocatore, il Master non lo vede |
 
-- **Le scrive il database**, non l'app: un trigger `after insert/update/delete` su `characters`, `character_classes`, `character_attributes`, `character_resources`, `character_skills`, `character_powers`, `character_items`, `character_item_categories` e `character_xp_entries` registra una riga per ogni colonna cambiata (esclusi `updated_at` e `sort_order`). Così nessuna modifica sfugge, da qualunque punto della scheda arrivi.
+- **Le scrive il database**, non l'app: un trigger `after insert/update/delete` su `characters`, `character_classes`, `character_attributes`, `character_resources`, `character_skills`, `character_powers`, `character_items`, `character_item_categories` e `character_xp_entries` registra una riga per ogni colonna cambiata (esclusi `updated_at`, `sort_order`, `skill_sort_by` e `skill_sort_direction`: ordine e ordinamento non sono modifiche da segnalare). Così nessuna modifica sfugge, da qualunque punto della scheda arrivi.
 - **Modifiche ripetute**: se lo stesso valore (stessi `target_type`, `target_id`, `field`) viene cambiato di nuovo mentre il segno è ancora presente (`dismissed_at` null), il trigger **aggiorna la riga esistente** invece di crearne una nuova: `old_value` resta il valore di partenza, `new_value` diventa l'ultimo, `reason` e `edited_by` diventano quelli dell'ultima modifica, `updated_at` si aggiorna. Dopo che il giocatore ha tolto il segno, una nuova modifica crea una riga nuova.
 - **Motivazione**: l'app la invia insieme alla scrittura in un'intestazione della richiesta (`x-edit-reason`, codificata in base64 per gli accenti); il trigger la legge da `request.headers` e la salva nelle righe.
 - **Togliere il segno**: funzione `dismiss_master_edits(ids)`, solo per il proprietario; imposta `dismissed_at`. Le righe non si cancellano mai.

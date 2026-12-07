@@ -85,7 +85,6 @@ const collator = new Intl.Collator('it', { sensitivity: 'base', numeric: true })
  * Riordino alfabetico di un gruppo (A-Z o Z-A), con gli oggetti in uso sempre in cima
  * (A-Z anche tra loro). Restituisce il nuovo sort_order di ogni oggetto: riusa i valori
  * che il gruppo ha già, così il gruppo non si mescola con gli altri.
- * Vale anche per le capacità, che non hanno "in uso" (equipped assente).
  */
 export function alphabeticalSortOrders<T extends { id: string; name: string; equipped?: boolean; sort_order: number }>(
   items: readonly T[],
