@@ -1,5 +1,6 @@
 import { DIE_LABELS, coinLabel, rollValuesText } from '../../../../game/rules'
 import { HiddenIcon } from '../../../../components/icons'
+import { XeriothLoader } from '../../../../components/XeriothLoader'
 import { FreeRoller } from '../../../dice/DiceRoller'
 import { OUTCOME_LABELS, useCampaignFeed, useCharacterRolls, type DiceRoll, type FeedRoll, type RollOutcome } from '../../../dice/api'
 import { formatDateTime } from '../../../../lib/format'
@@ -47,7 +48,7 @@ function dieText(roll: Pick<DiceRoll, 'die' | 'results' | 'details'>): string {
 function CharacterHistory({ characterId }: { characterId: string }) {
   const { data: rolls, isPending, error } = useCharacterRolls(characterId)
 
-  if (isPending) return <p className="muted">Caricamento…</p>
+  if (isPending) return <XeriothLoader inline />
   if (error) return <p className="error-box">{error.message}</p>
   if (rolls.length === 0) return <p className="muted">Nessun tiro.</p>
 
@@ -79,7 +80,7 @@ function CharacterHistory({ characterId }: { characterId: string }) {
 export function GroupFeed({ campaignId }: { campaignId: string }) {
   const { data: feed, isPending, error } = useCampaignFeed(campaignId)
 
-  if (isPending) return <p className="muted">Caricamento…</p>
+  if (isPending) return <XeriothLoader inline />
   if (error) return <p className="error-box">{error.message}</p>
   if (feed.length === 0) return <p className="muted">Ancora nessun tiro nella campagna.</p>
 

@@ -20,6 +20,8 @@ Lingua: italiano. Pensata per il **tavolo da gioco**: portatile e telefono hanno
 | `/mondo/...` | Pagine informative a moduli (Fase 3), es. `/mondo/pantheon`, `/mondo/png/sereena` | in base alla visibilità |
 | `/campagne/:id/nuovo-personaggio` | **Creazione personaggio** a passi (vedi sotto) | membri della campagna |
 
+**Caricamenti**: ogni attesa mostra il **loader**, mai una scritta: la "X" di Xerioth (carattere del titolo, oro) e sotto la barra degli avanzamenti con un tratto che scorre avanti e indietro (fermo al centro col movimento ridotto). Compare subito. Quando si aspetta una pagina intera (avvio dell'app, accesso, home con campagne e personaggi, scheda, invito, pannello Master) sta al **centro dello schermo visibile**, su telefono come su desktop; quando si aspetta una sola card (sezioni del pannello Master, membri e inviti della campagna, tiri) sta al centro della card. Tutti i loader scorrono allo stesso passo: due insieme coincidono.
+
 ---
 
 ## Creazione personaggio
@@ -76,7 +78,9 @@ La scheda occupa **tutta la pagina**, senza link "indietro" (si torna con il log
 └─────────────────┘                                                         (dado) ← tiro libero
 ```
 
-- **La pagina non scorre mai**: la scheda occupa esattamente lo schermo (`100dvh`). Intestazione e linguette restano fisse; scorrono solo le colonne, ognuna per conto suo (caratteristiche, pannello della linguetta, colonna destra). Cambiando linguetta il pannello riparte dall'alto.
+- **La pagina non scorre mai**: la scheda occupa esattamente lo schermo (`100dvh`). Intestazione e linguette restano fisse; scorrono solo le colonne, ognuna per conto suo (caratteristiche, pannello della linguetta, colonna destra).
+- **Linguette preparate in anticipo**: aprendo la scheda arriva prima la linguetta su cui si atterra; tutte le altre (Poteri: ogni tipo) React le prepara subito dopo, nascoste e a bassa priorità (`<Activity>`), e la scheda ne scarica i dati (diario, tiri del personaggio e del gruppo). Restano nella pagina col loro stato: si aprono subito e tornandoci sono com'erano (scorrimento, ricerca, filtri, righe aperte); Poteri riapre l'ultimo tipo scelto. Un altro personaggio riparte da capo.
+- **Cambiare linguetta**: la linguetta si accende subito. Se non è ancora pronta (clic durante la preparazione, dati non ancora arrivati) compare subito la parte fissa (ricerca, filtri, pulsanti, titoli delle card, riepilogo e intestazione della tabella di Allenamenti, etichette laterali dell'Inventario, Tiro libero) e al posto di ciò che si calcola (le liste) o si scarica (diario, domande, modifiche del Master, tiri) c'è il **loader** (vedi "Caricamenti" sopra), al centro dello schermo. Dove il centro dello schermo è occupato da una parte fissa (Tiri) il loader sta al centro della card che aspetta i dati.
 - **Intestazione** (desktop): targhetta (ritratto, nome, classe ◆ razza ◆ allineamento, aspetto su una riga, barra **livello + esperienza**) e, accanto, i parametri vitali **su una fila**: **PF** più largo con danni/temporanei/bonus a vista, risorse di classe con barra, **Follia** e **Fato** con −/+ sempre visibili, **oro**. Sotto i 1300 px i parametri vitali vanno sotto la targhetta, sempre su una fila.
 - **Colonna sinistra** (≥ 1100 px): Caratteristiche — nome con avanzamento sottile sotto, a destra **Val 15 · Mod +1** (etichetta accanto al numero, niente ovali); sotto, Sbloccabili ed Equipaggiato.
 - **Schermi larghi** (≥ 1600 px): terza colonna a destra con Sbloccabili ed Equipaggiato. Quando il pannello è largo (≥ 880 px) i gruppi di capacità si dispongono su due colonne.

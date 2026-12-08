@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import { ForwardIcon, InviteIcon } from '../../components/icons'
 import { ROLE_LABELS, useInviteInfo, useRequestToJoin, type InviteInfo } from './api'
 import styles from './InvitePage.module.less'
+import { XeriothLoader } from '../../components/XeriothLoader'
 
 const INVALID_LABELS: Record<Exclude<InviteInfo['status'], 'valid'>, string> = {
   expired: 'Invito scaduto',
@@ -14,7 +15,7 @@ export function InvitePage() {
   const { inviteId = '' } = useParams()
   const { data: invite, isPending, error } = useInviteInfo(inviteId)
 
-  if (isPending) return <p className="muted">Caricamento…</p>
+  if (isPending) return <XeriothLoader />
 
   // Un id non valido fa fallire la chiamata: per l'utente è un invito inesistente
   if (error || !invite) {

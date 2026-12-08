@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase, unwrap } from '../../lib/supabase'
 import type { Database, Tables, TablesUpdate } from '../../lib/database.types'
 import {
@@ -38,9 +38,9 @@ export const journalKeys = {
   list: (characterId: string) => ['journal', characterId] as const,
 }
 
-/** Voci di diario (il Master vede solo quelle non private: lo garantisce il DB). */
-export function useJournal(characterId: string) {
-  return useQuery({
+/** Voci di diario (il Master vede solo quelle non private: lo garantisce il DB). Anche per scaricarle prima di aprire la linguetta. */
+export const journalQuery = (characterId: string) =>
+  queryOptions({
     queryKey: journalKeys.list(characterId),
     queryFn: async (): Promise<JournalEntry[]> =>
       unwrap(
@@ -52,6 +52,9 @@ export function useJournal(characterId: string) {
           .order('created_at'),
       ),
   })
+
+export function useJournal(characterId: string) {
+  return useQuery(journalQuery(characterId))
 }
 
 export type JournalFields = Pick<

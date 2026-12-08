@@ -5,11 +5,12 @@ import { useMemberships, useMyPendingRequests, type Membership } from '../campai
 import { classesLabel, raceLabel } from './labels'
 import styles from './HomePage.module.less'
 import { AddIcon } from '../../components/icons'
+import { XeriothLoader } from '../../components/XeriothLoader'
 
 export function HomePage() {
   const { data: memberships, isPending, error } = useMemberships()
 
-  if (isPending) return <p className="muted">Caricamento…</p>
+  if (isPending) return <XeriothLoader />
   if (error) return <p className="error-box">Errore: {error.message}</p>
 
   return (
@@ -80,7 +81,7 @@ function CampaignSection({ membership }: { membership: Membership }) {
         </div>
       </header>
 
-      {isPending && <p className="muted">Caricamento personaggi…</p>}
+      {isPending && <XeriothLoader />}
       {error && <p className="error-box">Errore: {error.message}</p>}
       {characters && characters.length === 0 && <p className="muted">Nessun personaggio, per ora.</p>}
 

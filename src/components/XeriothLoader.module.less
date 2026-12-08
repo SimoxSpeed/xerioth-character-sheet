@@ -1,0 +1,38 @@
+@import '../styles/tokens.less';
+
+// Al centro dello schermo, qualunque sia il riquadro che lo contiene
+.loader {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+// Al centro del riquadro che lo contiene
+.inline {
+  display: grid;
+  place-items: center;
+  padding: @space-5 0;
+}
+
+.mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: @space-2;
+  width: 96px;
+
+  > [role='progressbar'] {
+    align-self: stretch;
+  }
+}
+
+// Come il nome nella barra in alto (Layout .brand), in grande
+.x {
+  font-family: @font-display;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}

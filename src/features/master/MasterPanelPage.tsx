@@ -17,6 +17,7 @@ import { formatDateTime } from '../../lib/format'
 import { useParty, type PartyMember } from './api'
 import styles from './MasterPanelPage.module.less'
 import { BackIcon, CollapseIcon, ExpandIcon, ForwardIcon, HiddenIcon, itemIcon } from '../../components/icons'
+import { XeriothLoader } from '../../components/XeriothLoader'
 
 export function MasterPanelPage() {
   const { campaignId = '' } = useParams()
@@ -25,7 +26,7 @@ export function MasterPanelPage() {
   useCampaignThreadsRealtime(isMaster ? campaignId : undefined)
   useDiceRealtime(isMaster ? campaignId : undefined)
 
-  if (isPending) return <p className="muted">Caricamento…</p>
+  if (isPending) return <XeriothLoader />
   if (!isMaster) return <p className="error-box">Il pannello è riservato al Master della campagna.</p>
 
   const campaign = memberships?.find((m) => m.campaign.id === campaignId)?.campaign
@@ -66,7 +67,7 @@ function PendingQuestions({ campaignId }: { campaignId: string }) {
           mostra anche quelle con risposta
         </Checkbox>
       </header>
-      {isPending && <p className="muted">Caricamento…</p>}
+      {isPending && <XeriothLoader inline />}
       {error && <p className="error-box">{error.message}</p>}
       {!isPending && visible.length === 0 && <p className="muted">Nessuna domanda in attesa.</p>}
       <ul className={styles.list}>
@@ -120,7 +121,7 @@ function GroupRolls({ campaignId }: { campaignId: string }) {
         <h2>Tiri del gruppo</h2>
         <span className={styles.live}>in diretta</span>
       </header>
-      {isPending && <p className="muted">Caricamento…</p>}
+      {isPending && <XeriothLoader inline />}
       {error && <p className="error-box">{error.message}</p>}
       {rolls?.length === 0 && <p className="muted">Ancora nessun tiro.</p>}
       <ul className={styles.rolls}>
@@ -161,7 +162,7 @@ function Party({ campaignId }: { campaignId: string }) {
   return (
     <section>
       <h2 className={styles.partyTitle}>Personaggi</h2>
-      {isPending && <p className="muted">Caricamento…</p>}
+      {isPending && <XeriothLoader inline />}
       {error && <p className="error-box">{error.message}</p>}
       <ul className={styles.party}>
         {party?.map((member) => (

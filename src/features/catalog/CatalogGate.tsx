@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useCatalogQuery } from './api'
 import { CatalogContext, setCatalog } from './store'
+import { XeriothLoader } from '../../components/XeriothLoader'
 
 /** Mostra l'app solo quando i cataloghi (razze, classi, capacità…) sono arrivati. */
 export function CatalogGate({ children }: { children: ReactNode }) {
@@ -16,7 +17,7 @@ export function CatalogGate({ children }: { children: ReactNode }) {
       </div>
     )
   }
-  if (!data) return <p className="muted" style={{ padding: 24 }}>Caricamento…</p>
+  if (!data) return <XeriothLoader />
 
   setCatalog(data)
   return <CatalogContext.Provider value={data}>{children}</CatalogContext.Provider>

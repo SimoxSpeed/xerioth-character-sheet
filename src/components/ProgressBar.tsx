@@ -1,8 +1,9 @@
 import styles from './ProgressBar.module.less'
 
 interface ProgressBarProps {
-  value: number
-  max: number | null
+  /** Senza valore la barra è indeterminata: un tratto che scorre avanti e indietro (caricamento). */
+  value?: number
+  max?: number | null
   /** Testo accessibile, es. "Avanzamento Intelligenza". */
   label: string
   tone?: 'accent' | 'hp' | 'info' | 'xp' | 'custom'
@@ -10,19 +11,23 @@ interface ProgressBarProps {
   title?: string
 }
 
-export function ProgressBar({ value, max, label, tone = 'accent', title }: ProgressBarProps) {
-  const ratio = max && max > 0 ? Math.min(1, Math.max(0, value / max)) : 0
+export function ProgressBar({ value, max = null, label, tone = 'accent', title }: ProgressBarProps) {
+  const indeterminate = value === undefined
+  const ratio = !indeterminate && max && max > 0 ? Math.min(1, Math.max(0, value / max)) : 0
   return (
     <div
       className={styles.track}
       role="progressbar"
       aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={max ?? undefined}
+      aria-valuemin={indeterminate ? undefined : 0}
+      aria-valuemax={indeterminate ? undefined : (max ?? undefined)}
       aria-valuenow={value}
       title={title}
     >
-      <div className={`${styles.fill} ${styles[tone]}`} style={{ width: `${ratio * 100}%` }} />
+      <div
+        className={`${styles.fill} ${styles[tone]} ${indeterminate ? styles.indeterminate : ''}`}
+        style={indeterminate ? undefined : { width: `${ratio * 100}%` }}
+      />
     </div>
   )
 }

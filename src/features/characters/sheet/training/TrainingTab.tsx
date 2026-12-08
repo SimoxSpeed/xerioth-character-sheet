@@ -4,6 +4,8 @@ import { BASE_DAILY_POINTS } from '../../../../game/data/training'
 import { dailyTrainingPoints, daysToComplete, skillNextCost } from '../../../../game/rules'
 import { AdvancementControl } from '../../../../components/AdvancementControl'
 import { TeacherIcon, TrainingIcon } from '../../../../components/icons'
+import { XeriothLoader } from '../../../../components/XeriothLoader'
+import { useDeferredMount } from '../../../../lib/useDeferredMount'
 import {
   attributeValues,
   skillLevels as getSkillLevels,
@@ -33,6 +35,7 @@ export function TrainingTab({ sheet }: { sheet: CharacterSheet }) {
   const [group, setGroup] = useState('')
   /** Maestro scelto per ogni elemento (id → livello del maestro). */
   const [teachers, setTeachers] = useState<Record<string, number>>({})
+  const ready = useDeferredMount()
 
   const sections = sheetPowerSections(sheet)
   const trainees = useMemo<Trainee[]>(() => {
@@ -115,7 +118,8 @@ export function TrainingTab({ sheet }: { sheet: CharacterSheet }) {
             </tr>
           </thead>
           <tbody>
-            {visible.map((t) => (
+            {/* Prima riepilogo, barra e intestazione, poi le righe: intanto il loader */}
+            {ready && visible.map((t) => (
               <TraineeRow
                 key={t.id}
                 sheet={sheet}
@@ -134,7 +138,8 @@ export function TrainingTab({ sheet }: { sheet: CharacterSheet }) {
             ))}
           </tbody>
         </table>
-        {visible.length === 0 && <p className={`muted ${styles.empty}`}>Niente da allenare.</p>}
+        {!ready && <XeriothLoader />}
+        {ready && visible.length === 0 && <p className={`muted ${styles.empty}`}>Niente da allenare.</p>}
       </div>
     </section>
   )

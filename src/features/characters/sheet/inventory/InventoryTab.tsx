@@ -12,6 +12,8 @@ import { sortLikeSheets, type SheetCell } from '../../../../game/rules'
 import { ActionMenu } from '../../../../components/ActionMenu'
 import { Collapse } from '../../../../components/Collapse'
 import { Dialog } from '../../../../components/Dialog'
+import { XeriothLoader } from '../../../../components/XeriothLoader'
+import { useDeferredMount } from '../../../../lib/useDeferredMount'
 import { CHARGES_CONTROL_WIDTH, QUANTITY_CONTROL_WIDTH, QuantityControl } from '../../../../components/QuantityControl'
 import {
   AddIcon,
@@ -94,6 +96,8 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
     requestAnimationFrame(() => searchRef.current?.focus())
   }
   const [dialog, setDialog] = useState<DialogState>(null)
+  // Prima ricerca, filtri ed etichette laterali, poi la lista: intanto il loader
+  const ready = useDeferredMount()
   const categories = sheet.character_item_categories
   // Colonne di quantità e cariche larghe quanto lo stile scelto, uguali per tutte le righe
   const quantityStyle = useSettings().settings.quantityControl
@@ -165,7 +169,7 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
   // Acceso il gruppo con la percentuale più alta della sua altezza in vista; a pari merito l'ultimo
   const updateActive = useCallback(() => {
     const list = listRef.current
-    if (!list) return
+    if (!list || !ready) return
     const view = list.getBoundingClientRect()
     let best = 0
     let active: string | null = null
@@ -179,7 +183,7 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
       }
     }
     setActiveGroup(active)
-  }, [groups])
+  }, [groups, ready])
 
   useEffect(() => {
     const list = listRef.current
@@ -216,7 +220,8 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
   const [flashId, setFlashId] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!targetId) return
+    // Aspetta la lista (prima apertura)
+    if (!targetId || !ready) return
     const list = listRef.current
     const row = list?.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(targetId)}"]`)
     const exists = sheet.character_items.some((i) => i.id === targetId)
@@ -245,7 +250,7 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
       },
       { replace: true },
     )
-  }, [targetId, groups, search, filter, sheet.character_items, setParams])
+  }, [targetId, ready, groups, search, filter, sheet.character_items, setParams])
 
   const chips: { key: Filter; label: string }[] = [
     { key: 'all', label: 'Tutto' },
@@ -323,7 +328,8 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
 
       <div className={styles.body}>
         <div className={styles.list} ref={listRef} style={qtyWidth}>
-          {groups.map((group) => (
+          {!ready && <XeriothLoader />}
+          {ready && groups.map((group) => (
             <section
               key={group.key}
               className={styles.group}
@@ -388,7 +394,7 @@ export function InventoryTab({ sheet }: { sheet: CharacterSheet }) {
               {group.items.length === 0 && <p className={`muted ${styles.empty}`}>—</p>}
             </section>
           ))}
-          {groups.length === 0 && <p className={`muted ${styles.empty}`}>Nessun oggetto</p>}
+          {ready && groups.length === 0 && <p className={`muted ${styles.empty}`}>Nessun oggetto</p>}
         </div>
 
         <nav className={styles.rail} aria-label="Gruppi dell'inventario">

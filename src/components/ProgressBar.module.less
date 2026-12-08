@@ -15,6 +15,30 @@
   transition: width 0.3s ease;
 }
 
+// Caricamento: un tratto lungo un terzo che va da un capo all'altro e torna
+// (transform: scorre anche mentre la pagina è occupata a preparare il contenuto)
+@segment: 35%;
+
+.indeterminate {
+  width: @segment;
+  animation: progress-slide 0.9s ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    margin-left: ((100% - @segment) / 2);
+  }
+}
+
+@keyframes progress-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    // translateX in % è sulla larghezza del tratto: (100 − 35) / 35, fino al capo destro del binario
+    transform: translateX(185.71%);
+  }
+}
+
 .accent {
   background: var(--accent);
 }

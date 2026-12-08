@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Checkbox } from '../../../../components/Checkbox'
 import { Markdown } from '../../../../components/Markdown'
+import { XeriothLoader } from '../../../../components/XeriothLoader'
+import { useDeferredMount } from '../../../../lib/useDeferredMount'
 import { AddIcon, DeleteIcon, EditIcon, ForwardIcon, SendIcon } from '../../../../components/icons'
 import { useUser } from '../../../auth/AuthProvider'
 import {
@@ -31,6 +33,7 @@ export function JournalTab({ sheet }: { sheet: CharacterSheet }) {
   const [kind, setKind] = useState<JournalKind | ''>('')
   const [chapter, setChapter] = useState('')
   const [dialog, setDialog] = useState<DialogState>(null)
+  const ready = useDeferredMount()
 
   const chapters = useMemo(() => {
     const list: string[] = []
@@ -51,9 +54,6 @@ export function JournalTab({ sheet }: { sheet: CharacterSheet }) {
           [e.title, e.chapter, e.body, e.addressed_to, ...e.tags].some((t) => t?.toLowerCase().includes(query))),
     )
   }, [entries, search, kind, chapter])
-
-  if (isPending) return <p className="muted">Caricamento diario…</p>
-  if (error) return <p className="error-box">Diario non disponibile: {error.message}</p>
 
   const groups = chapters
     .map((c) => ({ chapter: c, entries: filtered.filter((e) => (e.chapter?.trim() || NO_CHAPTER) === c) }))
@@ -97,11 +97,18 @@ export function JournalTab({ sheet }: { sheet: CharacterSheet }) {
         <p className="muted">Come Master vedi solo le voci che il giocatore ha reso visibili; il diario lo modifica solo il giocatore.</p>
       )}
 
-      {groups.length === 0 && (
-        <p className="muted">{(entries ?? []).length === 0 ? 'Il diario è vuoto.' : 'Nessuna voce corrisponde ai filtri.'}</p>
+      {/* Barra subito; le voci quando arrivano: intanto il loader */}
+      {!ready || isPending ? (
+        <XeriothLoader />
+      ) : error ? (
+        <p className="error-box">Diario non disponibile: {error.message}</p>
+      ) : (
+        groups.length === 0 && (
+          <p className="muted">{entries.length === 0 ? 'Il diario è vuoto.' : 'Nessuna voce corrisponde ai filtri.'}</p>
+        )
       )}
 
-      {groups.map((group) => (
+      {ready && groups.map((group) => (
         <div key={group.chapter} className={styles.group}>
           <h2 className={styles.chapter}>{group.chapter}</h2>
           <ul className={styles.list}>

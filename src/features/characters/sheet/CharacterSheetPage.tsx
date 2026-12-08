@@ -1,5 +1,18 @@
-import { useCallback, useState } from 'react'
+import {
+  Activity,
+  memo,
+  startTransition,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useOptimistic,
+  useRef,
+  useState,
+} from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useParams, useSearchParams } from 'react-router'
+import { journalQuery } from '../../journal/api'
+import { campaignFeedQuery, characterRollsQuery } from '../../dice/api'
 import { useCharacterSheet, type CharacterSheet } from '../api'
 import { useIsMaster } from '../../campaigns/api'
 import { useUser } from '../../auth/AuthProvider'
@@ -38,6 +51,7 @@ const ALL_EDITS: EditFilter[] = (
   ['character', 'class', 'attribute', 'resource', 'skill', 'power', 'item', 'item_category', 'xp'] as const
 ).map((type) => ({ type }))
 import styles from './CharacterSheetPage.module.less'
+import { XeriothLoader } from '../../../components/XeriothLoader'
 
 type TabKey = 'capacita' | 'poteri' | 'inventario' | 'diario' | 'allenamenti' | 'domande' | 'tiri'
 
@@ -62,9 +76,10 @@ export function CharacterSheetPage() {
   useMasterEditsRealtime(characterId)
   useDiceRealtime(sheet?.campaign_id)
 
-  if (isPending) return <p className="muted">Caricamento scheda…</p>
+  if (isPending) return <XeriothLoader />
   if (error) return <p className="error-box">Scheda non disponibile: {error.message}</p>
-  return <Sheet sheet={sheet} />
+  // Un altro personaggio riparte da capo: pannelli aperti e loro stato sono di questa scheda
+  return <Sheet key={sheet.id} sheet={sheet} />
 }
 
 function Sheet({ sheet }: { sheet: CharacterSheet }) {
@@ -112,13 +127,49 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
     { key: 'domande', label: 'Domande', icon: AskIcon, badge: count(pendingQuestions + allMarks) },
     { key: 'tiri', label: 'Tiri', icon: DiceIcon, badge: null },
   ]
-  const tab = tabs.find((t) => t.key === params.get('scheda'))?.key ?? 'capacita'
-  const powerSection = powerSections.find((s) => s.kind === params.get('tipo')) ?? powerSections[0]
+  const urlTab = tabs.find((t) => t.key === params.get('scheda'))?.key ?? 'capacita'
+  const urlPower = (powerSections.find((s) => s.kind === params.get('tipo')) ?? powerSections[0])?.kind
+  const urlPanel = panelKey(urlTab, urlPower)
+  // React Router cambia l'URL in una transizione: il pannello arriva quando è pronto
+  // (l'inventario è pesante), intanto la linguetta scelta si accende subito
+  const [panel, setPanel] = useOptimistic(urlPanel)
+  const tab = panelTab(panel)
 
-  function go(key: TabKey, extra: Record<string, string> = {}) {
-    setParams({ scheda: key, ...extra }, { replace: true })
+  // Tutti i pannelli (Poteri: uno per tipo). Quello su cui si atterra arriva subito; gli altri, nascosti,
+  // React li prepara dopo, a bassa priorità, e restano nella pagina col loro stato (ricerca, righe aperte, scorrimento)
+  const panels = tabs.flatMap((t) =>
+    t.key === 'poteri' ? powerSections.map((s) => panelKey('poteri', s.kind)) : [t.key],
+  )
+
+  // Una linguetta nascosta non scarica i suoi dati: si scaricano qui, dopo la prima.
+  // Un errore si ignora: la linguetta riprova (e lo mostra) quando si apre
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    const ignore = () => {}
+    queryClient.query(journalQuery(sheet.id)).catch(ignore)
+    queryClient.query(characterRollsQuery(sheet.id)).catch(ignore)
+    queryClient.query(campaignFeedQuery(sheet.campaign_id)).catch(ignore)
+  }, [queryClient, sheet.id, sheet.campaign_id])
+
+  // Poteri riapre l'ultimo tipo scelto
+  const [lastPower, setLastPower] = useState(urlPower)
+  if (urlTab === 'poteri' && urlPower !== lastPower) setLastPower(urlPower)
+
+  function go(key: TabKey, power?: string) {
+    const tipo = key === 'poteri' ? (power ?? lastPower) : undefined
+    startTransition(() => {
+      setPanel(panelKey(key, tipo))
+      setParams(tipo ? { scheda: key, tipo } : { scheda: key }, { replace: true })
+    })
     setMoreOpen(false)
   }
+
+  // Stabile per i pannelli (memo), che altrimenti si rifarebbero a ogni cambio di linguetta
+  const goRef = useRef(go)
+  useLayoutEffect(() => {
+    goRef.current = go
+  })
+  const selectPower = useCallback((kind: string) => goRef.current('poteri', kind), [])
 
   const mobileTabs = tabs.filter((t) => PRIMARY_MOBILE.includes(t.key))
   const otherTabs = tabs.filter((t) => !PRIMARY_MOBILE.includes(t.key))
@@ -166,49 +217,11 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
                 ))}
               </nav>
 
-              {/* Il pannello scorre per conto suo; cambiando linguetta riparte dall'alto */}
-              {/* L'inventario tiene fissi ricerca e filtri: dentro scorre solo la lista */}
-              <div
-                role="tabpanel"
-                className={`${styles.panel} ${tab === 'inventario' ? styles.panelFixed : ''}`}
-                key={`${tab}-${powerSection?.kind ?? ''}`}
-              >
-                {tab === 'capacita' && (
-                  <>
-                    {/* Su schermi stretti le caratteristiche stanno in cima alle capacità */}
-                    <div className={styles.narrowOnly}>
-                      <AttributesBox sheet={sheet} />
-                      <UnlocksBox sheet={sheet} />
-                    </div>
-                    <SkillsTab sheet={sheet} />
-                  </>
-                )}
-                {tab === 'poteri' && powerSection && (
-                  <>
-                    {powerSections.length > 1 && (
-                      <div className={styles.segmented} role="group" aria-label="Tipo di potere">
-                        {powerSections.map((s) => (
-                          <button
-                            key={s.kind}
-                            type="button"
-                            aria-pressed={s.kind === powerSection.kind}
-                            className={s.kind === powerSection.kind ? styles.segmentActive : styles.segment}
-                            onClick={() => go('poteri', { tipo: s.kind })}
-                          >
-                            {s.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    <PowersTab key={powerSection.kind} sheet={sheet} section={powerSection} />
-                  </>
-                )}
-                {tab === 'allenamenti' && <TrainingTab sheet={sheet} />}
-                {tab === 'inventario' && <InventoryTab sheet={sheet} />}
-                {tab === 'diario' && <JournalTab sheet={sheet} />}
-                {tab === 'domande' && <QuestionsTab sheet={sheet} />}
-                {tab === 'tiri' && <DiceTab sheet={sheet} />}
-              </div>
+              {panels.map((key) => (
+                <Activity key={key} mode={key === panel ? 'visible' : 'hidden'}>
+                  <SheetPanel sheet={sheet} panel={key} onPower={selectPower} />
+                </Activity>
+              ))}
             </section>
 
             {/* Schermi larghi: terza colonna con sbloccabili ed equipaggiamento */}
@@ -279,6 +292,70 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
     </ReasonGateProvider>
   )
 }
+
+/** Un pannello per linguetta; per Poteri uno per tipo ("poteri:miracoli"). */
+function panelKey(tab: TabKey, power: string | undefined): string {
+  return tab === 'poteri' && power ? `poteri:${power}` : tab
+}
+
+function panelTab(panel: string): TabKey {
+  return panel.split(':')[0] as TabKey
+}
+
+interface SheetPanelProps {
+  sheet: CharacterSheet
+  panel: string
+  onPower: (kind: string) => void
+}
+
+/** Contenuto della linguetta. Memo: un pannello nascosto non si rifà quando si cambia linguetta. */
+const SheetPanel = memo(function SheetPanel({ sheet, panel, onPower }: SheetPanelProps) {
+  const tab = panelTab(panel)
+  const powerSections = sheetPowerSections(sheet)
+  const powerSection = powerSections.find((s) => panelKey('poteri', s.kind) === panel)
+
+  return (
+    // Il pannello scorre per conto suo.
+    // L'inventario tiene fissi ricerca e filtri: dentro scorre solo la lista
+    <div role="tabpanel" className={`${styles.panel} ${tab === 'inventario' ? styles.panelFixed : ''}`}>
+      {tab === 'capacita' && (
+        <>
+          {/* Su schermi stretti le caratteristiche stanno in cima alle capacità */}
+          <div className={styles.narrowOnly}>
+            <AttributesBox sheet={sheet} />
+            <UnlocksBox sheet={sheet} />
+          </div>
+          <SkillsTab sheet={sheet} />
+        </>
+      )}
+      {tab === 'poteri' && powerSection && (
+        <>
+          {powerSections.length > 1 && (
+            <div className={styles.segmented} role="group" aria-label="Tipo di potere">
+              {powerSections.map((s) => (
+                <button
+                  key={s.kind}
+                  type="button"
+                  aria-pressed={s.kind === powerSection.kind}
+                  className={s.kind === powerSection.kind ? styles.segmentActive : styles.segment}
+                  onClick={() => onPower(s.kind)}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          )}
+          <PowersTab key={powerSection.kind} sheet={sheet} section={powerSection} />
+        </>
+      )}
+      {tab === 'allenamenti' && <TrainingTab sheet={sheet} />}
+      {tab === 'inventario' && <InventoryTab sheet={sheet} />}
+      {tab === 'diario' && <JournalTab sheet={sheet} />}
+      {tab === 'domande' && <QuestionsTab sheet={sheet} />}
+      {tab === 'tiri' && <DiceTab sheet={sheet} />}
+    </div>
+  )
+})
 
 function NavButton({ tab, active, onClick }: { tab: TabDef; active: boolean; onClick: () => void }) {
   return (

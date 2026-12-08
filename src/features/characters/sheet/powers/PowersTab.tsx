@@ -15,6 +15,8 @@ import { ActionMenu, type ActionMenuItem } from '../../../../components/ActionMe
 import { Collapse } from '../../../../components/Collapse'
 import { Dialog } from '../../../../components/Dialog'
 import { NumberField } from '../../../../components/NumberField'
+import { XeriothLoader } from '../../../../components/XeriothLoader'
+import { useDeferredMount } from '../../../../lib/useDeferredMount'
 import {
   AddIcon,
   AskIcon,
@@ -89,6 +91,7 @@ export function PowersTab({ sheet, section }: { sheet: CharacterSheet; section: 
   const [search, setSearch] = useState('')
   const [quickCast, setQuickCast] = useState(false)
   const [dialog, setDialog] = useState<DialogState>(null)
+  const ready = useDeferredMount()
 
   const quickPct = quickCastPercent(skillLevel(sheet, 'lancio_rapido'))
   const activeQuickPct = quickCast ? quickPct : 0
@@ -142,7 +145,10 @@ export function PowersTab({ sheet, section }: { sheet: CharacterSheet; section: 
         </button>
       </div>
 
-      {powers.length === 0 ? (
+      {/* Prima la barra, poi i poteri: intanto il loader */}
+      {!ready ? (
+        <XeriothLoader />
+      ) : powers.length === 0 ? (
         <p className="muted">{all.length === 0 ? `Nessun ${section.singular.toLowerCase()}.` : 'Nessun risultato.'}</p>
       ) : (
         <ul className={styles.list}>

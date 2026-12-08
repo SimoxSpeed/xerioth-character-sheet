@@ -4,6 +4,7 @@ import { useToast } from '../../components/Toast'
 import { useSaveSettings, useSettingsQuery } from './api'
 import { applySettings, readLocalSettings, writeLocalSettings, type Settings } from './preferences'
 import { SettingsContext } from './store'
+import { XeriothLoader } from '../../components/XeriothLoader'
 
 /**
  * Mostra l'app solo dopo aver letto le impostazioni dell'account (docs/03 "Impostazioni"):
@@ -58,6 +59,6 @@ function SettingsLoader({ userId, children }: { userId: string; children: ReactN
 
   const value = useMemo(() => (settings ? { settings, save } : null), [settings, save])
 
-  if (!value) return <p className="muted" style={{ padding: 24 }}>Caricamento…</p>
+  if (!value) return <XeriothLoader />
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
 }

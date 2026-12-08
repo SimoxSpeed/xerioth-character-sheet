@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase, unwrap } from '../../lib/supabase'
 import type { Database, Json, Tables } from '../../lib/database.types'
 
@@ -21,7 +21,12 @@ export const diceKeys = {
 
 /** Tiri completi del personaggio (visibili a chi tira e al Master). */
 export function useCharacterRolls(characterId: string, limit = 50) {
-  return useQuery({
+  return useQuery(characterRollsQuery(characterId, limit))
+}
+
+/** Anche per scaricarli prima di aprire la linguetta Tiri. */
+export const characterRollsQuery = (characterId: string, limit = 50) =>
+  queryOptions({
     queryKey: diceKeys.character(characterId),
     queryFn: async (): Promise<DiceRoll[]> =>
       unwrap(
@@ -33,11 +38,15 @@ export function useCharacterRolls(characterId: string, limit = 50) {
           .limit(limit),
       ),
   })
-}
 
 /** Registro pubblico della campagna: personaggio, dado, totale, esito. */
 export function useCampaignFeed(campaignId: string | undefined, limit = 30) {
-  return useQuery({
+  return useQuery(campaignFeedQuery(campaignId, limit))
+}
+
+/** Anche per scaricarlo prima di aprire la linguetta Tiri. */
+export const campaignFeedQuery = (campaignId: string | undefined, limit = 30) =>
+  queryOptions({
     enabled: !!campaignId,
     queryKey: diceKeys.feed(campaignId ?? ''),
     queryFn: async (): Promise<FeedRoll[]> =>
@@ -50,7 +59,6 @@ export function useCampaignFeed(campaignId: string | undefined, limit = 30) {
           .limit(limit),
       ),
   })
-}
 
 /** Tiri completi di tutta la campagna (solo il Master li vede tutti). */
 export function useCampaignRolls(campaignId: string | undefined, limit = 50) {

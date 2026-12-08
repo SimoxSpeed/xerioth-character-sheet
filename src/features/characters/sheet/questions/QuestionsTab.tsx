@@ -5,6 +5,7 @@ import { NewThreadForm } from '../../../threads/AskMasterButton'
 import { StatusBadge, ThreadConversation } from '../../../threads/ThreadConversation'
 import { formatDateTime } from '../../../../lib/format'
 import { AddIcon, AskIcon, CollapseIcon, EditMarkIcon, ExpandIcon } from '../../../../components/icons'
+import { XeriothLoader } from '../../../../components/XeriothLoader'
 import type { CharacterSheet } from '../../api'
 import { useDismissMasterEdits, useMasterEdits, type MasterEdit } from '../../../masterEdits/api'
 import { useIsOwner } from '../sheetContext'
@@ -29,19 +30,18 @@ export function QuestionsTab({ sheet }: { sheet: CharacterSheet }) {
   const [filter, setFilter] = useState<Filter>('active')
   const [asking, setAsking] = useState(false)
 
-  if (isPending) return <p className="muted">Caricamento domande…</p>
-  if (error) return <p className="error-box">Domande non disponibili: {error.message}</p>
-
-  const visible = threads.filter((t) => (filter === 'active' ? t.status !== 'closed' : t.status === filter))
+  // Filtri subito; le domande quando arrivano
+  const all = threads ?? []
+  const visible = all.filter((t) => (filter === 'active' ? t.status !== 'closed' : t.status === filter))
 
   // Stessi conteggi del badge della linguetta: al giocatore risposte e modifiche da vedere,
   // al Master le domande in attesa
   const badges: Partial<Record<Filter, number>> = isOwner
     ? {
-        answered: threads.filter((t) => t.status === 'answered').length,
+        answered: all.filter((t) => t.status === 'answered').length,
         edits: (edits ?? []).filter((e) => e.dismissed_at === null).length,
       }
-    : { open: threads.filter((t) => t.status === 'open').length }
+    : { open: all.filter((t) => t.status === 'open').length }
 
   return (
     <section className={styles.tab}>
@@ -91,7 +91,13 @@ export function QuestionsTab({ sheet }: { sheet: CharacterSheet }) {
           <p className={styles.hint}>
             Puoi fare una domanda anche da ogni elemento della scheda con il pulsante <AskIcon aria-label="domanda" />.
           </p>
-          <ThreadList sheet={sheet} threads={visible} />
+          {isPending ? (
+            <XeriothLoader />
+          ) : error ? (
+            <p className="error-box">Domande non disponibili: {error.message}</p>
+          ) : (
+            <ThreadList sheet={sheet} threads={visible} />
+          )}
         </>
       )}
     </section>
@@ -118,7 +124,7 @@ function MasterEditsHistory({ characterId }: { characterId: string }) {
   const dismiss = useDismissMasterEdits(characterId)
   const isOwner = useIsOwner()
 
-  if (isPending) return <p className="muted">Caricamento…</p>
+  if (isPending) return <XeriothLoader />
   if (error) return <p className="error-box">{error.message}</p>
   if (edits.length === 0) return <p className="muted">Nessuna modifica del Master.</p>
 

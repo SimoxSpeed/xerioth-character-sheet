@@ -17,6 +17,7 @@ import {
   type Membership,
 } from './api'
 import styles from './CampaignAdmin.module.less'
+import { XeriothLoader } from '../../components/XeriothLoader'
 
 /** Sezioni del pannello Master: dati della campagna, richieste, membri, inviti. */
 export function CampaignAdmin({ campaign }: { campaign: Membership['campaign'] }) {
@@ -125,7 +126,7 @@ function Members({ campaignId }: { campaignId: string }) {
       <h2>
         Membri <span className={styles.count}>{members?.length ?? 0}</span>
       </h2>
-      {isPending && <p className="muted">Caricamento…</p>}
+      {isPending && <XeriothLoader inline />}
       {error && <p className="error-box">{error.message}</p>}
       <ul className={styles.list}>
         {members?.map((m) => {
@@ -204,7 +205,7 @@ function Invites({ campaignId }: { campaignId: string }) {
       </div>
       {create.error && <p className="error-box">{create.error.message}</p>}
 
-      {isPending && <p className="muted">Caricamento…</p>}
+      {isPending && <XeriothLoader inline />}
       {error && <p className="error-box">{error.message}</p>}
       {invites?.length === 0 && <p className="muted">Nessun invito attivo.</p>}
       <ul className={styles.list}>
