@@ -145,7 +145,7 @@ function ReasonForm({
         <button type="button" className="btn btn--ghost" onClick={() => void guard.cancel(onCancel)}>
           Annulla
         </button>
-        <button type="submit" className="btn btn--primary">
+        <button type="submit" className="btn btn--save">
           Salva
         </button>
       </div>

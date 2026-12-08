@@ -64,7 +64,7 @@ function CampaignDetails({ campaign }: { campaign: Membership['campaign'] }) {
       </label>
       {update.error && <p className="error-box">{update.error.message}</p>}
       <div className={styles.actions}>
-        <button className="btn btn--primary" type="submit" disabled={!changed || name.trim() === '' || update.isPending}>
+        <button className="btn btn--save" type="submit" disabled={!changed || name.trim() === '' || update.isPending}>
           Salva
         </button>
       </div>

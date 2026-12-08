@@ -213,7 +213,7 @@ function PowerForm({
         <button type="button" className="btn btn--ghost" onClick={() => void guard.cancel(onDone)}>
           Annulla
         </button>
-        <button className="btn btn--primary" type="submit" disabled={!name.trim() || pending}>
+        <button className="btn btn--save" type="submit" disabled={!name.trim() || pending}>
           {power ? 'Salva' : 'Aggiungi'}
         </button>
       </div>

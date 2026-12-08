@@ -167,7 +167,7 @@ function JournalForm({
         <button type="button" className="btn btn--ghost" onClick={() => void guard.cancel(onDone)}>
           Annulla
         </button>
-        <button className="btn btn--primary" type="submit" disabled={save.isPending || (!title.trim() && !body.trim())}>
+        <button className="btn btn--save" type="submit" disabled={save.isPending || (!title.trim() && !body.trim())}>
           {entry ? 'Salva' : 'Aggiungi'}
         </button>
       </div>

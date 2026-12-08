@@ -40,7 +40,7 @@ export function NewCampaignPage() {
         </label>
         {create.error && <p className="error-box">{create.error.message}</p>}
         <div className={styles.actions}>
-          <button className="btn btn--primary" type="submit" disabled={create.isPending || name.trim() === ''}>
+          <button className="btn btn--save" type="submit" disabled={create.isPending || name.trim() === ''}>
             Crea campagna
           </button>
         </div>

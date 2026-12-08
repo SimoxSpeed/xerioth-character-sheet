@@ -90,7 +90,7 @@ export function NewCharacterPage() {
           </Link>
         )}
         {isLast ? (
-          <button type="button" className="btn btn--primary" onClick={submit} disabled={create.isPending || !complete.every(Boolean)}>
+          <button type="button" className="btn btn--save" onClick={submit} disabled={create.isPending || !complete.every(Boolean)}>
             {create.isPending ? 'Creazione…' : 'Crea personaggio'}
           </button>
         ) : (

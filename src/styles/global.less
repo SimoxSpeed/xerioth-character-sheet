@@ -203,8 +203,12 @@ a {
     transform: translateY(1px);
   }
 
+  // Spento: perde colore e sfondo
   &:disabled {
-    opacity: 0.5;
+    border-color: var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    opacity: 0.7;
     cursor: not-allowed;
   }
 
@@ -222,6 +226,19 @@ a {
     }
   }
 
+  // Salvataggio (Salva, Aggiungi e Crea che salvano un modulo): pieno nel colore d'accento;
+  // al passaggio l'accento più intenso
+  &--save {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+
+    &:hover:not(:disabled) {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+    }
+  }
+
   &--ghost {
     background: transparent;
     border-color: transparent;
@@ -229,6 +246,10 @@ a {
     &:hover:not(:disabled) {
       background: var(--surface-2);
       border-color: var(--border);
+    }
+
+    &:disabled {
+      border-color: transparent;
     }
   }
 

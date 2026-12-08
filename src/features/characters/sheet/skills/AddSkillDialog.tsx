@@ -260,7 +260,7 @@ function SkillForm({
       </label>
       {visibleError(mutation.error) && <p className="error-box">Errore: {mutation.error?.message}</p>}
       <div className={styles.customActions}>
-        <button className="btn btn--primary" type="submit" disabled={!name.trim() || mutation.isPending}>
+        <button className="btn btn--save" type="submit" disabled={!name.trim() || mutation.isPending}>
           {skill ? 'Salva' : 'Aggiungi'}
         </button>
       </div>

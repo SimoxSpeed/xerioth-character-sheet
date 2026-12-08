@@ -192,7 +192,7 @@ export function SettingsPage() {
               <button type="button" className="btn" disabled={saving} onClick={leave}>
                 <BackIcon aria-hidden /> Indietro
               </button>
-              <button type="button" className="btn btn--primary" disabled={!dirty || saving} onClick={onSaveAndExit}>
+              <button type="button" className="btn btn--save" disabled={!dirty || saving} onClick={onSaveAndExit}>
                 {saving ? 'Salvataggio…' : 'Salva ed esci'}
               </button>
             </span>
