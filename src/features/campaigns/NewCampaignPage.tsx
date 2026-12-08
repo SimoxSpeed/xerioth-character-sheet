@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BackIcon } from '../../components/icons'
+import { useChanged, useUnsavedChanges } from '../../components/unsavedChanges'
 import { useCreateCampaign } from './api'
 import styles from './NewCampaignPage.module.less'
 
@@ -10,10 +11,12 @@ export function NewCampaignPage() {
   const create = useCreateCampaign()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const guard = useUnsavedChanges(useChanged({ name, description }))
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const id = await create.mutateAsync({ name: name.trim(), description: description.trim() })
+    guard.release()
     navigate(`/campagne/${id}/master`)
   }
 

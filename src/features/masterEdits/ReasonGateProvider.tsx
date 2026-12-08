@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Dialog } from '../../components/Dialog'
 import { ForwardIcon } from '../../components/icons'
+import { useUnsavedChanges, type DiscardTexts } from '../../components/unsavedChanges'
 import { openEdits, useMasterEdits } from './api'
 import { EditCancelled, ReasonGateContext, type EditPreview, type ReasonGate } from './gate'
 import styles from './ReasonGateProvider.module.less'
@@ -83,6 +84,8 @@ export function ReasonGateProvider({
   )
 }
 
+const DISCARD_EDIT: DiscardTexts = { title: 'Scartare la modifica?', keep: 'Torna alla motivazione' }
+
 function ReasonForm({
   prefill,
   changes,
@@ -95,6 +98,8 @@ function ReasonForm({
   onCancel: () => void
 }) {
   const [reason, setReason] = useState(prefill)
+  // Annullando si perde la modifica stessa: si chiede sempre
+  const guard = useUnsavedChanges(true, DISCARD_EDIT)
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -137,7 +142,7 @@ function ReasonForm({
         }}
       />
       <div className={styles.actions}>
-        <button type="button" className="btn btn--ghost" onClick={onCancel}>
+        <button type="button" className="btn btn--ghost" onClick={() => void guard.cancel(onCancel)}>
           Annulla
         </button>
         <button type="submit" className="btn btn--primary">

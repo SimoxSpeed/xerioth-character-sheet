@@ -18,6 +18,7 @@ import {
 } from './api'
 import styles from './CampaignAdmin.module.less'
 import { XeriothLoader } from '../../components/XeriothLoader'
+import { useConfirm } from '../../components/confirm'
 
 /** Sezioni del pannello Master: dati della campagna, richieste, membri, inviti. */
 export function CampaignAdmin({ campaign }: { campaign: Membership['campaign'] }) {
@@ -79,9 +80,10 @@ function Members({ campaignId }: { campaignId: string }) {
   const { data: members, isPending, error } = useCampaignMembers(campaignId)
   const decide = useDecideJoinRequest(campaignId)
   const remove = useRemoveMember(campaignId)
+  const confirm = useConfirm()
 
-  function confirmRemove(userId: string, name: string) {
-    if (window.confirm(`Rimuovere ${name} dalla campagna? I suoi personaggi restano.`)) remove.mutate(userId)
+  async function confirmRemove(userId: string, name: string) {
+    if (await confirm({ title: `Rimuovere ${name} dalla campagna? I suoi personaggi restano.`, confirmLabel: 'Rimuovi' })) remove.mutate(userId)
   }
 
   return (
@@ -219,6 +221,7 @@ function Invites({ campaignId }: { campaignId: string }) {
 
 function InviteRow({ campaignId, invite, highlighted }: { campaignId: string; invite: CampaignInvite; highlighted: boolean }) {
   const revoke = useRevokeInvite(campaignId)
+  const confirm = useConfirm()
   const [copied, setCopied] = useState(false)
   const url = inviteUrl(invite.id)
 
@@ -228,8 +231,8 @@ function InviteRow({ campaignId, invite, highlighted }: { campaignId: string; in
     window.setTimeout(() => setCopied(false), 1500)
   }
 
-  function confirmRevoke() {
-    if (window.confirm('Revocare questo invito?')) revoke.mutate(invite.id)
+  async function confirmRevoke() {
+    if (await confirm({ title: 'Revocare questo invito?', confirmLabel: 'Revoca' })) revoke.mutate(invite.id)
   }
 
   return (

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { BackIcon, ForwardIcon } from '../../../components/icons'
+import { useChanged, useUnsavedChanges } from '../../../components/unsavedChanges'
 import { useUser } from '../../auth/AuthProvider'
 import { useMemberships } from '../../campaigns/api'
 import { useCatalog } from '../../catalog/store'
@@ -24,6 +25,8 @@ export function NewCharacterPage() {
   const [step, setStep] = useState(0)
   const [draft, setDraft] = useState<CharacterDraft>(initialDraft)
   const update = (patch: Partial<CharacterDraft>) => setDraft((d) => ({ ...d, ...patch }))
+  // Annulla, i link e "indietro" chiedono conferma se la bozza è cambiata
+  const guard = useUnsavedChanges(useChanged(draft))
 
   const complete = STEPS.map((_, i) => isStepComplete(i, draft, catalog))
   /** Un passo si raggiunge se tutti quelli prima sono completi. */
@@ -37,6 +40,7 @@ export function NewCharacterPage() {
 
   async function submit() {
     const id = await create.mutateAsync(toInput(draft, catalog, campaignId, user.id))
+    guard.release()
     navigate(`/personaggi/${id}`)
   }
 

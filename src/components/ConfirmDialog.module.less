@@ -1,0 +1,22 @@
+@import '../styles/tokens.less';
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: @space-2;
+}
+
+// Il gesto che fa perdere qualcosa: come il pulsante principale, ma rosso
+// (dentro .actions: .btn globale arriva dopo e a parità di peso vincerebbe)
+.actions .danger {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+
+  &:hover:not(:disabled) {
+    border-color: var(--danger);
+    background: var(--danger);
+    color: #fff;
+  }
+}

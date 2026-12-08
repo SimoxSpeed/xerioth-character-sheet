@@ -9,6 +9,8 @@ import {
   type CharacterSheet,
   type ItemCategoryRow,
 } from '../../api'
+import { useConfirm } from '../../../../components/confirm'
+import { useChanged, useUnsavedChanges } from '../../../../components/unsavedChanges'
 import { saved, visibleError } from '../../../masterEdits/gate'
 import formStyles from '../powers/PowerDialog.module.less'
 import { ItemIconButton } from './ItemIconButton'
@@ -21,14 +23,12 @@ interface Props {
   /** Categoria da modificare; assente = nuova. */
   category?: ItemCategoryRow
   onClose: () => void
-  /** Dopo la creazione, con l'id della nuova categoria. */
-  onCreated?: (id: string) => void
 }
 
-export function CategoryDialog({ sheet, open, category, onClose, onCreated }: Props) {
+export function CategoryDialog({ sheet, open, category, onClose }: Props) {
   return (
     <Dialog open={open} onClose={onClose} title={category ? 'Modifica categoria' : 'Nuova categoria'} width={560}>
-      <CategoryForm key={category?.id ?? 'new'} sheet={sheet} category={category} onDone={onClose} onCreated={onCreated} />
+      <CategoryForm key={category?.id ?? 'new'} sheet={sheet} category={category} onDone={onClose} />
     </Dialog>
   )
 }
@@ -39,21 +39,22 @@ function CategoryForm({
   sheet,
   category,
   onDone,
-  onCreated,
 }: {
   sheet: CharacterSheet
   category?: ItemCategoryRow
   onDone: () => void
-  onCreated?: (id: string) => void
 }) {
   const add = useAddItemCategory(sheet.id)
   const update = useUpdateItemCategory(sheet.id)
   const remove = useDeleteItemCategory(sheet.id)
+  const confirm = useConfirm()
   const [name, setName] = useState(category?.name ?? '')
   const [icon, setIcon] = useState<string>(category?.icon ?? DEFAULT_CATEGORY_ICON)
+  const guard = useUnsavedChanges(useChanged({ name, icon }))
 
   const taken = sheet.character_item_categories.some(
-    (c) => c.id !== category?.id && normalizeName(c.name) === normalizeName(name),
+    // Esclusa anche quella appena creata: entra nella scheda prima che la finestra si chiuda
+    (c) => c.id !== category?.id && c.id !== add.variables?.id && normalizeName(c.name) === normalizeName(name),
   )
   const pending = add.isPending || update.isPending || remove.isPending
   const error = visibleError(add.error ?? update.error ?? remove.error)
@@ -68,7 +69,6 @@ function CategoryForm({
     }
     const id = crypto.randomUUID()
     if (await saved(add.mutateAsync({ ...fields, id }))) {
-      onCreated?.(id)
       onDone()
     }
   }
@@ -77,9 +77,9 @@ function CategoryForm({
     if (!category) return
     const question =
       itemCount > 0
-        ? `Eliminare la categoria "${category.name}" e i suoi ${itemCount} ${itemCount === 1 ? 'oggetto' : 'oggetti'}?`
+        ? `Eliminare la categoria "${category.name}" e ${itemCount === 1 ? 'il suo oggetto' : `i suoi ${itemCount} oggetti`}?`
         : `Eliminare la categoria "${category.name}"?`
-    if (!window.confirm(question)) return
+    if (!(await confirm({ title: question, confirmLabel: 'Elimina' }))) return
     if (await saved(remove.mutateAsync(category.id))) onDone()
   }
 
@@ -107,7 +107,7 @@ function CategoryForm({
           </button>
         )}
         <span className={styles.spacer} />
-        <button type="button" className="btn btn--ghost" onClick={onDone}>
+        <button type="button" className="btn btn--ghost" onClick={() => void guard.cancel(onDone)}>
           Annulla
         </button>
         <button className="btn btn--primary" type="submit" disabled={!name.trim() || taken || pending}>

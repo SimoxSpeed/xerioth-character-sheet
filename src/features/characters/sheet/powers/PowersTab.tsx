@@ -46,6 +46,7 @@ import { useSheetRow } from '../useSheetRow'
 import { SortMenuButton, type SortChoice } from '../SortMenuButton'
 import { ThreadDot } from '../ThreadDot'
 import { EditMark } from '../EditMark'
+import { useConfirm } from '../../../../components/confirm'
 import { PowerDialog } from './PowerDialog'
 import styles from './PowersTab.module.less'
 
@@ -195,6 +196,7 @@ interface CardProps {
 function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
   const update = useUpdatePower(sheet.id)
   const remove = useDeletePower(sheet.id)
+  const confirm = useConfirm()
 
   const { baseCost, quickCost, quickTime, cost, time } = castValues(power, section, quickPct)
   const shownCost = cost || '—'
@@ -238,8 +240,8 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
   const duration = power.duration.trim()
   const sameRangeArea = range !== '' && range === area
 
-  function confirmDelete() {
-    if (window.confirm(`Eliminare "${power.name}"?`)) remove.mutate(power.id)
+  async function confirmDelete() {
+    if (await confirm({ title: `Eliminare "${power.name}"?`, confirmLabel: 'Elimina' })) remove.mutate(power.id)
   }
 
   const menuItems: ActionMenuItem[] = [

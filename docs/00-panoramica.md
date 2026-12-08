@@ -40,7 +40,7 @@ Sostituire le schede personaggio su Google Sheets del gioco di ruolo **Xerioth**
 |---|---|---|
 | Build | Vite | |
 | Linguaggio | TypeScript | tipi generati dal database |
-| Routing | React Router | |
+| Routing | React Router | `createBrowserRouter`: serve a `useBlocker` per la conferma prima di lasciare un modulo non salvato |
 | Dati dal server | TanStack Query | cache, aggiornamenti immediati (es. +/− PF) |
 | Backend | `@supabase/supabase-js` | |
 | Stile | **LESS** | variabili per tema scuro/chiaro, CSS Modules per componente |

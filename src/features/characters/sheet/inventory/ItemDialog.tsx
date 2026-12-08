@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Checkbox } from '../../../../components/Checkbox'
 import { Dialog } from '../../../../components/Dialog'
 import { CHARGES_CONTROL_WIDTH, QUANTITY_CONTROL_WIDTH, QuantityControl } from '../../../../components/QuantityControl'
@@ -27,9 +27,10 @@ import {
 } from '../../../../game/data/items'
 import { guessItemType, suggestedEquippable } from '../../../../game/rules'
 import { useSettings } from '../../../settings/store'
-import { useAddItem, useUpdateItem, type CharacterSheet, type ItemRow } from '../../api'
+import { useAddItem, useAddItemCategory, useUpdateItem, type CharacterSheet, type ItemRow } from '../../api'
+import { useChanged, useUnsavedChanges } from '../../../../components/unsavedChanges'
 import { saved, visibleError } from '../../../masterEdits/gate'
-import { CategoryDialog } from './CategoryDialog'
+import { NewCategoryField, newCategoryDraft, type NewCategoryDraft } from './NewCategoryField'
 import { ItemIconButton } from './ItemIconButton'
 import { Property, PropertyList, TitleField } from './PropertyList'
 import { skillDisplayName, typeKind } from '../sheetHelpers'
@@ -66,6 +67,8 @@ type Category = ItemCategoryChoice
 // Chiavi della select della categoria: "section:<gruppo>" o "category:<id>"
 const SECTION_PREFIX = 'section:'
 const CATEGORY_PREFIX = 'category:'
+const normalizeName = (s: string) => s.trim().toLowerCase()
+
 const categoryKey = (c: Category | null) =>
   c === null ? null : 'section' in c ? `${SECTION_PREFIX}${c.section}` : `${CATEGORY_PREFIX}${c.categoryId}`
 const categoryFromKey = (key: string): Category | null =>
@@ -139,10 +142,44 @@ function ItemForm({
   const [value, setValue] = useState(item?.value ?? '')
   const [description, setDescription] = useState(item?.description ?? '')
   const [notes, setNotes] = useState(item?.notes ?? '')
-  const [categoryDialog, setCategoryDialog] = useState(false)
+  // Nuova categoria scritta al posto del campo Categoria: si crea solo salvando l'oggetto.
+  // Chiusa con la ✕, torna la categoria di prima e il focus va sul campo.
+  const addCategory = useAddItemCategory(sheet.id)
+  const [newCategory, setNewCategory] = useState<NewCategoryDraft | null>(null)
+  const categoryBeforeNew = useRef<Category | null>(null)
+  const categoryFieldRef = useRef<HTMLDivElement>(null)
+  const wasNewCategory = useRef(false)
+  useEffect(() => {
+    const open = newCategory !== null
+    if (wasNewCategory.current && !open) categoryFieldRef.current?.querySelector<HTMLElement>('button')?.focus()
+    wasNewCategory.current = open
+  }, [newCategory])
+  const newCategoryTaken =
+    newCategory !== null &&
+    categories.some((c) => c.id !== newCategory.id && normalizeName(c.name) === normalizeName(newCategory.name))
+  const newCategoryInvalid = newCategory !== null && (newCategory.name.trim() === '' || newCategoryTaken)
 
-  const pending = add.isPending || update.isPending
-  const error = visibleError(add.error ?? update.error)
+  const changed = useChanged({
+    name,
+    type,
+    // la categoria nuova ha un id a caso: conta solo che ci sia, con nome e icona
+    category: newCategory ? null : category,
+    newCategory: newCategory && { name: newCategory.name, icon: newCategory.icon },
+    icon,
+    equippable,
+    equipped,
+    roll,
+    quantity,
+    remaining,
+    total,
+    value,
+    description,
+    notes,
+  })
+  const guard = useUnsavedChanges(changed)
+
+  const pending = add.isPending || update.isPending || addCategory.isPending
+  const error = visibleError(addCategory.error ?? add.error ?? update.error)
   const kind = typeKind(type)
   const grouping =
     category === null
@@ -228,9 +265,29 @@ function ItemForm({
     suggest(type, next)
   }
 
+  function startNewCategory() {
+    const draft = newCategoryDraft()
+    categoryBeforeNew.current = category
+    setNewCategory(draft)
+    pickCategory({ categoryId: draft.id })
+  }
+
+  function cancelNewCategory() {
+    setNewCategory(null)
+    setCategory(categoryBeforeNew.current)
+    suggest(type, categoryBeforeNew.current)
+  }
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    if (!type || !grouping || equippable === null) return
+    if (!type || !grouping || equippable === null || newCategoryInvalid) return
+    // Prima la categoria nuova (se un salvataggio precedente non l'ha già creata), poi l'oggetto
+    if (newCategory && !categories.some((c) => c.id === newCategory.id)) {
+      const created = await saved(
+        addCategory.mutateAsync({ id: newCategory.id, name: newCategory.name.trim(), icon: newCategory.icon }),
+      )
+      if (!created) return
+    }
     const fields = {
       item_type: type,
       section: grouping.section,
@@ -255,13 +312,6 @@ function ItemForm({
 
   return (
     <>
-      {/* Fuori dal form: il submit della categoria non deve salvare anche l'oggetto */}
-      <CategoryDialog
-        sheet={sheet}
-        open={categoryDialog}
-        onClose={() => setCategoryDialog(false)}
-        onCreated={(id) => pickCategory({ categoryId: id })}
-      />
       <form className={formStyles.form} onSubmit={onSubmit}>
         {/* Testa: il nome come titolo, "In uso" a destra (solo in modifica, se la categoria equipaggia) */}
         <TitleField value={name} onChange={onNameChange} placeholder="Nome dell'oggetto" label="Nome">
@@ -290,14 +340,25 @@ function ItemForm({
           </Property>
 
           <Property icon={ItemCategoryIcon} label="Categoria">
-            <SearchSelect
-              label="Categoria"
-              placeholder="Scegli la categoria…"
-              value={categoryKey(category)}
-              onChange={(key) => pickCategory(categoryFromKey(key))}
-              groups={categoryGroups}
-              action={{ label: 'Nuova categoria', icon: AddIcon, onSelect: () => setCategoryDialog(true) }}
-            />
+            {newCategory ? (
+              <NewCategoryField
+                value={newCategory}
+                onChange={setNewCategory}
+                taken={newCategoryTaken}
+                onCancel={cancelNewCategory}
+              />
+            ) : (
+              <div ref={categoryFieldRef} className={styles.contents}>
+                <SearchSelect
+                  label="Categoria"
+                  placeholder="Scegli la categoria…"
+                  value={categoryKey(category)}
+                  onChange={(key) => pickCategory(categoryFromKey(key))}
+                  groups={categoryGroups}
+                  action={{ label: 'Nuova categoria', icon: AddIcon, onSelect: startNewCategory }}
+                />
+              </div>
+            )}
           </Property>
 
           {/* Obbligatorio: senza proposta (es. Oggetto magico in Varie) si sceglie prima di salvare */}
@@ -425,10 +486,10 @@ function ItemForm({
         {error && <p className="error-box">Errore: {error.message}</p>}
 
         <div className={formStyles.actions}>
-          <button type="button" className="btn btn--ghost" onClick={onDone}>
+          <button type="button" className="btn btn--ghost" onClick={() => void guard.cancel(onDone)}>
             Annulla
           </button>
-          <button className="btn btn--primary" type="submit" disabled={!name.trim() || !type || !grouping || equippable === null || pending}>
+          <button className="btn btn--primary" type="submit" disabled={!name.trim() || !type || !grouping || equippable === null || newCategoryInvalid || pending}>
             {item ? 'Salva' : 'Aggiungi'}
           </button>
         </div>

@@ -8,6 +8,7 @@ import {
   type JournalEntry,
   type JournalKind,
 } from '../../../journal/api'
+import { useChanged, useUnsavedChanges } from '../../../../components/unsavedChanges'
 import styles from '../powers/PowerDialog.module.less'
 
 interface Props {
@@ -58,6 +59,7 @@ function JournalForm({
   const [tags, setTags] = useState(entry?.tags.join(', ') ?? '')
   const [visibility, setVisibility] = useState(entry?.visibility ?? 'master')
   const [done, setDone] = useState(entry?.done ?? false)
+  const guard = useUnsavedChanges(useChanged({ kind, chapter, title, addressedTo, body, tags, visibility, done }))
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -162,7 +164,7 @@ function JournalForm({
       {save.error && <p className="error-box">Errore: {save.error.message}</p>}
 
       <div className={styles.actions}>
-        <button type="button" className="btn btn--ghost" onClick={onDone}>
+        <button type="button" className="btn btn--ghost" onClick={() => void guard.cancel(onDone)}>
           Annulla
         </button>
         <button className="btn btn--primary" type="submit" disabled={save.isPending || (!title.trim() && !body.trim())}>

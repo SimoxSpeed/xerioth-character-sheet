@@ -18,6 +18,7 @@ import { latestThreadFor, useCharacterThreads, useCreateThread } from '../../../
 import { AskMasterButton } from '../../../threads/AskMasterButton'
 import { StatusBadge, ThreadConversation } from '../../../threads/ThreadConversation'
 import type { CharacterSheet } from '../../api'
+import { useConfirm } from '../../../../components/confirm'
 import { JournalDialog } from './JournalDialog'
 import styles from './JournalTab.module.less'
 
@@ -150,13 +151,14 @@ function JournalCard({
 }) {
   const save = useSaveJournalEntry(sheet.id)
   const remove = useDeleteJournalEntry(sheet.id)
+  const confirm = useConfirm()
   const [expanded, setExpanded] = useState(false)
   const info = JOURNAL_KINDS[entry.kind]
   const KindIcon = info.icon
   const isLong = entry.body.length > 600
 
-  function confirmDelete() {
-    if (window.confirm(`Eliminare la voce "${entry.title || info.label}"?`)) remove.mutate(entry.id)
+  async function confirmDelete() {
+    if (await confirm({ title: `Eliminare la voce "${entry.title || info.label}"?`, confirmLabel: 'Elimina' })) remove.mutate(entry.id)
   }
 
   return (

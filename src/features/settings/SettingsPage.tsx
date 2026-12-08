@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { QUANTITY_CONTROL_WIDTH, QuantityControl } from '../../components/QuantityControl'
+import { useUnsavedChanges } from '../../components/unsavedChanges'
 import {
   ATTRIBUTE_ICON_CREDITS,
   ATTRIBUTE_ICONS,
@@ -50,6 +51,8 @@ export function SettingsPage() {
   const [saving, setSaving] = useState(false)
   const update = (patch: Partial<Settings>) => setSettings((current) => ({ ...current, ...patch }))
   const dirty = !sameSettings(settings, saved)
+  // Indietro, i link e "indietro" del browser chiedono conferma se qualcosa è cambiato
+  const guard = useUnsavedChanges(dirty)
 
   useLayoutEffect(() => applySettings(settings), [settings])
 
@@ -65,15 +68,11 @@ export function SettingsPage() {
   // Aperta direttamente (nessuna pagina precedente): si va alla home
   const leave = () => (location.key === 'default' ? void navigate('/') : void navigate(-1))
 
-  function goBack() {
-    if (dirty && !window.confirm('Uscire senza salvare le modifiche?')) return
-    leave()
-  }
-
   async function onSaveAndExit() {
     setSaving(true)
     if (await save(settings)) {
       savedRef.current = settings
+      guard.release()
       leave()
     } else setSaving(false)
   }
@@ -190,7 +189,7 @@ export function SettingsPage() {
               <UndoIcon aria-hidden /> Ripristina
             </button>
             <span className={styles.footerActions}>
-              <button type="button" className="btn" disabled={saving} onClick={goBack}>
+              <button type="button" className="btn" disabled={saving} onClick={leave}>
                 <BackIcon aria-hidden /> Indietro
               </button>
               <button type="button" className="btn btn--primary" disabled={!dirty || saving} onClick={onSaveAndExit}>

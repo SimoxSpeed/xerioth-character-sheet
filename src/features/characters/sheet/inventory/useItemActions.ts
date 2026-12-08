@@ -1,3 +1,4 @@
+import { useConfirm } from '../../../../components/confirm'
 import { useToast } from '../../../../components/Toast'
 import {
   AskIcon,
@@ -39,6 +40,7 @@ export interface PrimaryAction {
 export function useItemActions(sheet: CharacterSheet, item: ItemRow) {
   const update = useUpdateItem(sheet.id)
   const remove = useDeleteItem(sheet.id)
+  const confirm = useConfirm()
   const toast = useToast()
 
   const charged = hasCharges(item)
@@ -77,8 +79,8 @@ export function useItemActions(sheet: CharacterSheet, item: ItemRow) {
     toast({ message: `${item.name}: ricaricato`, undo: () => update.mutate({ id: item.id, patch: before }) })
   }
 
-  function confirmDelete() {
-    if (window.confirm(`Rimuovere "${item.name}"?`)) remove.mutate(item.id)
+  async function confirmDelete() {
+    if (await confirm({ title: `Rimuovere "${item.name}"?`, confirmLabel: 'Rimuovi' })) remove.mutate(item.id)
   }
 
   const equipLabel = item.equipped ? 'Disequipaggia' : 'Equipaggia'

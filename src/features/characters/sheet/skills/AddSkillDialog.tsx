@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { ATTRIBUTES, ATTRIBUTE_KEYS, type AttributeKey } from '../../../../game/data/attributes'
 import type { SkillDefinition } from '../../../../game/catalog'
 import { useCatalog } from '../../../catalog/store'
@@ -14,6 +14,7 @@ import {
   type SkillPatch,
   type SkillRow,
 } from '../../api'
+import { useChanged, useUnsavedChanges } from '../../../../components/unsavedChanges'
 import { saved, visibleError } from '../../../masterEdits/gate'
 import styles from './AddSkillDialog.module.less'
 import { CheckIcon, CloseIcon, InfoIcon } from '../../../../components/icons'
@@ -51,13 +52,23 @@ export function AddSkillDialog({ sheet, open, onClose, attribute }: Props) {
           Personalizzata
         </button>
       </div>
-      {mode === 'catalog' ? (
-        <CatalogPicker sheet={sheet} attribute={attribute} />
-      ) : (
+      {mode === 'catalog' && <CatalogPicker sheet={sheet} attribute={attribute} />}
+      <CustomTab visible={mode === 'custom'}>
         <SkillForm sheet={sheet} attribute={attribute} onDone={onClose} />
-      )}
+      </CustomTab>
     </Dialog>
   )
+}
+
+/**
+ * La personalizzata si crea alla prima visita e poi resta, solo nascosta:
+ * passando a "Dal catalogo" quello che si è scritto non si perde.
+ */
+function CustomTab({ visible, children }: { visible: boolean; children: ReactNode }) {
+  const [visited, setVisited] = useState(visible)
+  if (visible && !visited) setVisited(true)
+  if (!visited) return null
+  return <div hidden={!visible}>{children}</div>
 }
 
 function CatalogPicker({ sheet, attribute }: { sheet: CharacterSheet; attribute?: AttributeKey }) {
@@ -186,6 +197,8 @@ function SkillForm({
   const [level, setLevel] = useState('0')
   const [description, setDescription] = useState(skill?.description ?? '')
   const mutation = skill ? update : add
+  // ✕, Esc e clic fuori chiedono conferma se qualcosa è cambiato
+  useUnsavedChanges(useChanged({ name, attribute, level, description }))
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()

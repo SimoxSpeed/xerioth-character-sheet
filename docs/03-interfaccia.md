@@ -22,11 +22,19 @@ Lingua: italiano. Pensata per il **tavolo da gioco**: portatile e telefono hanno
 
 **Caricamenti**: ogni attesa mostra il **loader**, mai una scritta: la "X" di Xerioth (carattere del titolo, oro) e sotto la barra degli avanzamenti con un tratto che scorre avanti e indietro (fermo al centro col movimento ridotto). Compare subito. Quando si aspetta una pagina intera (avvio dell'app, accesso, home con campagne e personaggi, scheda, invito, pannello Master) sta al **centro dello schermo visibile**, su telefono come su desktop; quando si aspetta una sola card (sezioni del pannello Master, membri e inviti della campagna, tiri) sta al centro della card. Tutti i loader scorrono allo stesso passo: due insieme coincidono.
 
+**Conferme**: sempre nella finestra dell'app (`useConfirm`, `src/components/confirm.ts`), mai `window.confirm`. Titolo = la domanda; a destra il pulsante che lascia le cose come sono (con il focus) e quello rosso del gesto. Esc, ✕ e clic fuori valgono come il primo.
+- **Eliminazioni** (oggetto, categoria, capacità, potere, voce di diario, membro della campagna, invito): la domanda di sempre ("Rimuovere "Spada"?") · Annulla / **Elimina**, **Rimuovi** o **Revoca**.
+- **Modifiche non salvate**: "Scartare le modifiche?" · Torna a modificare / **Scarta**. Solo se qualcosa è cambiato da quando il modulo si è aperto. Vale per le finestre Oggetto, Categoria, Potere, Voce di diario e Capacità personalizzata, nuova o in modifica (Annulla, ✕, Esc, clic fuori; la personalizzata resta scritta anche passando a "Dal catalogo") e per le pagine Nuovo personaggio, Nuova campagna e Impostazioni.
+- **Motivazione del Master**: annullarla fa perdere la modifica, quindi chiede sempre "Scartare la modifica?" · Torna alla motivazione / **Scarta**.
+- **Lasciare la pagina** con un modulo non salvato aperto (link dell'app, "indietro" del browser): stessa conferma; **Scarta** fa la navigazione richiesta. Le linguette della scheda non chiedono niente (non cambiano pagina).
+- **Ricaricare o chiudere la scheda del browser** con un modulo non salvato aperto: l'avviso del browser, l'unico possibile lì.
+- Non chiedono conferma: le domande al Master, i campi "quanto" (PF, contatori, avanzamento) e i numeri in linea.
+
 ---
 
 ## Creazione personaggio
 
-Tre passi, con i testi del manuale che compaiono **quando si seleziona** qualcosa. In alto i passi numerati (**1 Chi sei · 2 Classe · 3 Caratteristiche**), cliccabili per tornare indietro. In fondo **Indietro / Avanti**; all'ultimo passo **Crea personaggio**. **Avanti** si attiva quando il passo è completo. Le scelte restano tornando indietro.
+Tre passi, con i testi del manuale che compaiono **quando si seleziona** qualcosa. In alto i passi numerati (**1 Chi sei · 2 Classe · 3 Caratteristiche**), cliccabili per tornare indietro. In fondo **Indietro / Avanti**; all'ultimo passo **Crea personaggio**. **Avanti** si attiva quando il passo è completo. Le scelte restano tornando indietro. **Annulla** (al primo passo), "Torna ai personaggi" e gli altri modi di lasciare la pagina chiedono conferma se la bozza è cambiata, a ogni passo (vedi "Conferme").
 
 Le scelte sono **riquadri** (non menù a tendina) con nome e motto; quello selezionato si evidenzia e il suo testo si apre in un **pannello di dettaglio**: a destra su schermo largo, sotto il riquadro su telefono. Nessun testo di aiuto oltre a quello del manuale.
 
@@ -310,14 +318,14 @@ Le altre armi (ascia, lancia, balestra…), ognuna legata alla sua capacità, si
   - Appena l'utente sceglie un tipo a mano, il nome non lo cambia più; appena sceglie una categoria a mano, il tipo non la cambia più. In modifica né l'uno né l'altro: tipo e categoria restano quelli salvati finché non li si cambia.
 - **Aggiungi dal gruppo**: la categoria è già quella del gruppo da cui si aggiunge (Rune → Rune), e il tipo non la cambia.
 - **Se il nome non trova niente**, il tipo resta vuoto e **Aggiungi** resta disabilitato finché non se ne sceglie uno.
-- **Nuova categoria** ha lo stesso stile della finestra dell'oggetto: il **nome** come titolo, poi la proprietà **Icona** (il pulsante con l'icona apre la stessa scelta del Tipo, senza "Icona predefinita"; accanto, il nome italiano dell'icona). Appena salvata diventa la categoria dell'oggetto.
+- **Nuova categoria** non apre un'altra finestra: il campo Categoria diventa, al suo posto, il campo della categoria nuova, con lo stesso aspetto del campo Tipo (a sinistra il pulsante con l'icona, che apre la stessa scelta del Tipo senza "Icona predefinita"; a destra il nome), poi la ✕ tonda (anche Esc), che senza chiedere conferma torna al campo Categoria con la categoria di prima. La categoria non si crea subito: si crea insieme all'oggetto, con **Aggiungi** o **Salva**. Un nome vuoto o già usato (segnalato sotto) tiene spento il salvataggio. Chiudere la finestra dopo aver scritto la categoria chiede conferma come ogni altra modifica.
 - **IconPicker** (elenco in `src/game/data/items.ts`, `ITEM_ICON_GROUPS`), lo stesso per oggetti e categorie:
   - 114 icone a tema fantasy, divise in gruppi: Armi e attrezzi, Gioielli, Pozioni e rimedi, Cibo e bevande, Magia e mistero, Elementi e cielo, Scritti, Viaggio, Contenitori e tesori, Natura e creature, Altro;
   - ogni icona ha un **nome italiano** ("Incudine", "Lapide"), che compare al passaggio del mouse;
   - sopra la griglia, **Cerca icona…** è discreta (solo la lente e una linea sotto, d'accento al fuoco) e filtra per nome italiano o inglese, senza maiuscole né accenti; i gruppi senza risultati spariscono, e se non resta niente compare "Nessuna icona";
   - la ricerca resta ferma in alto, scorrono solo i gruppi.
 
-**Modificare una categoria personalizzata**: nell'intestazione del suo gruppo, a sinistra di **Aggiungi**, c'è **Modifica**: stessa pillola di Aggiungi ma contornata (bordo e testo d'accento, sfondo del riquadro, che si vela d'accento al passaggio), perché è l'azione secondaria. Apre la stessa finestra di Nuova categoria (nome, icona) con in più **Elimina**, che chiede conferma ("Eliminare la categoria e i suoi N oggetti?") ed elimina la categoria con tutti i suoi oggetti. I tre gruppi fissi non hanno Modifica.
+**Modificare una categoria personalizzata**: nell'intestazione del suo gruppo, a sinistra di **Aggiungi**, c'è **Modifica**: stessa pillola di Aggiungi ma contornata (bordo e testo d'accento, sfondo del riquadro, che si vela d'accento al passaggio), perché è l'azione secondaria. Apre la finestra della categoria (il nome come titolo, poi la proprietà **Icona** con il nome italiano dell'icona) con **Elimina**, che chiede conferma ("Eliminare la categoria e i suoi N oggetti?") ed elimina la categoria con tutti i suoi oggetti. I tre gruppi fissi non hanno Modifica.
 
 ### 5. Diario
 - Raggruppato per **capitolo** e filtrabile per **tipo** (preghiera, appunto, cose da fare, acquisti…).
@@ -336,7 +344,7 @@ Pagina `/impostazioni`, aperta dall'**ingranaggio** nell'intestazione, che non h
 
 In fondo alla pagina, sempre a vista (scorre solo il contenuto sopra), **Ripristina** a sinistra; **Indietro** e **Salva ed esci** a destra. Le scelte si vedono subito sulla pagina come anteprima (tema, caratteri, righe di prova), ma valgono nell'app solo dopo **Salva ed esci**. Uscendo dalla pagina senza salvare torna l'aspetto salvato.
 - **Ripristina**: rimette le scelte salvate, restando sulla pagina. Attivo solo se qualcosa è cambiato.
-- **Indietro**: torna alla pagina precedente (alla home se Impostazioni è stata aperta direttamente); se qualcosa è cambiato chiede prima "Uscire senza salvare le modifiche?".
+- **Indietro**: torna alla pagina precedente (alla home se Impostazioni è stata aperta direttamente); se qualcosa è cambiato chiede prima "Scartare le modifiche?", come i link e "indietro" del browser (vedi "Conferme").
 - **Salva ed esci**: salva e torna alla pagina precedente. Attivo solo se qualcosa è cambiato.
 
 - **Aspetto**:
@@ -430,7 +438,7 @@ Ogni tiro va nel registro della campagna, visibile al gruppo secondo le regole d
 
 Il Master modifica la scheda di un giocatore come il giocatore stesso (clic sui numeri, dettagli, finestre di modifica). In più:
 
-- **Motivazione a ogni modifica**: prima di salvare compare una piccola finestra che mostra **cosa cambia** (elemento · campo, valore prima barrato → valore dopo; "Aggiunto" / "Eliminato" per elementi interi; per l'esperienza il totale prima → dopo), poi il campo **Motivazione** (facoltativo) e i pulsanti Salva / Annulla (Ctrl+Invio salva). Vale per ogni salvataggio, compresi danni e cure ai PF, risorse, cariche e "Usa". Se nessun valore cambia davvero, la finestra non compare.
+- **Motivazione a ogni modifica**: prima di salvare compare una piccola finestra che mostra **cosa cambia** (elemento · campo, valore prima barrato → valore dopo; "Aggiunto" / "Eliminato" per elementi interi; per l'esperienza il totale prima → dopo), poi il campo **Motivazione** (facoltativo) e i pulsanti Salva / Annulla (Ctrl+Invio salva). Annullando (anche con ✕, Esc o clic fuori) la modifica non si salva: prima si chiede "Scartare la modifica?". Vale per ogni salvataggio, compresi danni e cure ai PF, risorse, cariche e "Usa". Se nessun valore cambia davvero, la finestra non compare.
 - **Modifiche ripetute**: se il Master cambia di nuovo un valore il cui segno il giocatore non ha ancora tolto, **si aggiorna la modifica già presente** (prima = valore di partenza, dopo = ultimo valore). Il campo Motivazione si apre già compilato con la motivazione precedente, da tenere o cambiare.
 - **Segno per il giocatore**: **asterisco bordeaux** grande (`--c-edit`, più chiaro nel tema scuro), come una nota a margine: attenzione, non pericolo. Fa un piccolo salto quando compare (modifica appena arrivata o scheda appena aperta), poi resta fermo.
   - Intestazione: accanto a ogni valore — PF (danni, temporanei, bonus), ogni risorsa, Follia, Fato, Oro, livello ed esperienza. Gli altri dati del personaggio (nome, razza, classi, aspetto…) hanno il segno accanto al nome.
@@ -480,7 +488,8 @@ src/
     dice/          lanciatore e registro
     compendium/    compendio
     master/        pannello Master
-  components/      componenti comuni (bottoni, input, barre, finestre, Checkbox, SearchSelect, ActionMenu)
+  components/      componenti comuni (bottoni, input, barre, finestre, Checkbox, SearchSelect, ActionMenu,
+                   conferme: ConfirmDialog e unsavedChanges)
   styles/          LESS: variabili tema, mixin, stili globali
 ```
 

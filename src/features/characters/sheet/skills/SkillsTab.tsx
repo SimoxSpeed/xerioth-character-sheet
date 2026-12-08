@@ -36,6 +36,7 @@ import { SortMenuButton, type SortChoice } from '../SortMenuButton'
 import { useSheetRow } from '../useSheetRow'
 import { ThreadDot } from '../ThreadDot'
 import { EditMark } from '../EditMark'
+import { useConfirm } from '../../../../components/confirm'
 import { AddSkillDialog, EditSkillDialog } from './AddSkillDialog'
 import styles from './SkillsTab.module.less'
 
@@ -222,6 +223,7 @@ interface ItemProps {
 function SkillItem({ sheet, skill }: ItemProps) {
   const update = useUpdateSkill(sheet.id)
   const remove = useDeleteSkill(sheet.id)
+  const confirm = useConfirm()
   const [asking, setAsking] = useState(false)
   const [editing, setEditing] = useState(false)
 
@@ -240,8 +242,8 @@ function SkillItem({ sheet, skill }: ItemProps) {
   const row = useSheetRow({ onRoll: openRoll })
   const Chevron = row.expanded ? CollapseIcon : ExpandIcon
 
-  function confirmDelete() {
-    if (window.confirm(`Rimuovere "${name}"?`)) remove.mutate(skill.id)
+  async function confirmDelete() {
+    if (await confirm({ title: `Rimuovere "${name}"?`, confirmLabel: 'Rimuovi' })) remove.mutate(skill.id)
   }
 
   const toggleMax = () => update.mutate({ id: skill.id, patch: { is_maxed: !skill.is_maxed } })

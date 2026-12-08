@@ -3,6 +3,7 @@ import { forcedSuccessDie, powerSuccessTarget, rollBonus, type PowerSection } fr
 import { Checkbox } from '../../../../components/Checkbox'
 import { Dialog } from '../../../../components/Dialog'
 import { attributeValues, useAddPower, useUpdatePower, type CharacterSheet, type PowerRow } from '../../api'
+import { useChanged, useUnsavedChanges } from '../../../../components/unsavedChanges'
 import { saved, visibleError } from '../../../masterEdits/gate'
 import styles from './PowerDialog.module.less'
 
@@ -66,6 +67,8 @@ function PowerForm({
   const [isSpecial, setIsSpecial] = useState(power?.is_special ?? false)
   const [successDie, setSuccessDie] = useState(toText(power?.success_die))
   const [description, setDescription] = useState(power?.description ?? '')
+  const changed = useChanged({ name, level, acquisition, range, area, castTime, cost, duration, grantedBy, isSpecial, successDie, description })
+  const guard = useUnsavedChanges(changed)
 
   const pending = add.isPending || update.isPending
   const error = visibleError(add.error ?? update.error)
@@ -207,7 +210,7 @@ function PowerForm({
       {error && <p className="error-box">Errore: {error.message}</p>}
 
       <div className={styles.actions}>
-        <button type="button" className="btn btn--ghost" onClick={onDone}>
+        <button type="button" className="btn btn--ghost" onClick={() => void guard.cancel(onDone)}>
           Annulla
         </button>
         <button className="btn btn--primary" type="submit" disabled={!name.trim() || pending}>
