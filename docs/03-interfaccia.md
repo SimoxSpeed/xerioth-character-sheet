@@ -114,6 +114,8 @@ La scheda è **sempre modificabile**, come una scheda di carta con la matita in 
 
 **Pulsanti**: il pulsante principale (`.btn--primary`) ha bordo e testo nel colore d'accento su sfondo tenue e si riempie solo al passaggio. Fa eccezione il **salvataggio** (`.btn--save`: Salva, Aggiungi e Crea che salvano un modulo, Salva ed esci), pieno nel colore d'accento in entrambi i temi, che al passaggio prende l'accento più intenso. Niente gradienti né ombre interne. Nelle barre delle sezioni ha la forma a pillola come gli altri controlli (filtri, Raggruppa).
 
+**Passaggio del mouse**: sfondi, bordi, comparse e piccoli movimenti cambiano con una transizione di 0,3 s, la stessa in tutta l'app (`@hover-time` in `src/styles/tokens.less`). Il colore del testo e delle icone cambia subito, senza sfumare: a metà sfumatura testo e sfondo si confonderebbero. La pressione (pulsante che scende di un pixel) resta immediata.
+
 ### Parametri vitali
 - Tocco su PF, risorsa, oro o barra del livello → finestra con il valore grande e un campo **quantità** con due pulsanti grandi: **Danno / Cura** per i PF, **Togli / Aggiungi** per il resto. Invio = pulsante di destra. Il numero grande resta modificabile direttamente.
 - PF: i danni consumano prima i temporanei; nella finestra si correggono anche danni, temporanei e bonus. I PF scritti a mano nel numero grande valgono come danno o cura della differenza (stesse regole, stesso avviso con Annulla).
@@ -253,7 +255,7 @@ Le altre armi (ascia, lancia, balestra…), ognuna legata alla sua capacità, si
 **Riga:** icona del tipo (cerchiata se equipaggiato; clic = equipaggia / disequipaggia) con la **stellina** sull'angolo (piena se a portata di mano, vuota al passaggio sulla riga; clic = metti / togli, su telefono dal menu), nome, etichetta del tipo, **quantità** e **cariche** (nello stile scelto nelle Impostazioni, vedi "Stili della quantità") e, in fondo a destra, tre posti fissi a icona: il **dado** del tiro, l'**azione principale** e il menu **"⋯"**. Un posto vuoto resta vuoto, così le icone stanno in colonna da una riga all'altra.
 - Azione principale, un'icona in un riquadro d'accento col nome al passaggio del mouse: **Usa** (mano aperta; per gli oggetti a cariche il fulmine, in blu come le cariche) se l'oggetto ce l'ha, altrimenti **Equipaggia** (scudo) / **Disequipaggia** (scudo barrato, rossiccio).
 - **Dado**: solo sugli oggetti con un tiro (vedi "Tiro dell'oggetto"), a sinistra dell'azione principale.
-- Ogni passaggio del mouse nell'inventario ha una transizione di 0,3 s. Righe alterne leggermente velate e riga sotto il mouse evidenziata, così è chiaro a quale oggetto appartengono i controlli.
+- Righe alterne leggermente velate e riga sotto il mouse evidenziata, così è chiaro a quale oggetto appartengono i controlli.
 - Righe staccate fra loro da uno spazio di 4 px; sotto ogni riga la stessa linea sottile di Capacità e Poteri (tranne l'ultima e l'oggetto aperto). Il focus da tastiera è il bordo dorato di tutta l'app, disegnato dentro la riga.
 - Su telefono: nome sopra con l'etichetta del tipo a capo sotto, quantità e azioni sotto; le cariche, se ci sono, su una riga loro. Dado, azione principale e "⋯" hanno pulsanti da 36 px con icone più grandi (22 px), come in Capacità e Poteri; "+" e ordinamento del nastro sono tondi da 28 px.
 

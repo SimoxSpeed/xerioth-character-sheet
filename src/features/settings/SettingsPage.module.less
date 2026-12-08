@@ -117,6 +117,7 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: background @hover-time;
 
   &:last-child {
     border-right: 0;
@@ -157,6 +158,9 @@
   color: var(--text);
   text-align: left;
   cursor: pointer;
+  transition:
+    border-color @hover-time,
+    background @hover-time;
 
   &:hover {
     border-color: var(--accent);
@@ -256,6 +260,7 @@
   padding: 6px @space-2;
   border-bottom: 1px dashed var(--frame-soft);
   border-radius: @radius-sm;
+  transition: background @hover-time;
 
   &:last-child {
     border-bottom: 0;

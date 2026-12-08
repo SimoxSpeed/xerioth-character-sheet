@@ -23,6 +23,11 @@
 
 .ask {
   opacity: 0.55;
+  transition:
+    opacity @hover-time,
+    background @hover-time,
+    border-color @hover-time,
+    transform 0.08s;
 
   &:hover {
     opacity: 1;

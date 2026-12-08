@@ -26,6 +26,9 @@
 @row-action-size: 30px;
 @row-action-size-mobile: 36px;
 
+// Durata dei passaggi del mouse in tutta l'app
+@hover-time: 0.3s;
+
 .card() {
   background: var(--grain), var(--surface);
   border: 1px solid var(--border);
@@ -196,8 +199,15 @@
     background-color: var(--surface);
   }
 
+  // Al passaggio cambia solo il colore sotto il velo (un gradiente non si anima): il velo è
+  // l'accento trasparente, sull'accento pieno non si vede
   :global(.btn--primary) {
     background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
+
+    &:hover:not(:disabled) {
+      background-color: var(--accent);
+      background-image: linear-gradient(var(--accent-soft), var(--accent-soft));
+    }
   }
 }
 
@@ -287,8 +297,8 @@
     border: 1px solid transparent;
     border-radius: @radius-sm;
     transition:
-      border-color 0.3s,
-      background 0.3s;
+      border-color @hover-time,
+      background @hover-time;
   }
 
   @media (hover: hover) {
@@ -307,7 +317,7 @@
   -webkit-touch-callout: none;
   touch-action: manipulation;
   transition:
-    background 0.12s,
+    background @hover-time,
     transform 0.08s;
 
   &:hover {

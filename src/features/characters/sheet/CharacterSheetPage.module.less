@@ -161,6 +161,7 @@
   letter-spacing: 0.05em;
   white-space: nowrap;
   cursor: pointer;
+  transition: background @hover-time;
 
   &:hover {
     color: var(--text);
@@ -264,15 +265,22 @@
   color: var(--ribbon-text);
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
   cursor: pointer;
-  transition: transform 0.15s;
+  transition: transform @hover-time;
 
+  // Al passaggio il cerchio cresce appena e ruota solo il dado: ruotare il cerchio non si vede
+  // e in Chrome lascia righe chiare a croce sul pulsante
   :global(.lucide) {
     width: 28px;
     height: 28px;
+    transition: transform @hover-time;
   }
 
   &:hover {
-    transform: rotate(-15deg) scale(1.06);
+    transform: scale(1.06);
+
+    :global(.lucide) {
+      transform: rotate(-15deg);
+    }
   }
 
   &:active {
@@ -431,6 +439,7 @@
   font-weight: 700;
   text-align: left;
   cursor: pointer;
+  transition: background @hover-time;
 
   :global(.lucide) {
     width: 20px;

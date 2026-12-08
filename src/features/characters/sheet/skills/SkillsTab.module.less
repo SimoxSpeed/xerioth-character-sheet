@@ -47,6 +47,7 @@ input.search {
   font-weight: 700;
   letter-spacing: 0.04em;
   cursor: pointer;
+  transition: border-color @hover-time;
 
   &:hover {
     border-color: var(--accent);
@@ -200,7 +201,7 @@ input.search {
 .item {
   border-bottom: 1px solid color-mix(in srgb, var(--frame-soft) 55%, transparent);
   border-radius: @radius-sm;
-  transition: background 0.3s;
+  transition: background @hover-time;
 
   // Come nell'inventario: la riga sotto il mouse si evidenzia, e la freccia si accende con lei
   .row-lit({
@@ -392,7 +393,7 @@ input.search {
   color: var(--text-muted);
   opacity: 0.35;
   // Stessa durata dello sfondo della riga
-  transition: opacity 0.3s;
+  transition: opacity @hover-time;
 
   // Senza mouse non c'è passaggio: un po' più visibile
   @media (hover: none) {

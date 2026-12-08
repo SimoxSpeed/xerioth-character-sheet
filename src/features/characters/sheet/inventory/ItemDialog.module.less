@@ -38,9 +38,8 @@
   color: var(--text-muted);
   cursor: pointer;
   transition:
-    color 0.2s,
-    border-color 0.2s,
-    background 0.2s;
+    border-color @hover-time,
+    background @hover-time;
 
   svg {
     width: 15px;
@@ -72,9 +71,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background 0.2s,
-    color 0.2s;
+  transition: background @hover-time;
 
   &:last-child {
     border-right: 0;

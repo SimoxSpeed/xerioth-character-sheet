@@ -1,8 +1,5 @@
 @import '../../../../styles/tokens.less';
 
-// Durata dei passaggi del mouse in tutto l'inventario
-@hover-time: 0.3s;
-
 // Ricerca e filtri restano fissi in alto: scorre solo la lista, con le etichette dei gruppi a destra
 .tab {
   flex: 1;
@@ -123,8 +120,7 @@ button.tools-close {
   cursor: pointer;
   transition:
     border-color @hover-time,
-    background @hover-time,
-    color @hover-time;
+    background @hover-time;
 
   &:hover {
     border-color: var(--accent);
@@ -193,8 +189,7 @@ button.tools-close {
   cursor: pointer;
   transition:
     border-color @hover-time,
-    background @hover-time,
-    color @hover-time;
+    background @hover-time;
 
   svg {
     width: 20px;
@@ -496,9 +491,7 @@ button.tools-close {
   border: 0;
   background: transparent;
   cursor: pointer;
-  transition:
-    opacity @hover-time,
-    color @hover-time;
+  transition: opacity @hover-time;
 
   svg {
     width: 13px;
@@ -599,8 +592,7 @@ button.tools-close {
   }
   transition:
     border-color @hover-time,
-    background @hover-time,
-    color @hover-time;
+    background @hover-time;
 
   &:hover:not(:disabled) {
     background: var(--accent);
@@ -724,7 +716,6 @@ button.tools-close {
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition: color @hover-time;
   .row-expand-square();
 
   // Sul bordo destro della riga: il focus dentro, se no .swipe lo taglia
@@ -853,11 +844,14 @@ button.tools-close {
 .group-actions :global(.btn).outlined {
   border-color: var(--accent);
   color: var(--accent-strong);
+  // Il velo è un'ombra interna sempre presente, trasparente: un gradiente di sfondo non si
+  // animerebbe, e così cambia solo il colore, non lo spessore
+  box-shadow: inset 0 0 0 999px transparent;
   transition:
-    background 0.3s,
-    color 0.3s;
+    box-shadow @hover-time,
+    transform 0.08s;
 
   &:hover:not(:disabled) {
-    background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
+    box-shadow: inset 0 0 0 999px var(--accent-soft);
   }
 }

@@ -35,9 +35,7 @@
   white-space: nowrap;
   // Come i numeri modificabili (livello, valore): cursore di testo e trattini al passaggio
   cursor: text;
-  transition:
-    border-color 0.15s,
-    color 0.15s;
+  transition: border-color @hover-time;
 
   // Si capisce che è modificabile solo avvicinandosi; trattini visibili anche sulla riga evidenziata
   &:hover,

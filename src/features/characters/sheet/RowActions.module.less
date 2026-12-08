@@ -1,7 +1,5 @@
 @import '../../../styles/tokens.less';
 
-@hover-time: 0.3s;
-
 .slot {
   flex: none;
   width: @row-action-size;
@@ -25,8 +23,7 @@
   cursor: pointer;
   transition:
     border-color @hover-time,
-    background @hover-time,
-    color @hover-time;
+    background @hover-time;
 
   &:hover,
   &[aria-expanded='true'] {

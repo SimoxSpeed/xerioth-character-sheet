@@ -48,7 +48,7 @@
 // Domanda al Master: tenue, piena al passaggio
 .ask {
   opacity: 0.35;
-  transition: opacity 0.12s;
+  transition: opacity @hover-time;
 
   @media (hover: none) {
     opacity: 0.6;
@@ -132,7 +132,7 @@
   height: 16px !important;
   color: var(--accent);
   opacity: 0;
-  transition: opacity 0.12s;
+  transition: opacity @hover-time;
 }
 
 // --- Sbloccabili ---------------------------------------------------------------
@@ -198,9 +198,8 @@
   color: var(--text-muted);
   cursor: pointer;
   transition:
-    border-color 0.3s,
-    background 0.3s,
-    color 0.3s;
+    border-color @hover-time,
+    background @hover-time;
 
   svg {
     width: 16px;
@@ -293,9 +292,7 @@
     width: 15px;
     height: 15px;
   }
-  transition:
-    background 0.3s,
-    color 0.3s;
+  transition: background @hover-time;
 
   &:hover:not(:disabled) {
     background: var(--accent);

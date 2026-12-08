@@ -37,6 +37,7 @@
   background: transparent;
   color: var(--text-soft);
   cursor: pointer;
+  transition: background @hover-time;
 
   &:first-child {
     border-right: 1px solid var(--border);
@@ -89,7 +90,10 @@
   line-height: 0;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.12s;
+  transition:
+    opacity @hover-time,
+    border-color @hover-time,
+    background @hover-time;
 
   svg {
     display: block;
@@ -160,6 +164,7 @@
   background: transparent;
   color: var(--text-soft);
   cursor: pointer;
+  transition: background @hover-time;
 
   &:first-child {
     border-bottom: 1px solid var(--border);
@@ -209,6 +214,7 @@
   cursor: ew-resize;
   touch-action: none;
   user-select: none;
+  transition: background @hover-time;
 
   svg {
     width: 16px;
@@ -344,6 +350,7 @@
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
+  transition: background @hover-time;
 
   svg {
     width: 14px;

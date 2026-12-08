@@ -387,6 +387,9 @@ svg.die-hidden {
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+  transition:
+    border-color @hover-time,
+    background @hover-time;
 
   &:hover {
     border-color: var(--accent);
@@ -441,6 +444,7 @@ svg.die-hidden {
     background: var(--surface);
     color: var(--text-soft);
     cursor: pointer;
+    transition: border-color @hover-time;
 
     &:hover:not(:disabled) {
       border-color: var(--accent);

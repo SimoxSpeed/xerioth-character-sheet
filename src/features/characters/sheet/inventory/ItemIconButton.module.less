@@ -15,8 +15,8 @@
   color: var(--accent);
   cursor: pointer;
   transition:
-    background 0.2s,
-    border-color 0.2s;
+    background @hover-time,
+    border-color @hover-time;
 
   svg {
     width: 18px;
@@ -76,9 +76,7 @@
   font-size: 14px;
   text-align: left;
   cursor: pointer;
-  transition:
-    border-color 0.2s,
-    color 0.2s;
+  transition: border-color @hover-time;
 
   &:hover {
     border-color: var(--accent);

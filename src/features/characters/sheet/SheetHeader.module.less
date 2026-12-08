@@ -172,6 +172,7 @@
   font: inherit;
   cursor: pointer;
   text-align: left;
+  transition: border-color @hover-time;
 
   &:hover {
     border-color: var(--c-xp);
@@ -250,6 +251,9 @@
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  transition:
+    border-color @hover-time,
+    background @hover-time;
 
   &:hover {
     color: var(--text);
@@ -307,9 +311,11 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+  // L'anello del passaggio c'è sempre, trasparente: si anima solo il colore, non lo spessore
+  box-shadow: 0 0 0 1px transparent;
   transition:
     transform 0.08s,
-    box-shadow 0.12s;
+    box-shadow @hover-time;
 
   &:hover {
     box-shadow: 0 0 0 1px var(--tone, var(--accent));
@@ -440,6 +446,7 @@
     background: var(--surface);
     color: var(--tone);
     cursor: pointer;
+    transition: background @hover-time;
 
     &:hover:not(:disabled) {
       background: color-mix(in srgb, var(--tone) 14%, var(--surface));
