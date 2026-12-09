@@ -230,7 +230,8 @@ const MIN_FONT = 8
 
 /**
  * Rimpicciolisce il carattere di `ref` quanto basta perché i suoi figli, affiancati, entrino nella sua larghezza.
- * Si rifà quando cambia `key` (il testo mostrato), quando cambia la larghezza e quando arrivano i caratteri web.
+ * Si rifà quando cambia `key` (il testo mostrato), quando cambia la larghezza, quando cambiano i caratteri
+ * e quando arrivano i caratteri web.
  */
 function useFitFont(ref: RefObject<HTMLElement | null>, key: string) {
   useLayoutEffect(() => {
@@ -267,8 +268,17 @@ function useFitFont(ref: RefObject<HTMLElement | null>, key: string) {
     fit(true)
     const observer = new ResizeObserver(() => fit(false))
     observer.observe(el)
-    void document.fonts.ready.then(() => fit(true))
-    return () => observer.disconnect()
+    // Caratteri scelti nelle Impostazioni: variabili CSS sulla radice (vedi applyFont)
+    const fontChange = new MutationObserver(() => fit(true))
+    fontChange.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] })
+    const refit = () => fit(true)
+    void document.fonts.ready.then(refit)
+    document.fonts.addEventListener('loadingdone', refit)
+    return () => {
+      observer.disconnect()
+      fontChange.disconnect()
+      document.fonts.removeEventListener('loadingdone', refit)
+    }
   }, [ref, key])
 }
 
