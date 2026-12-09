@@ -134,11 +134,18 @@ button.tools-close {
   color: var(--accent-contrast);
 }
 
+// Gruppi ed etichette: a destra le etichette stanno a 8px dal filetto (come il gap), non ai 16px
+// del pannello, che restano per ricerca e filtri
 .body {
   flex: 1;
   min-height: 0;
   display: flex;
   gap: @space-2;
+  margin-right: -(@space-4 - @space-2);
+
+  @media @bp-mobile {
+    margin-right: 0;
+  }
 }
 
 .list {
@@ -150,11 +157,13 @@ button.tools-close {
   gap: @space-6;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: @list-pad-top 4px 88px 0; // in alto il nastro del primo gruppo, in fondo il dado flottante
-  scrollbar-width: thin;
-  scrollbar-color: var(--frame) transparent;
+  // In alto il nastro del primo gruppo, in fondo il dado flottante. A destra, tra gruppi e barra
+  // di scorrimento, lo spazio delle altre linguette (il padding del pannello)
+  padding: @list-pad-top @space-4 88px 0;
+  .scrollbar();
 
   @media @bp-mobile {
+    padding-right: 4px;
     padding-bottom: 40px;
   }
 }

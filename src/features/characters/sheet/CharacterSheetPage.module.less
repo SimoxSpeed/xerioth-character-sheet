@@ -51,8 +51,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--frame) transparent;
+  .scrollbar();
 }
 
 .sidebar {
@@ -210,6 +209,11 @@
   min-width: 0;
   margin: 0 (-@space-4 + 4px) 4px -@space-4;
   padding: @space-4 @space-4 88px;
+
+  // La barra di scorrimento si ferma 4px sopra la borchia in basso a destra del riquadro
+  &::-webkit-scrollbar-track {
+    margin-bottom: 12px;
+  }
 
   @media @bp-mobile {
     margin: 0;

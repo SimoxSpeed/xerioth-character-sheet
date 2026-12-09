@@ -36,6 +36,76 @@
   box-shadow: var(--shadow);
 }
 
+// Barra di scorrimento senza frecce, attaccata al bordo del contenitore.
+// Firefox: solo larghezza e colore (della cornice). Chrome, Edge e Safari: disegnata con ::-webkit-scrollbar,
+// che Chrome considera solo se scrollbar-width e scrollbar-color sono auto. Il cursore è un rotolo di
+// pergamena con le punte tornite (variabili del tema, vedi .scrollbar-theme()); al passaggio più chiaro
+// e così resta anche quando lo si afferra.
+// Col mouse: sul telefono resta quella sottile del sistema.
+.scrollbar() {
+  scrollbar-width: thin;
+  scrollbar-color: var(--frame) transparent;
+
+  @supports selector(::-webkit-scrollbar) {
+    @media (hover: hover) and (pointer: fine) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+
+      &::-webkit-scrollbar {
+        width: @scrollbar-width;
+        height: @scrollbar-width;
+      }
+
+      &::-webkit-scrollbar-track,
+      &::-webkit-scrollbar-corner {
+        background: transparent;
+      }
+
+      // Mai più corto delle due punte con un po' di rotolo in mezzo
+      &::-webkit-scrollbar-thumb {
+        min-height: 2 * @scrollbar-tip + 8px;
+        background: var(--scrollbar-thumb);
+      }
+
+      &::-webkit-scrollbar-thumb:hover,
+      &::-webkit-scrollbar-thumb:active {
+        background: var(--scrollbar-thumb-hover);
+      }
+    }
+  }
+}
+
+@scrollbar-width: 10px;
+@scrollbar-tip: 15px;
+
+// Il cursore della barra di scorrimento, piatto: rotolo di pergamena tra due punte tornite di legno
+// (disco, anello, bulbo e pallina), ognuno in tre toni a bordi netti: base, riflesso a sinistra, ombra a destra.
+// Dai colori del tema (legno = cornice, pergamena) imposta --scrollbar-thumb e, più chiaro, --scrollbar-thumb-hover.
+.scrollbar-theme(@wood; @paper) {
+  .scrollbar-thumb(--scrollbar-thumb; @wood; @paper);
+  .scrollbar-thumb(--scrollbar-thumb-hover; mix(#fff, @wood, 28%); mix(#fff, @paper, 28%));
+}
+
+.scrollbar-thumb(@prop; @wood; @paper) {
+  @w-lo: mix(#000, @wood, 28%);
+  @w-hi: mix(#fff, @wood, 30%);
+  @p-lo: mix(#000, @paper, 28%);
+  @p-hi: mix(#fff, @paper, 30%);
+  // Punta in alto (10 × 15, la pallina in cima); in basso la stessa capovolta
+  @bands: "<linearGradient id='w' x1='0' x2='1'><stop offset='0' stop-color='@{wood}'/><stop offset='.2' stop-color='@{wood}'/><stop offset='.2' stop-color='@{w-hi}'/><stop offset='.42' stop-color='@{w-hi}'/><stop offset='.42' stop-color='@{wood}'/><stop offset='.78' stop-color='@{wood}'/><stop offset='.78' stop-color='@{w-lo}'/><stop offset='1' stop-color='@{w-lo}'/></linearGradient>";
+  @tip: "<circle cx='5' cy='1.6' r='1.4' fill='url(#w)'/><rect x='4.2' y='2.8' width='1.6' height='1' fill='url(#w)'/><ellipse cx='5' cy='6.1' rx='3.4' ry='2.5' fill='url(#w)'/><rect x='2.6' y='8.8' width='4.8' height='1.3' rx='.65' fill='url(#w)'/><rect x='4' y='10' width='2' height='1.2' fill='url(#w)'/><rect x='.3' y='11.1' width='9.4' height='2.8' rx='1.4' fill='url(#w)'/>";
+  @svg: "<svg xmlns='http://www.w3.org/2000/svg' width='10' height='15' viewBox='0 0 10 15'><defs>@{bands}</defs>";
+  @top: escape("@{svg}@{tip}</svg>");
+  @bottom: escape("@{svg}<g transform='translate(0 15) scale(1 -1)'>@{tip}</g></svg>");
+  // Il rotolo: tra le punte, più stretto del disco, con il bordo del foglio che gira
+  @roll: center / 8px calc(100% - 2 * (@scrollbar-tip - 1px)) no-repeat;
+  @{prop}:
+    url("data:image/svg+xml,@{top}") top / @scrollbar-width @scrollbar-tip no-repeat,
+    url("data:image/svg+xml,@{bottom}") bottom / @scrollbar-width @scrollbar-tip no-repeat,
+    linear-gradient(to right, transparent 70%, @p-lo 70% 80%, transparent 80%) @roll,
+    linear-gradient(to right, @paper 0 20%, @p-hi 20% 42%, @paper 42% 78%, @p-lo 78%) @roll;
+}
+
 .label-caps() {
   font-size: 11px;
   font-weight: 600;
@@ -101,6 +171,10 @@
   flex-direction: column;
   padding: 0 @space-2 @space-2;
   border-top: 0;
+  // Senza ombra esterna: intorno ai gruppi lo sfondo resta uniforme
+  box-shadow:
+    inset 0 0 0 3px transparent,
+    inset 0 0 0 4px var(--frame-soft);
 }
 
 // @cover: quanto sopra la cima va coperto con lo sfondo, almeno il padding in alto del contenitore
