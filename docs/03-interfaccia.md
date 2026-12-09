@@ -172,6 +172,7 @@ Destrezza                             LIV
 
 ### 3. Poteri (Miracoli / Incantesimi / Poteri mentali)
 - Una linguetta sola; con più tipi di potere si sceglie il tipo in cima. Due classi dello stesso tipo condividono la sezione.
+- La scelta del tipo e la **barra** (ricerca, ordinamento, Lancio Rapido, Aggiungi) restano sempre in vista in alto, come nell'Inventario: scorre solo l'elenco sotto.
 - Ogni potere è una **riga** (stessa gerarchia delle capacità): nome intero in evidenza (badge "Speciale" / "Vortex"); sotto, la linea dell'avanzamento (al MAX la scritta **MAX** al suo posto); a destra **tre blocchi** in riquadri, sempre a vista:
   ```
   Fulmine Sacro     ╭─────╮╭────────────╮╭──────────────────────╮

@@ -86,7 +86,7 @@ function sortPowers(powers: PowerRow[], sort: SortChoice<PowerSortBy>, section: 
   return sort.by === 'custom' ? powers : sortLikeSheets(powers, cell[sort.by], sort.direction)
 }
 
-/** Una scheda per tipo di potere: "Miracoli", "Incantesimi"… */
+/** Una scheda per tipo di potere: "Miracoli", "Incantesimi"… La barra resta ferma in alto: scorre solo l'elenco. */
 export function PowersTab({ sheet, section }: { sheet: CharacterSheet; section: PowerSection }) {
   const isMaster = useIsMaster(sheet.campaign_id)
   const [search, setSearch] = useState('')
@@ -146,25 +146,28 @@ export function PowersTab({ sheet, section }: { sheet: CharacterSheet; section: 
         </button>
       </div>
 
-      {/* Prima la barra, poi i poteri: intanto il loader */}
-      {!ready ? (
-        <XeriothLoader />
-      ) : powers.length === 0 ? (
-        <p className="muted">{all.length === 0 ? `Nessun ${section.singular.toLowerCase()}.` : 'Nessun risultato.'}</p>
-      ) : (
-        <ul className={styles.list}>
-          {powers.map((power) => (
-            <PowerCard
-              key={power.id}
-              sheet={sheet}
-              power={power}
-              section={section}
-              quickPct={activeQuickPct}
-              onEdit={() => setDialog({ mode: 'edit', power })}
-            />
-          ))}
-        </ul>
-      )}
+      {/* Scorre solo questa parte; la barra resta ferma */}
+      <div className={styles.scroll}>
+        {/* Prima la barra, poi i poteri: intanto il loader */}
+        {!ready ? (
+          <XeriothLoader />
+        ) : powers.length === 0 ? (
+          <p className="muted">{all.length === 0 ? `Nessun ${section.singular.toLowerCase()}.` : 'Nessun risultato.'}</p>
+        ) : (
+          <ul className={styles.list}>
+            {powers.map((power) => (
+              <PowerCard
+                key={power.id}
+                sheet={sheet}
+                power={power}
+                section={section}
+                quickPct={activeQuickPct}
+                onEdit={() => setDialog({ mode: 'edit', power })}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
 
       <PowerDialog
         sheet={sheet}

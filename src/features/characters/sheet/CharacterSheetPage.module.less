@@ -259,6 +259,8 @@
 // Scelta del tipo di potere quando ce n'è più di uno
 .segmented {
   display: inline-flex;
+  // Nel pannello fisso (colonna flex) non si allarga a tutta la riga
+  align-self: flex-start;
   margin-bottom: @space-3;
   padding: 3px;
   border: 1px solid var(--frame-soft);
