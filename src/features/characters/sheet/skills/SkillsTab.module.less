@@ -1,13 +1,46 @@
 @import '../../../../styles/tokens.less';
 
+// Con la colonna laterale la barra resta ferma in alto, come nell'Inventario: scorre solo la lista (.scroll).
+// Sotto i 1100 px scorre tutto il pannello (in cima ci sono le caratteristiche).
+// Tra barra e cima dei gruppi gli stessi 22px di prima (4px qui + @list-pad-top).
 .tab {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: @space-4;
+  gap: 4px;
+}
+
+// Spazio in alto della lista: ci sporge il nastro del primo gruppo, e lì si ferma la cima scorrendo
+@list-pad-top: 18px;
+
+// La lista arriva al bordo destro e in fondo come il pannello quando scorreva lui: la barra di
+// scorrimento resta appoggiata al filetto, e in fondo c'è lo spazio per il dado flottante
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-right: -@space-4;
+  padding: @list-pad-top @space-4 88px 0;
+  .scrollbar();
+
+  // Si ferma 4px sopra la borchia in basso a destra del riquadro, come quella del pannello
+  &::-webkit-scrollbar-track {
+    margin-bottom: 12px;
+  }
+
+  // Scorre il pannello: qui resta solo lo spazio in alto
+  @media @bp-sheet-narrow {
+    overflow-y: visible;
+    margin-right: 0;
+    padding: @list-pad-top 0 0;
+  }
 }
 
 // --- Barra: ricerca, filtro per caratteristica, aggiungi ----------------------
 .toolbar {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -74,11 +107,6 @@ input.search {
   gap: @space-6;
 }
 
-// Spazio per il nastro del primo gruppo, che sporge sopra il riquadro
-.groups {
-  margin-top: 6px;
-}
-
 // Niente "columns" CSS: con la frammentazione ogni :hover rifaceva il layout di tutta la lista.
 @container (min-width: 880px) {
   .groups {
@@ -89,14 +117,14 @@ input.search {
   }
 }
 
-// Riquadro del gruppo (mixin in tokens.less): la cima col nastro resta in cima al pannello
-// finché il gruppo è in vista. Copre il padding in alto del pannello (16px, 12px su telefono).
+// Riquadro del gruppo (mixin in tokens.less): la cima col nastro resta in cima alla lista
+// finché il gruppo è in vista. Copre il padding in alto della lista (@list-pad-top).
 .group {
   .group-box();
 }
 
 .group-top {
-  .group-box-top(@space-4);
+  .group-box-top(@list-pad-top);
 }
 
 .group-header {

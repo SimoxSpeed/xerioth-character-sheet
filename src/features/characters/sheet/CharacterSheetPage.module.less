@@ -221,7 +221,7 @@
   }
 }
 
-// Linguetta che scorre al suo interno (inventario): niente scorrimento né spazio in fondo qui
+// Linguetta che scorre al suo interno (FIXED_TABS): niente scorrimento né spazio in fondo qui
 .panel-fixed {
   overflow: hidden;
   display: flex;
@@ -230,6 +230,14 @@
 
   @media @bp-mobile {
     padding-bottom: 0;
+  }
+}
+
+// Capacità: come sopra, ma solo con la colonna laterale. Sotto i 1100 px in cima alla linguetta ci sono
+// caratteristiche e sbloccabili, e scorre tutto il pannello
+.panel-fixed-wide {
+  @media (min-width: 1100px) {
+    .panel-fixed();
   }
 }
 

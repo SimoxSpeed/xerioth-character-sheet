@@ -64,6 +64,7 @@ function sortSkills(skills: SkillRow[], sort: SortChoice<SkillSortBy>): SkillRow
  * Capacità a sezioni, una per caratteristica, come i gruppi dell'Inventario: riquadro col nastro
  * (icona, nome, valore e modificatore) che resta in alto scorrendo, con Aggiungi e l'ordinamento del gruppo.
  * Dado = tiro, livello e avanzamento sempre a vista.
+ * Con la colonna laterale la barra resta ferma in alto e scorre solo la lista; sotto i 1100 px scorre il pannello.
  */
 export function SkillsTab({ sheet }: { sheet: CharacterSheet }) {
   const [search, setSearch] = useState('')
@@ -123,68 +124,71 @@ export function SkillsTab({ sheet }: { sheet: CharacterSheet }) {
         </button>
       </div>
 
-      {/* Prima la barra, poi le capacità: intanto il loader */}
-      {!ready && <XeriothLoader />}
-      {/* Due colonne bilanciate (non "columns" CSS: ricalcolerebbe tutto a ogni passaggio del mouse) */}
-      {ready && (
-        <div className={styles.groups}>
-          {splitColumns(groups).map((column, i) => (
-            <div key={i} className={styles.column}>
-              {column.map((group) => {
-                const label = ATTRIBUTES[group.key].label
-                const Icon = ATTRIBUTE_ICONS[group.key]
-                const value = attributes[group.key]
-                return (
-                  <section key={group.key} className={styles.group} aria-label={label}>
-                    {/* Cima del riquadro col nastro: scorrendo resta in alto finché c'è il gruppo */}
-                    <div className={styles.groupTop}>
-                      <header className={styles.groupHeader}>
-                        <h3>
-                          <Icon aria-hidden className={styles.groupIcon} />
-                          {label}
-                          <span className={styles.groupValue}>
-                            {value} <small>+{attributeModifier(value)}</small>
+      {/* Con la colonna laterale scorre solo questa parte e la barra resta ferma */}
+      <div className={styles.scroll}>
+        {/* Prima la barra, poi le capacità: intanto il loader */}
+        {!ready && <XeriothLoader />}
+        {/* Due colonne bilanciate (non "columns" CSS: ricalcolerebbe tutto a ogni passaggio del mouse) */}
+        {ready && (
+          <div className={styles.groups}>
+            {splitColumns(groups).map((column, i) => (
+              <div key={i} className={styles.column}>
+                {column.map((group) => {
+                  const label = ATTRIBUTES[group.key].label
+                  const Icon = ATTRIBUTE_ICONS[group.key]
+                  const value = attributes[group.key]
+                  return (
+                    <section key={group.key} className={styles.group} aria-label={label}>
+                      {/* Cima del riquadro col nastro: scorrendo resta in alto finché c'è il gruppo */}
+                      <div className={styles.groupTop}>
+                        <header className={styles.groupHeader}>
+                          <h3>
+                            <Icon aria-hidden className={styles.groupIcon} />
+                            {label}
+                            <span className={styles.groupValue}>
+                              {value} <small>+{attributeModifier(value)}</small>
+                            </span>
+                          </h3>
+                          <span className={styles.groupActions}>
+                            {/* Su telefono solo il "+" */}
+                            <button
+                              type="button"
+                              className={`btn btn--primary ${styles.add}`}
+                              aria-label={`Aggiungi a ${label}`}
+                              title="Aggiungi"
+                              onClick={() => setAdding({ attribute: group.key })}
+                            >
+                              <AddIcon aria-hidden /> <span>Aggiungi</span>
+                            </button>
+                            <SortMenuButton
+                              labels={SORT_LABELS}
+                              sort={group.sort}
+                              onChange={(next) =>
+                                setSort.mutate({ attribute: group.key, skill_sort_by: next.by, skill_sort_direction: next.direction })
+                              }
+                              menuLabel={`Ordina ${label}`}
+                              compact
+                              className={styles.sort}
+                            />
                           </span>
-                        </h3>
-                        <span className={styles.groupActions}>
-                          {/* Su telefono solo il "+" */}
-                          <button
-                            type="button"
-                            className={`btn btn--primary ${styles.add}`}
-                            aria-label={`Aggiungi a ${label}`}
-                            title="Aggiungi"
-                            onClick={() => setAdding({ attribute: group.key })}
-                          >
-                            <AddIcon aria-hidden /> <span>Aggiungi</span>
-                          </button>
-                          <SortMenuButton
-                            labels={SORT_LABELS}
-                            sort={group.sort}
-                            onChange={(next) =>
-                              setSort.mutate({ attribute: group.key, skill_sort_by: next.by, skill_sort_direction: next.direction })
-                            }
-                            menuLabel={`Ordina ${label}`}
-                            compact
-                            className={styles.sort}
-                          />
-                        </span>
-                      </header>
-                    </div>
-                    <ul className={styles.list}>
-                      {group.skills.map((skill) => (
-                        <SkillItem key={skill.id} sheet={sheet} skill={skill} />
-                      ))}
-                    </ul>
-                    {group.skills.length === 0 && <p className={`muted ${styles.empty}`}>—</p>}
-                  </section>
-                )
-              })}
-            </div>
-          ))}
-        </div>
-      )}
+                        </header>
+                      </div>
+                      <ul className={styles.list}>
+                        {group.skills.map((skill) => (
+                          <SkillItem key={skill.id} sheet={sheet} skill={skill} />
+                        ))}
+                      </ul>
+                      {group.skills.length === 0 && <p className={`muted ${styles.empty}`}>—</p>}
+                    </section>
+                  )
+                })}
+              </div>
+            ))}
+          </div>
+        )}
 
-      {ready && groups.length === 0 && <p className="muted">Nessun risultato.</p>}
+        {ready && groups.length === 0 && <p className="muted">Nessun risultato.</p>}
+      </div>
 
       <AddSkillDialog sheet={sheet} open={adding !== null} attribute={adding?.attribute} onClose={() => setAdding(null)} />
     </section>

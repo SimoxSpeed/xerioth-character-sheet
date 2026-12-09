@@ -302,6 +302,9 @@ function panelTab(panel: string): TabKey {
   return panel.split(':')[0] as TabKey
 }
 
+/** Linguette con la barra fissa in alto: il pannello non scorre, dentro scorre solo la lista. */
+const FIXED_TABS: ReadonlySet<TabKey> = new Set(['inventario'])
+
 interface SheetPanelProps {
   sheet: CharacterSheet
   panel: string
@@ -316,8 +319,12 @@ const SheetPanel = memo(function SheetPanel({ sheet, panel, onPower }: SheetPane
 
   return (
     // Il pannello scorre per conto suo.
-    // L'inventario tiene fissi ricerca e filtri: dentro scorre solo la lista
-    <div role="tabpanel" className={`${styles.panel} ${tab === 'inventario' ? styles.panelFixed : ''}`}>
+    // Inventario tiene fissi ricerca e filtri: dentro scorre solo la lista.
+    // Capacità solo con la colonna laterale: sotto i 1100 px in cima ci sono le caratteristiche e scorre tutto
+    <div
+      role="tabpanel"
+      className={`${styles.panel} ${FIXED_TABS.has(tab) ? styles.panelFixed : tab === 'capacita' ? styles.panelFixedWide : ''}`}
+    >
       {tab === 'capacita' && (
         <>
           {/* Su schermi stretti le caratteristiche stanno in cima alle capacità */}

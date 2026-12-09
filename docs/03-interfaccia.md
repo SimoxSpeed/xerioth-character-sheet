@@ -132,15 +132,18 @@ La scheda è **sempre modificabile**, come una scheda di carta con la matita in 
 
 ### 2. Capacità
 ```
-Cerca…  [Tutte][ABI][COS][INT][RIF][FRE][FAS]  [+ Aggiungi]
+Cerca…  [Tutte][ABI][COS][INT][RIF][FRE][FAS]  [+ Aggiungi]                          ← fisso
 ╭[Bullseye] ABILITÀ 16 +2 ╮─ [+ Aggiungi][⇅] ┐  ╭[Brain] INTELLIGENZA 13 +1 ╮ [+ Aggiungi][⇅] ┐
 │ Scassinare …                           │  │ Cartografia / Geografia …               │
 └────────────────────────────────────────┘  └─────────────────────────────────────────┘
+  … (scorre solo questa parte)
 ```
+**Barra** (ricerca, filtri, Aggiungi) sempre in vista in alto, come nell'Inventario: non è "sticky", scorre solo la lista sotto. Solo con la colonna laterale (≥ 1100 px): sotto i 1100 px in cima alla linguetta ci sono Caratteristiche e Sbloccabili, e scorre tutto il pannello.
+
 **Gruppi**: uno per **caratteristica**, sempre a sezioni (non c'è più un elenco unico). Ogni gruppo è un riquadro come nell'Inventario, con l'etichetta a nastro: **icona**, nome della caratteristica, **valore** e **modificatore** (es. "ABILITÀ 16 +2"); a destra **Aggiungi** e il tastino dell'**ordinamento**.
 - **Icone** (`ATTRIBUTE_ICONS` in `src/components/icons.ts`, disegni in `AttributeIcons.tsx`), da [game-icons.net](https://game-icons.net) con licenza CC BY 3.0: Abilità = Bullseye (Skoll), Costituzione = Biceps (Delapouite), Intelligenza = Brain, Riflessi = Sprint, Freddezza = Meditation, Fascino = Rose (Lorc). Sono icone piene, non a contorno come quelle di lucide. Gli autori sono citati nelle Impostazioni (Crediti).
 - **Due colonne** bilanciate quando il pannello è largo (≥ 880px), una sola altrimenti e su telefono.
-- **Nastro fisso**: scorrendo il pannello, la cima del riquadro col nastro resta in alto nella sua colonna finché il gruppo è in vista, come nell'Inventario (stessi mixin `.group-box*()` in `tokens.less`).
+- **Nastro fisso**: scorrendo, la cima del riquadro col nastro resta in alto nella sua colonna finché il gruppo è in vista, come nell'Inventario (stessi mixin `.group-box*()` in `tokens.less`).
 - **Aggiungi** del nastro (su telefono solo il "+", come nell'Inventario) apre "Aggiungi capacità" col catalogo già filtrato su quella caratteristica (il filtro si cambia) e, in "Personalizzata", quella caratteristica già scelta. L'**Aggiungi** della barra in alto resta, senza filtro.
 - **Ordinamento** del gruppo: il tastino tondo accanto ad Aggiungi (con l'icona del criterio attivo, il criterio nel tooltip) apre lo stesso menu dell'ordinamento dei Poteri, con **Personalizzato**, **Alfabetico**, **Livello**: verso tra parentesi sulla riga attiva ("Livello (Decrescente)"), cliccarla lo inverte, un altro criterio parte crescente; stesse icone. Ogni gruppo ha il suo, **salvato col personaggio** (lo vede anche il Master; non è una modifica da segnalare).
   - **Personalizzato** (predefinito): l'ordine salvato delle capacità del gruppo, oggi quello dei fogli Google, le nuove in fondo. Alfabetico e Livello sono solo viste: tornando a Personalizzato l'ordine è quello di prima.
