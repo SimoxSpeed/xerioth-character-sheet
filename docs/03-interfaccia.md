@@ -352,7 +352,7 @@ In fondo alla pagina, sempre a vista (scorre solo il contenuto sopra), **Riprist
 - **Salva ed esci**: salva e torna alla pagina precedente. Attivo solo se qualcosa è cambiato.
 
 - **Aspetto**:
-  - **Tema**: Scuro / Chiaro.
+  - **Tema**: Scuro / Chiaro. Al cambio i colori passano subito, senza le transizioni del passaggio del mouse.
   - **Caratteri**: le coppie titoli / testo, ognuna con un'anteprima scritta in quei caratteri.
 - **Inventario → Quantità**: i quattro stili, ognuno su un riquadro con righe di prova (Afrodisiaco a 20.000, Pozione del Ritorno a 0, Spada a 1) da usare subito, per provarli prima di scegliere. Le righe di prova non toccano le schede.
 - **Crediti**: le icone delle caratteristiche (licenza CC BY 3.0), una riga ciascuna con icona, caratteristica, nome dell'icona (link alla sua pagina su game-icons.net) e autore; sotto, i link a game-icons.net e alla licenza.

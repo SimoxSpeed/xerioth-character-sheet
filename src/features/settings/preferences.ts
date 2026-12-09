@@ -52,6 +52,13 @@ export function writeLocalSettings(settings: Settings) {
 
 /** Tema e caratteri sulla pagina (la quantità la leggono i componenti). */
 export function applySettings(settings: Settings) {
-  document.documentElement.dataset.theme = settings.theme
+  const root = document.documentElement
+  if (root.dataset.theme !== settings.theme) {
+    // Senza transizioni per un istante: i colori nuovi arrivano subito, senza sfumare
+    root.classList.add('theme-switching')
+    root.dataset.theme = settings.theme
+    void document.body.offsetHeight // applica ora gli stili del tema nuovo, a transizioni spente
+    requestAnimationFrame(() => root.classList.remove('theme-switching'))
+  }
   applyFont(settings.font)
 }
