@@ -117,6 +117,23 @@
   padding: 0 @space-4;
   overflow: hidden;
 
+  // Filetto e borchie (identici a quelli di .sheet-box()) sopra il contenuto che scorre: le righe spariscono
+  // sotto la cornice invece di passarle sopra
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: 4px;
+    background:
+      radial-gradient(circle at 7px 7px, var(--frame) 2.6px, transparent 3.2px) top left / 14px 14px no-repeat,
+      radial-gradient(circle at 7px 7px, var(--frame) 2.6px, transparent 3.2px) top right / 14px 14px no-repeat,
+      radial-gradient(circle at 7px 7px, var(--frame) 2.6px, transparent 3.2px) bottom left / 14px 14px no-repeat,
+      radial-gradient(circle at 7px 7px, var(--frame) 2.6px, transparent 3.2px) bottom right / 14px 14px no-repeat;
+    box-shadow: inset 0 0 0 4px var(--frame-soft);
+    pointer-events: none;
+  }
+
   @media @bp-mobile {
     margin-top: 0;
     padding: 0;
@@ -124,6 +141,10 @@
     border: 0;
     border-radius: 0;
     box-shadow: none;
+
+    &::after {
+      display: none;
+    }
   }
 }
 
@@ -181,12 +202,13 @@
   }
 }
 
-// Il contenuto della linguetta: l'unica parte che scorre nel riquadro
+// Il contenuto della linguetta: l'unica parte che scorre nel riquadro.
+// A destra e in basso si ferma al filetto: la barra di scorrimento e l'ultima riga non finiscono sotto la cornice.
 .panel {
   .scroll-column();
   flex: 1;
   min-width: 0;
-  margin: 0 -@space-4;
+  margin: 0 (-@space-4 + 4px) 4px -@space-4;
   padding: @space-4 @space-4 88px;
 
   @media @bp-mobile {
