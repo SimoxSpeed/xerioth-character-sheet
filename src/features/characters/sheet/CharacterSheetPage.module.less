@@ -93,17 +93,6 @@
   }
 }
 
-// Su schermi stretti le caratteristiche entrano nella linguetta Capacità
-.narrow-only {
-  display: none;
-
-  @media @bp-sheet-narrow {
-    display: flex;
-    flex-direction: column;
-    gap: @space-6;
-    margin: 14px 0 @space-6;
-  }
-}
 
 // --- Riquadro delle linguette -----------------------------------------------------
 .main {
@@ -233,12 +222,14 @@
   }
 }
 
-// Capacità: come sopra, ma solo con la colonna laterale. Sotto i 1100 px in cima alla linguetta ci sono
-// caratteristiche e sbloccabili, e scorre tutto il pannello
-.panel-fixed-wide {
-  @media (min-width: 1100px) {
-    .panel-fixed();
-  }
+// Pallino verde di una novità (Allenamenti: qualcosa da sbloccare)
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--success);
 }
 
 .badge {
@@ -411,6 +402,17 @@
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+// Pallino verde di una novità: sull'angolo opposto al numero
+.nav-dot {
+  position: absolute;
+  top: -2px;
+  left: -6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
 }
 
 .nav-badge {

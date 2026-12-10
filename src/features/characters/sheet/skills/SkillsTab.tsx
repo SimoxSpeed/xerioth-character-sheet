@@ -64,7 +64,7 @@ function sortSkills(skills: SkillRow[], sort: SortChoice<SkillSortBy>): SkillRow
  * Capacità a sezioni, una per caratteristica, come i gruppi dell'Inventario: riquadro col nastro
  * (icona, nome, valore e modificatore) che resta in alto scorrendo, con Aggiungi e l'ordinamento del gruppo.
  * Dado = tiro, livello e avanzamento sempre a vista.
- * Con la colonna laterale la barra resta ferma in alto e scorre solo la lista; sotto i 1100 px scorre il pannello.
+ * La barra resta ferma in alto: scorre solo la lista.
  */
 export function SkillsTab({ sheet }: { sheet: CharacterSheet }) {
   const [search, setSearch] = useState('')
@@ -124,7 +124,7 @@ export function SkillsTab({ sheet }: { sheet: CharacterSheet }) {
         </button>
       </div>
 
-      {/* Con la colonna laterale scorre solo questa parte e la barra resta ferma */}
+      {/* Scorre solo questa parte; la barra resta ferma */}
       <div className={styles.scroll}>
         {/* Prima la barra, poi le capacità: intanto il loader */}
         {!ready && <XeriothLoader />}

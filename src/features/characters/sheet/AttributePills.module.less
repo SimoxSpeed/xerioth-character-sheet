@@ -1,0 +1,224 @@
+@import '../../../styles/tokens.less';
+
+// Sei pillole su una riga; sopra lo spazio per le pastiglie che sporgono dall'angolo
+.pills {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  padding-top: 5px;
+}
+
+// Colore della cornice, neutro: le pillole colorate restano quelle delle risorse
+.pill {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 1px solid color-mix(in srgb, var(--frame) 55%, var(--border));
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color @hover-time;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+
+  // Tablet e finestre strette: l'intestazione grande è più larga, le pillole anche
+  @media (min-width: 721px) {
+    gap: 6px;
+    padding: 5px 0;
+  }
+}
+
+.short {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+
+  @media (min-width: 721px) {
+    font-size: 12px;
+  }
+}
+
+.value {
+  font-size: 15px;
+  font-weight: 700;
+
+  @media (min-width: 721px) {
+    font-size: 17px;
+  }
+}
+
+// Modificatore: pastiglia sull'angolo in alto a destra, nell'oro della colonna laterale
+.modifier {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  min-width: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--frame-soft);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-strong);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+
+  @media (min-width: 721px) {
+    right: -4px;
+    font-size: 11.5px;
+    line-height: 15px;
+  }
+}
+
+// Domanda al Master e modifiche del Master: sull'angolo opposto
+.marks {
+  position: absolute;
+  top: -8px;
+  left: -4px;
+  display: flex;
+  align-items: center;
+
+  // Senza il margine di quando stanno accanto a un nome
+  * {
+    margin-left: 0 !important;
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
+// --- Popup ----------------------------------------------------------------------
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: @space-4;
+}
+
+// La riga della colonna laterale, ingrandita, in un riquadro
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--frame-soft);
+  border-radius: @radius-sm;
+  background: var(--surface-2);
+}
+
+// Nome a sinistra, Val e Mod a destra
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.card-name {
+  flex: 1;
+  min-width: 0;
+  font-family: @font-display;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+
+// Etichetta accanto al numero, come nella colonna laterale
+.pair {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+
+  > small {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+}
+
+// Valore: modificabile con un clic (bordo tratteggiato al passaggio)
+.big-value {
+  min-width: 1.4em;
+  padding: 0 2px;
+  font-family: @font-display;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.big-modifier {
+  min-width: 1.6em;
+  color: var(--accent-strong);
+  font-family: @font-display;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+// Avanzamento a tutta larghezza (nella riga è largo al massimo 280 px), con la barra più spessa
+.advancement {
+  > span {
+    max-width: none;
+  }
+
+  [role='progressbar'] {
+    height: 6px !important;
+  }
+}
+
+// Tre colonne: Tira nel mezzo, domanda al Master nell'ultima, a destra
+.actions {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: @space-2;
+}
+
+.roll {
+  grid-column: 2;
+}
+
+.ask {
+  grid-column: 3;
+  justify-self: end;
+}
+
+// Sotto i pulsanti, come nel pannello del tiro
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: @space-4;
+  margin-top: -@space-2;
+}
+
+.inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: @space-2;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+// più specifico di .input (width: 100%)
+input.physical {
+  width: 72px;
+}

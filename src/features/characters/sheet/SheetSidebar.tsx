@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 import { ActionMenu, useMenuButton, type ActionMenuAnchor } from '../../../components/ActionMenu'
 import { ATTRIBUTES, ATTRIBUTE_KEYS, type AttributeKey } from '../../../game/data/attributes'
 import { SUPPORT_SKILLS } from '../../../game/data/training'
-import { attributeModifier, attributeNextCost, availableUnlocks } from '../../../game/rules'
+import { attributeModifier, attributeNextCost } from '../../../game/rules'
 import { NumberField } from '../../../components/NumberField'
 import {
   AtHandIcon,
@@ -15,8 +15,8 @@ import {
   UnequipIcon,
   itemIcon,
 } from '../../../components/icons'
-import { itemKind, itemRoll } from './sheetHelpers'
-import { attributeValues, useUpdateAttribute, type CharacterSheet, type ItemRow } from '../api'
+import { itemKind, itemRoll, sheetUnlocks } from './sheetHelpers'
+import { useUpdateAttribute, type CharacterSheet, type ItemRow } from '../api'
 import { useItemActions } from './inventory/useItemActions'
 import { AskMasterButton } from '../../threads/AskMasterButton'
 import { useCanRoll, useRoll, useRollTrigger } from './sheetContext'
@@ -112,10 +112,9 @@ function AttributeRow({ sheet, attribute }: { sheet: CharacterSheet; attribute: 
   )
 }
 
+/** Sbloccabili: sta in cima ad Allenamenti, solo quando c'è qualcosa da sbloccare. */
 export function UnlocksBox({ sheet }: { sheet: CharacterSheet }) {
-  const values = attributeValues(sheet)
-  const skillLevels = Object.fromEntries(sheet.character_skills.map((s) => [s.skill_key ?? '', s.level]))
-  const unlocks = availableUnlocks({ characterLevel: sheet.level, attributes: values, skillLevels })
+  const unlocks = sheetUnlocks(sheet)
   if (unlocks.length === 0) return null
   return (
     <Box title="Sbloccabili">

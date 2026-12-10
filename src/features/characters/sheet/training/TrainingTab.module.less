@@ -6,6 +6,15 @@
   gap: @space-3;
 }
 
+// Sbloccabili: spazio per il nastro del riquadro, che sporge in alto; vuoto se non c'è niente
+.unlocks {
+  margin-top: 14px;
+
+  &:empty {
+    display: none;
+  }
+}
+
 .summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

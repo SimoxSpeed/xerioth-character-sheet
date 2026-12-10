@@ -38,6 +38,13 @@ export interface RollTarget {
   power?: { successTarget: number | null }
 }
 
+/** Opzioni di un tiro partito fuori dal pannello: si tira appena il pannello si apre. */
+export interface AutoRoll {
+  hidden: boolean
+  /** Valore del dado fisico come scritto ("" = tira l'app). */
+  physical: string
+}
+
 type Phase =
   | { step: 'ready' }
   | { step: 'reroll'; n: number; first: number }
@@ -50,14 +57,15 @@ type Tone = 'success' | 'failure' | 'neutral'
  * Nessun esito scritto: parlano i colori. Poteri: totale contro riuscita fissata (livello 0: solo 20), poi ritiro;
  * un 1 naturale è sempre rosso, anche per capacità e caratteristiche (che altrimenti non hanno esito).
  */
-export function DiceRoller({ sheet, target }: { sheet: CharacterSheet; target: RollTarget }) {
+export function DiceRoller({ sheet, target, auto }: { sheet: CharacterSheet; target: RollTarget; auto?: AutoRoll }) {
   const save = useSaveRoll()
   const attributes = attributeValues(sheet)
 
-  const [hidden, setHidden] = useState(false)
-  const [physical, setPhysical] = useState('')
+  const [hidden, setHidden] = useState(auto?.hidden ?? false)
+  const [physical, setPhysical] = useState(auto?.physical ?? '')
   const [phase, setPhase] = useState<Phase>({ step: 'ready' })
   const rolls = useRef(0)
+  const autoDone = useRef(false)
 
   const attribute = target.attribute
   const level = target.level
@@ -126,6 +134,13 @@ export function DiceRoller({ sheet, target }: { sheet: CharacterSheet; target: R
     setPhase({ step: 'done', n, results: [value], state })
     persist([value], state)
   }
+
+  // Tiro partito dal popup della caratteristica: una volta sola (StrictMode ripete gli effetti)
+  useEffect(() => {
+    if (!auto || autoDone.current) return
+    autoDone.current = true
+    onRoll()
+  }, [])
 
   function onReroll(first: number, n: number) {
     const value = readValue()
@@ -330,7 +345,7 @@ function SuccessFact({ die, total }: { die: number | null; total: number | null 
   )
 }
 
-function parsePhysical(text: string): number | null {
+export function parsePhysical(text: string): number | null {
   const n = Math.trunc(Number(text))
   return n >= 1 && n <= 20 ? n : null
 }

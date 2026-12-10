@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import styles from './Dialog.module.less'
 import { useConfirm } from './confirm'
-import { CloseIcon } from './icons'
+import { BackIcon, CloseIcon } from './icons'
 import { confirmDiscard, DialogGuardsContext, firstDirty, type GuardSet } from './unsavedChanges'
 
 interface DialogProps {
@@ -13,6 +13,8 @@ interface DialogProps {
   children: ReactNode
   /** Larghezza massima in px. */
   width?: number
+  /** Freccia a sinistra del titolo: torna alla finestra da cui si è arrivati. */
+  onBack?: () => void
 }
 
 /**
@@ -20,7 +22,7 @@ interface DialogProps {
  * Se un modulo dentro ha modifiche non salvate (`useUnsavedChanges`), ✕, Esc e clic fuori
  * chiedono prima conferma.
  */
-export function Dialog({ open, onClose, title, subtitle, children, width = 720 }: DialogProps) {
+export function Dialog({ open, onClose, title, subtitle, children, width = 720, onBack }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const confirm = useConfirm()
@@ -77,6 +79,11 @@ export function Dialog({ open, onClose, title, subtitle, children, width = 720 }
       <div className={styles.inner}>
         {/* La ✕ in alto a destra, sulla riga del titolo, sempre nel suo riquadro */}
         <header className={styles.header}>
+          {onBack && (
+            <button type="button" className={`btn btn--icon ${styles.close}`} onClick={onBack} aria-label="Indietro">
+              <BackIcon aria-hidden />
+            </button>
+          )}
           <div className={styles.titles}>
             <h2 id={titleId}>{title}</h2>
             {subtitle && <p className={styles.subtitle}>{subtitle}</p>}

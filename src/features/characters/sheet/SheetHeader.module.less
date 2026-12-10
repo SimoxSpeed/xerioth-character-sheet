@@ -284,6 +284,15 @@
 // ===========================================================================
 // Parametri vitali: una fila sola (PF più largo)
 // ===========================================================================
+// Caratteristiche in pillole: solo senza la colonna laterale (sul telefono stanno nella fascia)
+.narrow-attributes {
+  display: none;
+
+  @media @bp-sheet-narrow {
+    display: block;
+  }
+}
+
 .vitals {
   display: grid;
   grid-auto-flow: column;

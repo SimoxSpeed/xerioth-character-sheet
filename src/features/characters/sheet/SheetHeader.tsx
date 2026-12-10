@@ -33,6 +33,7 @@ import {
 import { classesLabel, raceLabel } from '../labels'
 import { CounterDialog, HpDialog, XpDialog, type HpFlash } from './VitalDialogs'
 import { EditMark } from './EditMark'
+import { AttributePills } from './AttributePills'
 import { HP_FIELDS, VITAL_FIELDS, type EditFilter } from '../../masterEdits/api'
 import styles from './SheetHeader.module.less'
 import flashStyles from './HpFlash.module.less'
@@ -60,8 +61,8 @@ const RESOURCE_COLORS: Record<string, string> = {
 
 /**
  * Intestazione fissa della scheda (la pagina non scorre).
- * Desktop: targhetta con tutti i dati e parametri vitali su una fila.
- * Telefono: fascia compatta con nome, livello e parametri vitali; i dettagli si aprono col nome.
+ * Desktop: targhetta con tutti i dati e parametri vitali su una fila; sotto i 1100 px anche le caratteristiche.
+ * Telefono: fascia compatta con nome, livello, parametri vitali e caratteristiche; i dettagli si aprono col nome.
  */
 export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
   const update = useUpdateCharacter(sheet.id)
@@ -294,6 +295,11 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
             </span>
           </button>
         </div>
+
+        {/* Senza la colonna laterale (721–1099 px) le caratteristiche stanno qui, sotto i riquadri */}
+        <div className={styles.narrowAttributes}>
+          <AttributePills sheet={sheet} />
+        </div>
       </header>
 
       {/* ---------- Telefono: fascia compatta ---------- */}
@@ -352,6 +358,8 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
             <EditMark characterId={sheet.id} filters={fieldEdits('gold')} />
           </Chip>
         </div>
+
+        <AttributePills sheet={sheet} />
 
         {details && (
           <div className={styles.bandDetails}>

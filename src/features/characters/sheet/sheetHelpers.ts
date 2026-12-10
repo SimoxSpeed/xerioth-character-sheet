@@ -1,10 +1,10 @@
 // Funzioni e costanti condivise dalle sezioni della scheda (fuori dai componenti per l'HMR).
 import { getCatalog } from '../../catalog/store'
-import { powerSections, type PowerSection } from '../../../game/rules'
+import { availableUnlocks, powerSections, type PowerSection } from '../../../game/rules'
 import { ATTRIBUTES } from '../../../game/data/attributes'
 import { ITEM_TYPE_BY_KEY, isItemTypeKey } from '../../../game/data/items'
 import type { RollTarget } from '../../dice/DiceRoller'
-import type { CharacterSheet, ItemRow, SkillRow } from '../api'
+import { attributeValues, type CharacterSheet, type ItemRow, type SkillRow } from '../api'
 
 export const MASTER_OPTIONS = [
   { value: 0, label: 'Nessun maestro' },
@@ -24,6 +24,12 @@ export function sheetPowerSections(sheet: CharacterSheet): PowerSection[] {
     sheet.character_classes.flatMap((c) => getCatalog().klass(c.class_key) ?? []),
     sheet.character_powers.map((p) => p.kind),
   )
+}
+
+/** Capacità di supporto che il personaggio può segnare a livello 1 (Sbloccabili, in Allenamenti). */
+export function sheetUnlocks(sheet: CharacterSheet): string[] {
+  const skillLevels = Object.fromEntries(sheet.character_skills.map((s) => [s.skill_key ?? '', s.level]))
+  return availableUnlocks({ characterLevel: sheet.level, attributes: attributeValues(sheet), skillLevels })
 }
 
 /**

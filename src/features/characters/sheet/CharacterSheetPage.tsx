@@ -32,10 +32,10 @@ import {
   type LucideIcon,
 } from '../../../components/icons'
 import { SheetHeader } from './SheetHeader'
-import { AtHandBox, AttributesBox, EquippedBox, UnlocksBox } from './SheetSidebar'
+import { AtHandBox, AttributesBox, EquippedBox } from './SheetSidebar'
 import { SkillsTab } from './skills/SkillsTab'
 import { PowersTab } from './powers/PowersTab'
-import { sheetPowerSections } from './sheetHelpers'
+import { sheetPowerSections, sheetUnlocks } from './sheetHelpers'
 import { InventoryTab } from './inventory/InventoryTab'
 import { JournalTab } from './journal/JournalTab'
 import { QuestionsTab } from './questions/QuestionsTab'
@@ -44,7 +44,6 @@ import { TrainingTab } from './training/TrainingTab'
 import { CanRollContext, IsOwnerContext, RollContext, type RollRequest } from './sheetContext'
 import { openEdits, useMasterEdits, useMasterEditsRealtime, type EditFilter } from '../../masterEdits/api'
 import { ReasonGateProvider } from '../../masterEdits/ReasonGateProvider'
-import { useMediaQuery } from '../../../lib/useMediaQuery'
 
 /** Tutte le modifiche segnalabili, per il badge di Domande. */
 const ALL_EDITS: EditFilter[] = (
@@ -60,6 +59,8 @@ interface TabDef {
   label: string
   icon: LucideIcon
   badge: number | null
+  /** Pallino verde: c'è una novità (Allenamenti: qualcosa da sbloccare). */
+  dot?: boolean
 }
 
 /** Linguette nella barra in basso su telefono; le altre stanno in "Altro". */
@@ -93,8 +94,6 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
   const roll = useCallback((request: RollRequest) => setRollRequest((r) => ({ ...request, n: (r?.n ?? 0) + 1 })), [])
 
   const { data: edits } = useMasterEdits(sheet.id)
-  // Caratteristiche dentro la linguetta Capacità (schermi stretti)
-  const attributesInSkills = useMediaQuery('(max-width: 1099px)')
 
   const isOwner = sheet.owner_id === user.id
   // Badge: al giocatore le risposte da leggere, al Master le domande in attesa.
@@ -103,7 +102,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
   // Modifiche del Master con il segno ancora presente (le vede solo il giocatore)
   const marked = (filters: EditFilter[]) => (isOwner ? openEdits(edits, filters).length : 0)
   const count = (n: number) => (n > 0 ? n : null)
-  const skillMarks = marked([{ type: 'skill' }, ...(attributesInSkills ? [{ type: 'attribute' as const }] : [])])
+  const skillMarks = marked([{ type: 'skill' }])
   const allMarks = marked(ALL_EDITS)
 
   // Una sezione per ogni tipo di potere concesso dalle classi ("Miracoli", "Incantesimi"…).
@@ -122,7 +121,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
       : []),
     { key: 'inventario', label: 'Inventario', icon: InventoryIcon, badge: count(marked([{ type: 'item' }, { type: 'item_category' }])) },
     { key: 'diario', label: 'Diario', icon: StoryIcon, badge: null },
-    { key: 'allenamenti', label: 'Allenamenti', icon: TrainingIcon, badge: null },
+    { key: 'allenamenti', label: 'Allenamenti', icon: TrainingIcon, badge: null, dot: sheetUnlocks(sheet).length > 0 },
     // Domande: risposte da leggere più modifiche del Master da vedere
     { key: 'domande', label: 'Domande', icon: AskIcon, badge: count(pendingQuestions + allMarks) },
     { key: 'tiri', label: 'Tiri', icon: DiceIcon, badge: null },
@@ -176,6 +175,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
   const otherActive = otherTabs.some((t) => t.key === tab)
   // "Altro" somma le linguette che contiene; Domande comprende già tutte le modifiche
   const otherBadge = otherTabs.reduce((n, t) => n + (t.badge ?? 0), 0)
+  const otherDot = otherTabs.some((t) => t.dot)
 
   return (
     // Si tira solo sui propri personaggi: il Master non tira per i giocatori.
@@ -194,7 +194,6 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
             <aside className={styles.sidebar}>
               <AttributesBox sheet={sheet} />
               <div className={styles.notWide}>
-                <UnlocksBox sheet={sheet} />
                 <EquippedBox sheet={sheet} />
                 <AtHandBox sheet={sheet} />
               </div>
@@ -213,6 +212,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
                     <t.icon aria-hidden />
                     {t.label}
                     {t.badge !== null && <span className={styles.badge}>{t.badge}</span>}
+                    {t.dot && <NewsDot />}
                   </button>
                 ))}
               </nav>
@@ -224,9 +224,8 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
               ))}
             </section>
 
-            {/* Schermi larghi: terza colonna con sbloccabili ed equipaggiamento */}
+            {/* Schermi larghi: terza colonna con l'equipaggiamento */}
             <aside className={styles.aside}>
-              <UnlocksBox sheet={sheet} />
               <EquippedBox sheet={sheet} />
               <AtHandBox sheet={sheet} />
             </aside>
@@ -253,7 +252,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
               <NavButton key={t.key} tab={t} active={tab === t.key} onClick={() => go(t.key)} />
             ))}
             <NavButton
-              tab={{ key: 'tiri', label: 'Altro', icon: MoreIcon, badge: otherBadge > 0 ? otherBadge : null }}
+              tab={{ key: 'tiri', label: 'Altro', icon: MoreIcon, badge: otherBadge > 0 ? otherBadge : null, dot: otherDot }}
               active={otherActive}
               onClick={() => setMoreOpen(true)}
             />
@@ -266,6 +265,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
                   <t.icon aria-hidden />
                   {t.label}
                   {t.badge !== null && <span className={styles.badge}>{t.badge}</span>}
+                  {t.dot && <NewsDot />}
                 </button>
               ))}
             </div>
@@ -277,10 +277,17 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
             title={rollRequest?.target?.title ?? rollRequest?.target?.label ?? 'Tiro libero'}
             subtitle={rollRequest?.target?.subtitle}
             width={440}
+            onBack={
+              rollRequest?.onBack &&
+              (() => {
+                rollRequest.onBack?.()
+                setRollRequest(null)
+              })
+            }
           >
             {rollRequest &&
               (rollRequest.target ? (
-                <DiceRoller key={rollRequest.n} sheet={sheet} target={rollRequest.target} />
+                <DiceRoller key={rollRequest.n} sheet={sheet} target={rollRequest.target} auto={rollRequest.auto} />
               ) : (
                 <FreeRoller key={rollRequest.n} sheet={sheet} />
               ))}
@@ -303,7 +310,7 @@ function panelTab(panel: string): TabKey {
 }
 
 /** Linguette con la barra fissa in alto: il pannello non scorre, dentro scorre solo la lista. */
-const FIXED_TABS: ReadonlySet<TabKey> = new Set(['poteri', 'inventario'])
+const FIXED_TABS: ReadonlySet<TabKey> = new Set(['capacita', 'poteri', 'inventario'])
 
 interface SheetPanelProps {
   sheet: CharacterSheet
@@ -319,23 +326,10 @@ const SheetPanel = memo(function SheetPanel({ sheet, panel, onPower }: SheetPane
 
   return (
     // Il pannello scorre per conto suo.
-    // Poteri e Inventario tengono fissi ricerca e filtri: dentro scorre solo la lista (in Poteri anche la
-    // scelta del tipo, sopra la barra). Capacità solo con la colonna laterale: sotto i 1100 px in cima ci sono
-    // le caratteristiche e scorre tutto
-    <div
-      role="tabpanel"
-      className={`${styles.panel} ${FIXED_TABS.has(tab) ? styles.panelFixed : tab === 'capacita' ? styles.panelFixedWide : ''}`}
-    >
-      {tab === 'capacita' && (
-        <>
-          {/* Su schermi stretti le caratteristiche stanno in cima alle capacità */}
-          <div className={styles.narrowOnly}>
-            <AttributesBox sheet={sheet} />
-            <UnlocksBox sheet={sheet} />
-          </div>
-          <SkillsTab sheet={sheet} />
-        </>
-      )}
+    // Capacità, Poteri e Inventario tengono fissi ricerca e filtri: dentro scorre solo la lista
+    // (in Poteri anche la scelta del tipo, sopra la barra)
+    <div role="tabpanel" className={`${styles.panel} ${FIXED_TABS.has(tab) ? styles.panelFixed : ''}`}>
+      {tab === 'capacita' && <SkillsTab sheet={sheet} />}
       {tab === 'poteri' && powerSection && (
         <>
           {powerSections.length > 1 && (
@@ -371,8 +365,14 @@ function NavButton({ tab, active, onClick }: { tab: TabDef; active: boolean; onC
       <span className={styles.navIcon}>
         <tab.icon aria-hidden />
         {tab.badge !== null && <span className={styles.navBadge}>{tab.badge}</span>}
+        {tab.dot && <span className={styles.navDot} aria-label="Novità" />}
       </span>
       <span className={styles.navLabel}>{tab.label}</span>
     </button>
   )
+}
+
+/** Pallino verde accanto al nome di una linguetta: lì c'è una novità. */
+function NewsDot() {
+  return <span className={styles.dot} aria-label="Novità" />
 }

@@ -1,7 +1,6 @@
 @import '../../../../styles/tokens.less';
 
-// Con la colonna laterale la barra resta ferma in alto, come nell'Inventario: scorre solo la lista (.scroll).
-// Sotto i 1100 px scorre tutto il pannello (in cima ci sono le caratteristiche).
+// La barra resta ferma in alto, come nell'Inventario: scorre solo la lista (.scroll).
 // Tra barra e cima dei gruppi gli stessi 22px di prima (4px qui + @list-pad-top).
 .tab {
   flex: 1;
@@ -30,11 +29,10 @@
     margin-bottom: 12px;
   }
 
-  // Scorre il pannello: qui resta solo lo spazio in alto
-  @media @bp-sheet-narrow {
-    overflow-y: visible;
-    margin-right: 0;
-    padding: @list-pad-top 0 0;
+  @media @bp-mobile {
+    margin-right: -@space-3;
+    padding-right: @space-3;
+    padding-bottom: 40px;
   }
 }
 

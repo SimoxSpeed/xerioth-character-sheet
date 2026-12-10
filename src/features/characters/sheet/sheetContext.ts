@@ -1,11 +1,15 @@
 // Contesti della scheda (fuori dai componenti per l'HMR): tiri.
 // La scheda è sempre modificabile, come una scheda di carta con la matita in mano.
 import { createContext, useContext, type KeyboardEvent, type MouseEvent } from 'react'
-import type { RollTarget } from '../../dice/DiceRoller'
+import type { AutoRoll, RollTarget } from '../../dice/DiceRoller'
 
 export interface RollRequest {
   /** undefined = tiro libero. */
   target?: RollTarget
+  /** Tiro già fatto da fuori (popup della caratteristica): il pannello si apre col dado che rotola. */
+  auto?: AutoRoll
+  /** Il pannello mostra la freccia "indietro", che lo chiude e chiama questa funzione. */
+  onBack?: () => void
 }
 
 export const RollContext = createContext<(request: RollRequest) => void>(() => {})

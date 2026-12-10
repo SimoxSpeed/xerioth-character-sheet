@@ -14,6 +14,7 @@ import {
   type CharacterSheet,
 } from '../../api'
 import { MASTER_OPTIONS, sheetPowerSections, skillDisplayName } from '../sheetHelpers'
+import { UnlocksBox } from '../SheetSidebar'
 import styles from './TrainingTab.module.less'
 
 /** Una cosa che si sta allenando: capacità o potere. */
@@ -78,6 +79,11 @@ export function TrainingTab({ sheet }: { sheet: CharacterSheet }) {
 
   return (
     <section className={styles.tab}>
+      {/* Solo quando c'è qualcosa da sbloccare (pallino verde sulla linguetta) */}
+      <div className={styles.unlocks}>
+        <UnlocksBox sheet={sheet} />
+      </div>
+
       <div className={styles.summary}>
         <DisciplineCard title="Discipline mentali" hint="Intelligenza, Fascino, Freddezza · miracoli e poteri" breakdown={mental} />
         <DisciplineCard title="Discipline fisiche" hint="Costituzione, Abilità, Riflessi" breakdown={physical} />
