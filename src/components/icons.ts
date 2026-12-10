@@ -97,6 +97,9 @@ export {
   Square as CheckboxOffIcon,
   // Capacità e Poteri: MAX dal menu della riga
   ChevronsUp as MaxIcon,
+  // Linguette della scheda che non ci stanno: frecce per scorrerle
+  ChevronLeft as ScrollLeftIcon,
+  ChevronRight as ScrollRightIcon,
 } from 'lucide-react'
 export type { LucideIcon } from 'lucide-react'
 export { GoogleIcon } from './GoogleIcon'

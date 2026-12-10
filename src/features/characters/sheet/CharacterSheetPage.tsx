@@ -28,6 +28,8 @@ import {
   InventoryIcon,
   MoreIcon,
   PowersIcon,
+  ScrollLeftIcon,
+  ScrollRightIcon,
   SettingsIcon,
   SignOutIcon,
   SkillsIcon,
@@ -205,22 +207,7 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
             </aside>
 
             <section className={styles.main}>
-              <nav className={styles.tabs} role="tablist" aria-label="Sezioni della scheda">
-                {tabs.map((t) => (
-                  <button
-                    key={t.key}
-                    role="tab"
-                    aria-selected={tab === t.key}
-                    className={tab === t.key ? styles.tabActive : styles.tab}
-                    onClick={() => go(t.key)}
-                  >
-                    <t.icon aria-hidden />
-                    {t.label}
-                    {t.badge !== null && <span className={styles.badge}>{t.badge}</span>}
-                    {t.dot && <NewsDot />}
-                  </button>
-                ))}
-              </nav>
+              <TabStrip tabs={tabs} active={tab} onSelect={go} />
 
               {panels.map((key) => (
                 <Activity key={key} mode={key === panel ? 'visible' : 'hidden'}>
@@ -394,6 +381,105 @@ function NavButton({ tab, active, onClick }: { tab: TabDef; active: boolean; onC
         {tab.dot && <span className={styles.navDot} aria-label="Novità" />}
       </span>
       <span className={styles.navLabel}>{tab.label}</span>
+    </button>
+  )
+}
+
+/**
+ * Linguette principali. Quando non ci stanno tutte scorrono: il lato tagliato sfuma
+ * e ha una freccia che le fa scorrere.
+ */
+function TabStrip({ tabs, active, onSelect }: { tabs: TabDef[]; active: TabKey; onSelect: (key: TabKey) => void }) {
+  const navRef = useRef<HTMLElement>(null)
+  const [overflow, setOverflow] = useState({ left: false, right: false })
+  // Dove arriva lo scorrimento avviato da una freccia: durante l'animazione le frecce
+  // seguono già l'arrivo (quella di un lato che si raggiunge sparisce subito al clic)
+  const targetRef = useRef<number | null>(null)
+
+  const measure = useCallback(() => {
+    const nav = navRef.current
+    if (!nav) return
+    if (targetRef.current !== null && Math.abs(nav.scrollLeft - targetRef.current) < 1) targetRef.current = null
+    const position = targetRef.current ?? nav.scrollLeft
+    const left = position > 1
+    const right = position + nav.clientWidth < nav.scrollWidth - 1
+    setOverflow((o) => (o.left === left && o.right === right ? o : { left, right }))
+  }, [])
+
+  // Fine dello scorrimento (anche interrotto da rotella o dito): conta di nuovo la posizione vera
+  const settle = useCallback(() => {
+    targetRef.current = null
+    measure()
+  }, [measure])
+
+  // Si rimisura quando cambia la larghezza della barra o di una linguetta (badge, caratteri caricati)
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(nav)
+    for (const child of nav.children) observer.observe(child)
+    return () => observer.disconnect()
+  }, [measure, tabs.length])
+
+  function scroll(direction: -1 | 1) {
+    const nav = navRef.current
+    if (!nav) return
+    const max = nav.scrollWidth - nav.clientWidth
+    const from = targetRef.current ?? nav.scrollLeft
+    const target = Math.round(Math.min(max, Math.max(0, from + direction * nav.clientWidth * 0.6)))
+    targetRef.current = target
+    measure()
+    nav.scrollTo({ left: target, behavior: 'smooth' })
+  }
+
+  const fade = [overflow.left && styles.fadeLeft, overflow.right && styles.fadeRight].filter(Boolean).join(' ')
+
+  return (
+    <div className={styles.tabsBar}>
+      <nav
+        ref={navRef}
+        className={`${styles.tabs} ${fade}`}
+        role="tablist"
+        aria-label="Sezioni della scheda"
+        onScroll={measure}
+        onScrollEnd={settle}
+      >
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            role="tab"
+            aria-selected={active === t.key}
+            className={active === t.key ? styles.tabActive : styles.tab}
+            onClick={() => onSelect(t.key)}
+          >
+            <t.icon aria-hidden />
+            {t.label}
+            {t.badge !== null && <span className={styles.badge}>{t.badge}</span>}
+            {t.dot && <NewsDot />}
+          </button>
+        ))}
+      </nav>
+      <TabArrow side="left" shown={overflow.left} onClick={() => scroll(-1)} />
+      <TabArrow side="right" shown={overflow.right} onClick={() => scroll(1)} />
+    </div>
+  )
+}
+
+/** Freccia di un lato delle linguette: resta nella pagina e compare o sparisce in dissolvenza. */
+function TabArrow({ side, shown, onClick }: { side: 'left' | 'right'; shown: boolean; onClick: () => void }) {
+  const Icon = side === 'left' ? ScrollLeftIcon : ScrollRightIcon
+  return (
+    <button
+      type="button"
+      className={`${styles.tabsArrow} ${side === 'left' ? styles.tabsArrowLeft : styles.tabsArrowRight} ${shown ? styles.tabsArrowShown : ''}`}
+      onClick={onClick}
+      aria-label={side === 'left' ? 'Linguette precedenti' : 'Linguette successive'}
+      aria-hidden={!shown}
+      tabIndex={shown ? undefined : -1}
+    >
+      <Icon aria-hidden />
     </button>
   )
 }
