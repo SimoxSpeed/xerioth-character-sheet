@@ -41,7 +41,6 @@ export {
   Sun as SunIcon,
   Tornado as MadnessIcon,
   Trash2 as DeleteIcon,
-  TrendingUp as XpIcon,
   Type as FontIcon,
   TriangleAlert as WarningIcon,
   User as NpcIcon,

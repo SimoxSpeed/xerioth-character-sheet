@@ -18,7 +18,6 @@ import {
   MinusIcon,
   RESOURCE_ICONS,
   SpiritIcon,
-  XpIcon,
   type LucideIcon,
 } from '../../../components/icons'
 import {
@@ -58,6 +57,11 @@ const RESOURCE_COLORS: Record<string, string> = {
   anima: 'var(--c-soul)',
 }
 
+/** Bollicine della barra verde: sparse lungo la barra, ognuna col suo ritmo. */
+const FIZZ_BUBBLES: CSSProperties[] = Array.from({ length: 6 }, (_, i) => ({
+  left: `${8 + i * 14 + (i % 2) * 4}%`,
+  animationDelay: `${((i * 0.37) % 1.8).toFixed(2)}s`,
+}))
 
 /**
  * Intestazione fissa della scheda (la pagina non scorre).
@@ -188,6 +192,20 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
     </dl>
   )
 
+  // Quando si può salire di livello la barra è verde e frizzante (bollicine che salgono), niente badge
+  const xpBar = (
+    <>
+      <ProgressBar
+        label="Esperienza del livello"
+        value={xp.inLevel}
+        max={xp.nextLevelCost}
+        tone={xp.canLevelUp ? 'success' : 'xp'}
+      />
+      {xp.canLevelUp &&
+        FIZZ_BUBBLES.map((style, i) => <i key={i} className={styles.fizzBubble} style={style} aria-hidden />)}
+    </>
+  )
+
   const levelRow = (
     <button type="button" className={styles.levelRow} onClick={() => setEditor('xp')} title="Livello ed esperienza">
       <span className={styles.level}>
@@ -196,15 +214,12 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
         <strong>{sheet.level}</strong>
         <EditMark characterId={sheet.id} filters={LEVEL_EDITS} />
       </span>
-      <span className={styles.xpTrack}>
-        <ProgressBar label="Esperienza del livello" value={xp.inLevel} max={xp.nextLevelCost} tone="xp" />
-      </span>
+      <span className={styles.xpTrack}>{xpBar}</span>
       <span className={styles.xpText}>
-        <XpIcon aria-hidden />
+        <span className={styles.xpLabel}>XP</span>
         {fmt(xp.inLevel)}
         <small>/ {fmt(xp.nextLevelCost)}</small>
       </span>
-      {xp.canLevelUp && <span className={styles.levelUp}>Livello!</span>}
     </button>
   )
 
@@ -313,12 +328,16 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
                 <EditMark characterId={sheet.id} filters={IDENTITY_EDITS} />
               </span>
               <span className={styles.bandLevel}>
-                <LevelIcon aria-hidden /> {sheet.level}
+                <LevelIcon aria-hidden />
+                <small>Liv.</small>
+                <span className={styles.bandLevelNumber}>{sheet.level}</span>
                 <EditMark characterId={sheet.id} filters={LEVEL_EDITS} />
-                <span className={styles.bandXp}>
-                  <ProgressBar label="Esperienza del livello" value={xp.inLevel} max={xp.nextLevelCost} tone="xp" />
+                <span className={styles.bandXp}>{xpBar}</span>
+                <span className={styles.xpText}>
+                  <span className={styles.xpLabel}>XP</span>
+                  {fmt(xp.inLevel)}
+                  <small>/ {fmt(xp.nextLevelCost)}</small>
                 </span>
-                {xp.canLevelUp && <span className={styles.levelUp}>Livello!</span>}
               </span>
             </span>
             <DetailsChevron aria-hidden className={styles.bandChevron} />

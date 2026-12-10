@@ -3,7 +3,7 @@ import type { experienceStatus } from '../../../game/rules'
 import { Dialog } from '../../../components/Dialog'
 import { NumberField } from '../../../components/NumberField'
 import { ProgressBar } from '../../../components/ProgressBar'
-import { AddIcon, HpIcon, LevelIcon, MinusIcon, XpIcon, type LucideIcon } from '../../../components/icons'
+import { AddIcon, HpIcon, LevelIcon, MinusIcon, type LucideIcon } from '../../../components/icons'
 import type { CharacterSheet } from '../api'
 import styles from './VitalDialogs.module.less'
 import flashStyles from './HpFlash.module.less'
@@ -245,7 +245,7 @@ export function XpDialog({
         {status.canLevelUp && <p className={styles.levelUp}>Livello!</p>}
 
         <div className={styles.xpLine}>
-          <XpIcon aria-hidden />
+          <span className={styles.xpLabel}>XP</span>
           <strong>{fmt(status.inLevel)}</strong>
           <small>/ {fmt(status.nextLevelCost)}</small>
         </div>

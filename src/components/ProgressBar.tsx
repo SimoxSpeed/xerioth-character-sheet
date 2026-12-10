@@ -6,7 +6,7 @@ interface ProgressBarProps {
   max?: number | null
   /** Testo accessibile, es. "Avanzamento Intelligenza". */
   label: string
-  tone?: 'accent' | 'hp' | 'info' | 'xp' | 'custom'
+  tone?: 'accent' | 'hp' | 'info' | 'xp' | 'success' | 'custom'
   /** Testo mostrato al passaggio del mouse. */
   title?: string
 }

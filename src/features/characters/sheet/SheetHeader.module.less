@@ -202,8 +202,40 @@
 }
 
 .xp-track {
+  position: relative;
   flex: 1;
   min-width: 60px;
+}
+
+// Barra verde frizzante (telefono, si può salire di livello): bollicine che salgono e svaniscono
+.fizz-bubble {
+  position: absolute;
+  bottom: 1px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--success) 60%, white);
+  opacity: 0;
+  pointer-events: none;
+  animation: fizz 1.8s ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+@keyframes fizz {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px) scale(1);
+    opacity: 0;
+  }
 }
 
 .xp-text {
@@ -219,21 +251,12 @@
     color: var(--text-muted);
   }
 
-  :global(.lucide) {
-    align-self: center;
-    color: var(--c-xp);
-  }
 }
 
-.level-up {
-  flex: none;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--success);
-  color: var(--surface);
-  font-size: 12px;
-  font-weight: 700;
-  animation: pulse 1.6s ease-in-out infinite;
+// "XP" davanti ai punti, come le altre etichette della scheda
+.xp-label {
+  .sheet-label();
+  color: var(--c-xp);
 }
 
 // --- Modifica ---------------------------------------------------------------
@@ -533,6 +556,7 @@
   text-overflow: ellipsis;
 }
 
+// Simbolo → Liv. 23 → barra → punti attuali / necessari
 .band-level {
   display: flex;
   align-items: center;
@@ -540,18 +564,48 @@
   color: var(--c-xp);
   font-weight: 700;
   font-size: 14px;
+
+  > :global(.lucide) {
+    flex: none;
+  }
+
+  small {
+    .sheet-label();
+    color: var(--c-xp);
+  }
+
+  .xp-text {
+    font-size: 13px;
+    color: var(--text);
+
+    small {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+  }
+}
+
+.band-level-number {
+  font-variant-numeric: tabular-nums;
 }
 
 .band-xp {
+  position: relative;
   flex: 1;
-  max-width: 140px;
+  min-width: 40px;
 }
 
 .band-chevron {
   color: var(--text-muted);
 }
 
+// Una linea leggera la separa da nome e livello
 .band-chips {
+  padding-top: 6px;
+  border-top: 1px solid var(--frame-soft);
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, auto);
@@ -589,10 +643,4 @@
   gap: 6px;
   padding-top: 6px;
   border-top: 1px dashed var(--frame-soft);
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.6;
-  }
 }
