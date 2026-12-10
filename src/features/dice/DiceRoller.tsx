@@ -18,6 +18,7 @@ import { Checkbox } from '../../components/Checkbox'
 import { AddIcon, DiceIcon, HiddenIcon, MinusIcon, RerollIcon } from '../../components/icons'
 import { attributeValues, type CharacterSheet } from '../characters/api'
 import { useSaveRoll, type RollOutcome } from './api'
+import { isPhysicalInvalid, parsePhysical, PhysicalDieField } from './PhysicalDieField'
 import styles from './DiceRoller.module.less'
 
 /** Cosa si sta tirando: caratteristica, capacità o potere. Si tira sempre il d20. */
@@ -78,7 +79,7 @@ export function DiceRoller({ sheet, target, auto }: { sheet: CharacterSheet; tar
   const power = target.power ? { target: successTarget, level, isMaxed, bonus } : null
   const successDie = powerSuccessDieNeeded(successTarget, level, bonus)
 
-  const physicalInvalid = physical.trim() !== '' && parsePhysical(physical) === null
+  const physicalInvalid = isPhysicalInvalid(physical)
 
   function readValue(): number | null {
     return physical.trim() === '' ? rollDie('d20') : parsePhysical(physical)
@@ -150,6 +151,12 @@ export function DiceRoller({ sheet, target, auto }: { sheet: CharacterSheet; tar
     persist([first, value], state)
   }
 
+  // Il pulsante principale (e Invio nel campo del dado fisico)
+  function roll() {
+    if (phase.step === 'reroll') onReroll(phase.first, phase.n)
+    else onRoll()
+  }
+
   const first = phase.step === 'reroll' ? phase.first : phase.step === 'done' ? phase.results[0] : undefined
   const second = phase.step === 'done' ? phase.results[1] : undefined
   const state = phase.step === 'done' ? phase.state : null
@@ -198,7 +205,7 @@ export function DiceRoller({ sheet, target, auto }: { sheet: CharacterSheet; tar
             type="button"
             className={`btn btn--primary ${styles.rollButton}`}
             disabled={physicalInvalid}
-            onClick={() => (phase.step === 'reroll' ? onReroll(phase.first, phase.n) : onRoll())}
+            onClick={roll}
           >
             {phase.step === 'reroll' ? <RerollIcon aria-hidden /> : <DiceIcon aria-hidden />}
             {phase.step === 'reroll' ? 'Ritira il fallimento!' : physical.trim() ? 'Registra' : 'Tira il d20'}
@@ -207,17 +214,7 @@ export function DiceRoller({ sheet, target, auto }: { sheet: CharacterSheet; tar
           <div className={styles.options}>
             <label className={styles.inline}>
               Dado fisico
-              <input
-                className={`input ${styles.physical}`}
-                type="number"
-                min={1}
-                max={20}
-                value={physical}
-                onChange={(e) => setPhysical(e.target.value)}
-                placeholder="1–20"
-                aria-label="Risultato del dado fisico"
-                aria-invalid={physicalInvalid}
-              />
+              <PhysicalDieField value={physical} onChange={setPhysical} onSubmit={roll} />
             </label>
             {phase.step === 'ready' && (
               <Checkbox className={styles.inline} checked={hidden} onChange={setHidden}>
@@ -343,11 +340,6 @@ function SuccessFact({ die, total }: { die: number | null; total: number | null 
       </dd>
     </div>
   )
-}
-
-export function parsePhysical(text: string): number | null {
-  const n = Math.trunc(Number(text))
-  return n >= 1 && n <= 20 ? n : null
 }
 
 /** Quanto resta visibile al centro il dado fermo, prima di spostarsi. */

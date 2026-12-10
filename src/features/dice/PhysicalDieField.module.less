@@ -1,0 +1,10 @@
+// più specifico di .input (width: 100%)
+input.physical {
+  width: 72px;
+}
+
+// Invio con un valore fuori da 1–20: rosso finché il valore non torna valido (anche col focus)
+input.error,
+input.error:focus {
+  border-color: var(--danger);
+}

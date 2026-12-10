@@ -5,7 +5,7 @@ import { Dialog } from '../../../components/Dialog'
 import { NumberField } from '../../../components/NumberField'
 import { Checkbox } from '../../../components/Checkbox'
 import { DiceIcon, HiddenIcon } from '../../../components/icons'
-import { parsePhysical } from '../../dice/DiceRoller'
+import { isPhysicalInvalid, PhysicalDieField } from '../../dice/PhysicalDieField'
 import { useUpdateAttribute, type CharacterSheet } from '../api'
 import { AskMasterButton } from '../../threads/AskMasterButton'
 import { useCanRoll, useRoll } from './sheetContext'
@@ -85,7 +85,7 @@ function AttributeDialog({
   const { value, advancement } = attributeRow(sheet, attribute)
   const [hidden, setHidden] = useState(false)
   const [physical, setPhysical] = useState('')
-  const physicalInvalid = physical.trim() !== '' && parsePhysical(physical) === null
+  const physicalInvalid = isPhysicalInvalid(physical)
 
   function rollNow() {
     onClose()
@@ -154,17 +154,7 @@ function AttributeDialog({
           <div className={styles.options}>
             <label className={styles.inline}>
               Dado fisico
-              <input
-                className={`input ${styles.physical}`}
-                type="number"
-                min={1}
-                max={20}
-                value={physical}
-                onChange={(e) => setPhysical(e.target.value)}
-                placeholder="1–20"
-                aria-label="Risultato del dado fisico"
-                aria-invalid={physicalInvalid}
-              />
+              <PhysicalDieField value={physical} onChange={setPhysical} onSubmit={rollNow} />
             </label>
             <Checkbox className={styles.inline} checked={hidden} onChange={setHidden}>
               <HiddenIcon aria-hidden /> Nascosto
