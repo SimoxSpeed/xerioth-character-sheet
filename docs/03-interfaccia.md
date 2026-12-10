@@ -400,10 +400,10 @@ Uguale in tutti gli stili:
 ```
 ┌───────────────────────────────────┐
 │ Ruba tempo                      ✕ │
-│ ┌─────────┐┌─────────┐┌─────────┐ │
-│ │ LIVELLO ││ INTELL. ││  MOD.   │ │
-│ │    1    ││   23    ││   +4    │ │
-│ └─────────┘└─────────┘└─────────┘ │
+│ ┌──────┐┌──────┐┌──────┐┌──────┐  │
+│ │LIVEL.││INTEL.││ MOD. ││BONUS │  │
+│ │  1   ││  23  ││  +4  ││  0   │  │
+│ └──────┘└──────┘└──────┘└──────┘  │
 │ ┌───────────────────────────────┐ │
 │ │           RIUSCITA            │ │
 │ │           3     31            │ │
@@ -423,14 +423,15 @@ Uguale in tutti gli stili:
 - **Tiro nascosto**: a dado fermo, sopra il d20 compare l'icona di "Nascosto" (occhio barrato); anche sopra il dado del **ritiro**, che resta nascosto come il tiro di partenza (si salva con lui). Nel tiro libero un'icona sola sopra la fila di dadi.
 - **Nessuna scritta Successo / Fallimento.** Poteri: l'esito si legge dal totale contro la riuscita (a livello 0 solo dal 20 naturale), e dado e totale si colorano di verde o rosso; senza riuscita fissata colore neutro. Caratteristiche e capacità: colore neutro, nessun esito (le classi difficoltà le sa il Master).
 - **1 naturale** al primo d20: sempre rosso, qualunque sia il totale, anche per caratteristiche e capacità (che però non si ritirano).
-- Il totale è la somma di d20, caratteristica, modificatore e livello (doc 01 §7), ma la somma **non si scrive**: si vedono i riquadri di riferimento e il totale. Riquadri in quest'ordine: **Livello, caratteristica, Mod.**, che si dividono la riga in parti uguali. Per le caratteristiche il riquadro Livello non c'è.
+- Il totale è la somma di d20, caratteristica, modificatore, livello e bonus (doc 01 §7), ma la somma **non si scrive**: si vedono i riquadri di riferimento e il totale. Riquadri in quest'ordine: **Livello, caratteristica, Mod., Bonus**, che si dividono la riga in parti uguali. Per le caratteristiche il riquadro Livello non c'è.
+- **Bonus**: numero scritto a mano, come il valore delle caratteristiche (`NumberField`: si vede come testo con un bordo tratteggiato sempre visibile, stretto intorno alle cifre; al clic si modifica; durante il tiro, bloccato, il bordo sparisce); anche negativo, vuoto = 0. Il riquadro è alto come gli altri. Si somma al totale e, nei poteri, alla riuscita (cambia il dado da fare e l'esito). Da quando si tira è bloccato col valore usato; "Nuovo tiro" lo svuota. Non c'è nel popup Dettaglio caratteristica. Nel registro il bonus è solo dentro il totale (`details.manual_bonus`).
 - **Riuscita (poteri)**: un riquadro su tutta la larghezza, sotto gli altri, con due valori affiancati, il **dado** da fare adesso e il **totale** da fare; "—" tenue per quelli che mancano (riuscita non fissata; a livello 0 il dado è comunque 20).
 - **Ritiro (poteri)**: se il primo dado fallisce (rosso, anche per un 1 naturale) compare **Ritira il fallimento!** (con dado fisico); a livello 0 no, il fallimento è subito definitivo. Al ritiro si tira **davvero un secondo d20 sotto al primo**: il secondo entra crescendo e il primo **sale per fargli spazio**. A destra del secondo c'è il **Limite** (2 × livello; al MAX 19): verde se il ritiro è entro il limite, rosso altrimenti.
 - Anche "Nuovo tiro" riparte dalle opzioni.
 - Storico dei tiri: l'esito compare per i poteri (automatico) e, col 1 naturale, per caratteristiche e capacità (fallimento); niente menu per segnarlo a mano.
 
 ### Tiro libero
-Dal dado flottante (o dalla linguetta Tiri): **qualsiasi dado classico** — d4, d6, d8, d10, d12, d20, d100 — anche più d'uno (− 3 + → **Tira 3d6**: si tirano **davvero 3 dadi**, piccoli e in fila, che rotolano e si fermano uno dopo l'altro; fermi tutti, sotto compare il **totale** grande, che sale fino alla somma). Non è legato alla scheda: **niente caratteristica, niente dado fisico, niente esito**; resta solo "Nascosto".
+Dal dado flottante (o dalla linguetta Tiri): **qualsiasi dado classico** — d4, d6, d8, d10, d12, d20, d100 — anche più d'uno (− 3 + → **Tira 3d6**: si tirano **davvero 3 dadi**, piccoli e in fila, che rotolano e si fermano uno dopo l'altro; fermi tutti, sotto compare il **totale** grande, che sale fino alla somma). Non è legato alla scheda: **niente caratteristica, niente dado fisico, niente esito**; restano "Nascosto" e, tutto a destra, **Bonus** (come nel pannello del tiro, si svuota a ogni tiro). Col bonus il totale lo comprende: un dado solo scivola a sinistra e a destra compare il totale, come nel pannello del tiro; senza bonus resta solo il dado.
 
 Ogni tiro va nel registro della campagna, visibile al gruppo secondo le regole del doc 02.
 

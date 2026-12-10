@@ -240,6 +240,8 @@ capacità, poteri:   totale = d20 + caratteristica + modificatore + livello   (N
 caratteristiche:    totale = d20 + caratteristica + modificatore
 ```
 
+A questi si aggiunge un eventuale **bonus scritto a mano** nel tiro (anche negativo), che nei poteri vale anche per la riuscita.
+
 Es. Spada (Abilità 15, mod +1, liv. 1) con d20 = 7 → totale **24**. L'app mostra caratteristica, modificatore e livello come riquadri e poi **solo il totale**, non la somma scritta (`rollBonus` in `src/game/rules/dice.ts`).
 
 ### Caratteristiche e capacità

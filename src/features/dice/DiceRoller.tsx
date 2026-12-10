@@ -15,6 +15,7 @@ import {
   type PowerRollState,
 } from '../../game/rules'
 import { Checkbox } from '../../components/Checkbox'
+import { NumberField } from '../../components/NumberField'
 import { AddIcon, DiceIcon, HiddenIcon, MinusIcon, RerollIcon } from '../../components/icons'
 import { attributeValues, type CharacterSheet } from '../characters/api'
 import { useSaveRoll, type RollOutcome } from './api'
@@ -64,6 +65,8 @@ export function DiceRoller({ sheet, target, auto }: { sheet: CharacterSheet; tar
 
   const [hidden, setHidden] = useState(auto?.hidden ?? false)
   const [physical, setPhysical] = useState(auto?.physical ?? '')
+  // Bonus scritto a mano: bloccato da quando si tira, si svuota con "Nuovo tiro"
+  const [extra, setExtra] = useState<number | null>(null)
   const [phase, setPhase] = useState<Phase>({ step: 'ready' })
   const rolls = useRef(0)
   const autoDone = useRef(false)
@@ -74,8 +77,10 @@ export function DiceRoller({ sheet, target, auto }: { sheet: CharacterSheet; tar
   const successTarget = target.power?.successTarget ?? null
   const attributeValue = attribute ? attributes[attribute] : null
   const label = target.label
-  // Totale = d20 + caratteristica + modificatore + livello (docs/01 §7)
-  const bonus = rollBonus(attributeValue, level)
+  // Totale = d20 + caratteristica + modificatore + livello (docs/01 §7) + bonus scritto a mano
+  const sheetBonus = rollBonus(attributeValue, level)
+  const manualBonus = extra ?? 0
+  const bonus = sheetBonus + manualBonus
   const power = target.power ? { target: successTarget, level, isMaxed, bonus } : null
   const successDie = powerSuccessDieNeeded(successTarget, level, bonus)
 
@@ -102,7 +107,8 @@ export function DiceRoller({ sheet, target, auto }: { sheet: CharacterSheet; tar
         attribute_value: attributeValue,
         modifier: attributeValue === null ? null : attributeModifier(attributeValue),
         level,
-        bonus,
+        bonus: sheetBonus,
+        manual_bonus: manualBonus,
         is_maxed: isMaxed,
         power: !!target.power,
         success_target: successTarget,
@@ -171,6 +177,20 @@ export function DiceRoller({ sheet, target, auto }: { sheet: CharacterSheet; tar
         {!target.attributeOnly && <Fact label="Livello" value={level ?? 'NA'} extra={isMaxed ? 'MAX' : undefined} />}
         {attribute && <Fact label={ATTRIBUTES[attribute].label} value={attributeValue ?? '—'} />}
         {attributeValue !== null && <Fact label="Mod." value={`+${attributeModifier(attributeValue)}`} />}
+        <div>
+          <dt>Bonus</dt>
+          <dd>
+            <NumberField
+              className={styles.bonus}
+              value={extra}
+              onCommit={setExtra}
+              label="Bonus"
+              nullable
+              placeholder="0"
+              disabled={phase.step !== 'ready'}
+            />
+          </dd>
+        </div>
         {target.power && <SuccessFact die={successDie} total={successTarget} />}
       </dl>
 
@@ -196,7 +216,14 @@ export function DiceRoller({ sheet, target, auto }: { sheet: CharacterSheet; tar
       )}
 
       {phase.step === 'done' ? (
-        <button type="button" className={`btn btn--ghost ${styles.againButton}`} onClick={() => setPhase({ step: 'ready' })}>
+        <button
+          type="button"
+          className={`btn btn--ghost ${styles.againButton}`}
+          onClick={() => {
+            setExtra(null)
+            setPhase({ step: 'ready' })
+          }}
+        >
           <DiceIcon aria-hidden /> Nuovo tiro
         </button>
       ) : (
@@ -354,12 +381,15 @@ function RollStage({
   total,
   tone,
   totalLabel = 'Totale',
+  sides = 20,
   hidden = false,
 }: {
   value: number
   total: number
   tone: Tone
   hidden?: boolean
+  /** Facce del dado (tiro libero). */
+  sides?: number
   /** Etichetta del numero a destra (il ritiro mostra il limite, 2 × livello). */
   totalLabel?: string
 }) {
@@ -379,7 +409,7 @@ function RollStage({
   return (
     <div className={`${styles.stage} ${settled ? styles.stageSettled : ''}`}>
       <div className={styles.stageDie}>
-        <D20 value={value} tone={tone} hidden={hidden} onSettled={() => setLanded(true)} />
+        <D20 value={value} tone={tone} sides={sides} hidden={hidden} onSettled={() => setLanded(true)} />
       </div>
       <div className={`${styles.total} ${toneClass}`} aria-hidden={!settled}>
         <small>{totalLabel}</small>
@@ -417,10 +447,21 @@ function CountUp({ from, to, run }: { from: number; to: number; run: boolean }) 
  * Più dadi: si tirano davvero tutti, ognuno rotola e si ferma uno dopo l'altro;
  * quando sono fermi tutti compare il totale, che sale fino alla somma.
  */
-function MultiRoll({ results, sides, hidden = false }: { results: number[]; sides: number; hidden?: boolean }) {
+function MultiRoll({
+  results,
+  sides,
+  bonus = 0,
+  hidden = false,
+}: {
+  results: number[]
+  sides: number
+  /** Bonus scritto a mano, nel totale. */
+  bonus?: number
+  hidden?: boolean
+}) {
   const [settled, setSettled] = useState(0)
   const done = settled >= results.length
-  const total = results.reduce((a, b) => a + b, 0)
+  const total = results.reduce((a, b) => a + b, 0) + bonus
 
   return (
     <div className={styles.multi}>
@@ -458,23 +499,27 @@ export function FreeRoller({ sheet }: { sheet: CharacterSheet }) {
   const [die, setDie] = useState<DieKind>('d20')
   const [count, setCount] = useState(1)
   const [hidden, setHidden] = useState(false)
-  const [last, setLast] = useState<{ die: DieKind; results: number[]; hidden: boolean; n: number } | null>(null)
+  // Bonus scritto a mano: si svuota a ogni tiro
+  const [extra, setExtra] = useState<number | null>(null)
+  const [last, setLast] = useState<{ die: DieKind; results: number[]; bonus: number; hidden: boolean; n: number } | null>(null)
 
   const name = `${count > 1 ? count : ''}${DIE_LABELS[die]}`
 
   function roll() {
     const results = Array.from({ length: count }, () => rollDie(die))
-    setLast((l) => ({ die, results, hidden, n: (l?.n ?? 0) + 1 }))
+    const bonus = extra ?? 0
+    setLast((l) => ({ die, results, bonus, hidden, n: (l?.n ?? 0) + 1 }))
+    setExtra(null)
     save.mutate({
       campaignId: sheet.campaign_id,
       characterId: sheet.id,
       label: name,
       die,
       results,
-      total: results.reduce((a, b) => a + b, 0),
+      total: results.reduce((a, b) => a + b, 0) + bonus,
       outcome: null,
       hidden,
-      details: {},
+      details: { manual_bonus: bonus },
     })
   }
 
@@ -497,10 +542,20 @@ export function FreeRoller({ sheet }: { sheet: CharacterSheet }) {
       {last && (
         // Tiro nascosto: spazio sopra i dadi per l'icona (sotto ci sono i pulsanti dei dadi)
         <div className={`${styles.result} ${last.hidden ? styles.resultHidden : ''}`} aria-live="polite">
-          {last.results.length === 1 ? (
-            <D20 key={last.n} value={last.results[0]!} tone="neutral" sides={dieSides(last.die)} hidden={last.hidden} />
+          {/* Un dado senza bonus: solo il dado; col bonus anche il totale, come nel pannello del tiro */}
+          {last.results.length > 1 ? (
+            <MultiRoll key={last.n} results={last.results} sides={dieSides(last.die)} bonus={last.bonus} hidden={last.hidden} />
+          ) : last.bonus !== 0 ? (
+            <RollStage
+              key={last.n}
+              value={last.results[0]!}
+              total={last.results[0]! + last.bonus}
+              tone="neutral"
+              sides={dieSides(last.die)}
+              hidden={last.hidden}
+            />
           ) : (
-            <MultiRoll key={last.n} results={last.results} sides={dieSides(last.die)} hidden={last.hidden} />
+            <D20 key={last.n} value={last.results[0]!} tone="neutral" sides={dieSides(last.die)} hidden={last.hidden} />
           )}
         </div>
       )}
@@ -524,6 +579,10 @@ export function FreeRoller({ sheet }: { sheet: CharacterSheet }) {
         <Checkbox className={styles.inline} checked={hidden} onChange={setHidden}>
           <HiddenIcon aria-hidden /> Nascosto
         </Checkbox>
+        <span className={styles.inline}>
+          Bonus
+          <NumberField className={styles.bonus} value={extra} onCommit={setExtra} label="Bonus" nullable placeholder="0" />
+        </span>
       </div>
 
       {save.error && <p className="error-box">{save.error.message}</p>}

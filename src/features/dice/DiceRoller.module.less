@@ -73,6 +73,20 @@ dd.success-values {
   }
 }
 
+// Bonus scritto a mano: il bordo tratteggiato di NumberField (1px) non deve alzare il riquadro;
+// largo quanto le cifre (NumberField ha min-width 2.2em, quasi tutto il riquadro coi numeri grandi)
+button.bonus,
+input.bonus {
+  margin: -1px 0;
+  min-width: 0;
+  padding: 0 6px;
+}
+
+// Modificabile: il tratteggio di NumberField sempre visibile, non solo al passaggio (button: più specifico di .display)
+button.bonus:not(:disabled) {
+  border-color: var(--frame);
+}
+
 .muted {
   color: var(--text-muted);
 }
