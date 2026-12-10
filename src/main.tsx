@@ -6,9 +6,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { routes } from './App'
 import './styles/global.less'
 import { applySettings, readLocalSettings } from './features/settings/preferences'
+import { installTouchEnterKey } from './lib/touchEnterKey'
 
 // Prima del primo disegno, per non far "saltare" tema e caratteri (dopo l'accesso valgono quelli dell'account).
 applySettings(readLocalSettings())
+installTouchEnterKey()
 
 const queryClient = new QueryClient({
   defaultOptions: {
