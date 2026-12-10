@@ -69,8 +69,12 @@ interface TabDef {
   dot?: boolean
 }
 
-/** Linguette nella barra in basso su telefono; le altre stanno in "Altro". */
+/**
+ * Linguette nella barra in basso su telefono: le prime tre presenti di questo elenco
+ * (senza Poteri entra il Diario), così il dado resta al centro. Le altre stanno in "Altro".
+ */
 const PRIMARY_MOBILE: TabKey[] = ['capacita', 'poteri', 'inventario', 'diario']
+const MOBILE_SLOTS = 3
 
 /**
  * Scheda personaggio: intestazione con tutti i dati a vista, colonna delle
@@ -177,8 +181,8 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
   })
   const selectPower = useCallback((kind: string) => goRef.current('poteri', kind), [])
 
-  const mobileTabs = tabs.filter((t) => PRIMARY_MOBILE.includes(t.key))
-  const otherTabs = tabs.filter((t) => !PRIMARY_MOBILE.includes(t.key))
+  const mobileTabs = tabs.filter((t) => PRIMARY_MOBILE.includes(t.key)).slice(0, MOBILE_SLOTS)
+  const otherTabs = tabs.filter((t) => !mobileTabs.includes(t))
   const otherActive = otherTabs.some((t) => t.key === tab)
   // "Altro" somma le linguette che contiene; Domande comprende già tutte le modifiche
   const otherBadge = otherTabs.reduce((n, t) => n + (t.badge ?? 0), 0)
