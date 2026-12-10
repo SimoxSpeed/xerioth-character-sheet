@@ -31,6 +31,7 @@ export {
   Minus as MinusIcon,
   Moon as MoonIcon,
   NotebookPen as NoteIcon,
+  UserRoundPen as DrawerIcon,
   Pencil as EditIcon,
   Plus as AddIcon,
   RotateCcw as RerollIcon,

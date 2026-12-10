@@ -26,7 +26,9 @@ export function ProgressBar({ value, max = null, label, tone = 'accent', title }
     >
       <div
         className={`${styles.fill} ${styles[tone]} ${indeterminate ? styles.indeterminate : ''}`}
-        style={indeterminate ? undefined : { width: `${ratio * 100}%` }}
+        // Riempimento largo quanto il binario, spostato a sinistra della parte vuota: si anima
+        // transform (scheda grafica), non width, così resta fluido anche mentre la pagina lavora
+        style={indeterminate ? undefined : { transform: `translateX(${(ratio - 1) * 100}%)` }}
       />
     </div>
   )

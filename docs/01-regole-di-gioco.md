@@ -187,7 +187,7 @@ Fonte: *Xerioth Master › Avanzamenti › A38 (Aumento livello personaggio)*.
 
 Verifica (Omnia): Σ dal livello 1 al 23 = **41.400**; 48.258 − 41.400 = **6.858**. ✅
 
-Quando l'esperienza del livello raggiunge la soglia del livello successivo (Omnia: 6.858 ≥ 3.000), l'app mostra **"Puoi salire di livello"**. Il livello lo alza il giocatore; l'esperienza eccedente resta nel nuovo livello.
+Quando l'esperienza del livello raggiunge la soglia del livello successivo (Omnia: 6.858 ≥ 3.000), l'app lo mostra con la **barra dell'esperienza verde e frizzante** (bollicine), ovunque compaia (intestazione, fascia del telefono, finestra Livello ed esperienza). Il livello lo alza il giocatore; l'esperienza eccedente resta nel nuovo livello.
 
 ---
 

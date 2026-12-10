@@ -15,6 +15,8 @@ interface DialogProps {
   width?: number
   /** Freccia a sinistra del titolo: torna alla finestra da cui si è arrivati. */
   onBack?: () => void
+  /** Su telefono occupa tutto lo schermo invece di salire a metà. */
+  fullScreen?: boolean
 }
 
 /**
@@ -22,7 +24,7 @@ interface DialogProps {
  * Se un modulo dentro ha modifiche non salvate (`useUnsavedChanges`), ✕, Esc e clic fuori
  * chiedono prima conferma.
  */
-export function Dialog({ open, onClose, title, subtitle, children, width = 720, onBack }: DialogProps) {
+export function Dialog({ open, onClose, title, subtitle, children, width = 720, onBack, fullScreen = false }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const confirm = useConfirm()
@@ -50,7 +52,7 @@ export function Dialog({ open, onClose, title, subtitle, children, width = 720, 
   return (
     <dialog
       ref={ref}
-      className={styles.dialog}
+      className={`${styles.dialog} ${fullScreen ? styles.fullScreen : ''}`}
       style={{ maxWidth: width }}
       onCancel={(e) => {
         // In React gli eventi di <dialog> risalgono l'albero: conta solo questa finestra

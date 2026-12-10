@@ -1,0 +1,98 @@
+@import '../../../styles/tokens.less';
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  gap: @space-3;
+}
+
+// Ritratto grande accanto al nome; sotto, il link del ritratto
+.who {
+  display: flex;
+  align-items: center;
+  gap: @space-3;
+  min-width: 0;
+}
+
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: @space-2;
+  min-width: 0;
+}
+
+.name {
+  font-family: @font-display;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+// Classe, Razza, Allineamento: etichetta a sinistra, valore a destra
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: @space-2;
+  margin: 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: @space-2;
+
+  dt {
+    .sheet-label();
+  }
+
+  dd {
+    display: flex;
+    min-width: 0;
+    margin: 0;
+  }
+}
+
+// La classe per ora non si modifica: testo, nel colore della riga sotto il nome del PC
+.fixed {
+  padding: 0 4px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+// Aspetto: lo stesso dell'intestazione del PC, un po' più grande e arioso
+// (dl davanti: più specifico delle regole dell'intestazione, qualunque sia l'ordine dei fogli)
+.looks dl {
+  gap: 8px 20px;
+  padding: 8px 0;
+
+  dt {
+    font-size: 11px;
+  }
+
+  dd {
+    font-size: 16.5px;
+
+    small {
+      font-size: 13px;
+    }
+  }
+}
+
+.level {
+  display: flex;
+  flex-direction: column;
+  gap: @space-3;
+  padding-top: @space-3;
+  border-top: 1px solid var(--frame-soft);
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  .sheet-label();
+  color: var(--c-xp);
+}

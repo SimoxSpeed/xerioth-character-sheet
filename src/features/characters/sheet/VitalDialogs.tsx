@@ -5,6 +5,7 @@ import { NumberField } from '../../../components/NumberField'
 import { ProgressBar } from '../../../components/ProgressBar'
 import { AddIcon, HpIcon, LevelIcon, MinusIcon, type LucideIcon } from '../../../components/icons'
 import type { CharacterSheet } from '../api'
+import { XpBar } from './XpBar'
 import styles from './VitalDialogs.module.less'
 import flashStyles from './HpFlash.module.less'
 
@@ -213,24 +214,40 @@ export function CounterDialog({
   )
 }
 
-export function XpDialog({
-  open,
-  onClose,
-  level,
-  status,
-  onLevel,
-  onXp,
-}: {
-  open: boolean
-  onClose: () => void
+interface XpProps {
   level: number
   status: ReturnType<typeof experienceStatus>
   onLevel: (level: number) => void
   onXp: (delta: number) => void
-}) {
+}
+
+export function XpDialog({ open, onClose, ...props }: XpProps & { open: boolean; onClose: () => void }) {
   return (
     <Dialog open={open} onClose={onClose} title="Livello ed esperienza" width={440}>
-      <div className={styles.body} style={{ '--tone': 'var(--c-xp)' } as CSSProperties}>
+      <XpPanel {...props} />
+    </Dialog>
+  )
+}
+
+/**
+ * Livello (− / +) ed esperienza (barra, Togli / Aggiungi): il contenuto della finestra,
+ * anche dentro il drawer del personaggio (lì senza focus sul campo, la tastiera non si apre da sola).
+ */
+export function XpPanel({
+  level,
+  status,
+  onLevel,
+  onXp,
+  autoFocus = true,
+  compact = false,
+}: XpProps & {
+  autoFocus?: boolean
+  /** Compatto (drawer del personaggio): livello e punti sulla stessa riga, tutto più piccolo. */
+  compact?: boolean
+}) {
+  return (
+    <div className={`${styles.body} ${compact ? styles.compact : ''}`} style={{ '--tone': 'var(--c-xp)' } as CSSProperties}>
+      <div className={styles.xpHead}>
         <div className={styles.big}>
           <button type="button" className={styles.step} onClick={() => onLevel(level - 1)} disabled={level <= 0} aria-label="Diminuisci livello">
             <MinusIcon aria-hidden />
@@ -242,17 +259,21 @@ export function XpDialog({
             <AddIcon aria-hidden />
           </button>
         </div>
-        {status.canLevelUp && <p className={styles.levelUp}>Livello!</p>}
 
         <div className={styles.xpLine}>
           <span className={styles.xpLabel}>XP</span>
           <strong>{fmt(status.inLevel)}</strong>
           <small>/ {fmt(status.nextLevelCost)}</small>
         </div>
-        <ProgressBar label="Esperienza del livello" value={status.inLevel} max={status.nextLevelCost} tone="xp" />
-
-        <AmountPad minus={{ label: 'Togli' }} plus={{ label: 'Aggiungi' }} onApply={(sign, amount) => onXp(sign * amount)} />
       </div>
-    </Dialog>
+      <XpBar status={status} />
+
+      <AmountPad
+        minus={{ label: 'Togli' }}
+        plus={{ label: 'Aggiungi' }}
+        onApply={(sign, amount) => onXp(sign * amount)}
+        autoFocus={autoFocus}
+      />
+    </div>
   )
 }

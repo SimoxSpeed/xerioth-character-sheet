@@ -8,8 +8,8 @@ import { ProgressBar } from '../../../components/ProgressBar'
 import { useToast } from '../../../components/Toast'
 import {
   AddIcon,
-  CollapseIcon,
-  ExpandIcon,
+  DrawerIcon,
+  EditIcon,
   FateIcon,
   GoldIcon,
   HpIcon,
@@ -29,9 +29,13 @@ import {
   xpTotal,
   type CharacterSheet,
 } from '../api'
-import { classesLabel, raceLabel } from '../labels'
+import { classesLabel } from '../labels'
 import { CounterDialog, HpDialog, XpDialog, type HpFlash } from './VitalDialogs'
 import { EditMark } from './EditMark'
+import { XpBar } from './XpBar'
+import { CharacterDrawer } from './CharacterDrawer'
+import { PortraitDialog } from './PortraitDialog'
+import { AlignmentSelect, RaceSelect } from './IdentitySelects'
 import { AttributePills } from './AttributePills'
 import { HP_FIELDS, VITAL_FIELDS, type EditFilter } from '../../masterEdits/api'
 import styles from './SheetHeader.module.less'
@@ -57,16 +61,10 @@ const RESOURCE_COLORS: Record<string, string> = {
   anima: 'var(--c-soul)',
 }
 
-/** Bollicine della barra verde: sparse lungo la barra, ognuna col suo ritmo. */
-const FIZZ_BUBBLES: CSSProperties[] = Array.from({ length: 6 }, (_, i) => ({
-  left: `${8 + i * 14 + (i % 2) * 4}%`,
-  animationDelay: `${((i * 0.37) % 1.8).toFixed(2)}s`,
-}))
-
 /**
  * Intestazione fissa della scheda (la pagina non scorre).
  * Desktop: targhetta con tutti i dati e parametri vitali su una fila; sotto i 1100 px anche le caratteristiche.
- * Telefono: fascia compatta con nome, livello, parametri vitali e caratteristiche; i dettagli si aprono col nome.
+ * Telefono: fascia compatta con nome, livello, parametri vitali e caratteristiche; il tocco sul nome apre il drawer del personaggio.
  */
 export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
   const update = useUpdateCharacter(sheet.id)
@@ -75,7 +73,8 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
   const toast = useToast()
   const [editor, setEditor] = useState<Editor>(null)
   const [hpFlash, setHpFlash] = useState<HpFlash | null>(null)
-  const [details, setDetails] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  const [portraitOpen, setPortraitOpen] = useState(false)
 
   const catalog = useCatalog()
   const attributes = attributeValues(sheet)
@@ -88,7 +87,6 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
   const hp = currentHp(hpMax ?? 0, sheet.temp_hp, sheet.damage_taken)
   const total = xpTotal(sheet)
   const xp = experienceStatus(total, sheet.level)
-  const alignment = catalog.alignment(sheet.alignment_key)
 
   /** Cambia un valore e propone "Annulla" con il valore precedente. */
   function track(label: string, from: number, to: number, apply: (v: number) => void) {
@@ -158,12 +156,25 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
     </div>
   )
 
+  // Ritratto: solo il link all'immagine, i file non si caricano
+  const setPortrait = (portrait_url: string | null) => update.mutate({ portrait_url })
+
+  // Nome, razza e allineamento: modificabili con un clic, come l'aspetto (la classe per ora no)
+  const setName = (name: string) => name && update.mutate({ name })
+  const setRace = (race_key: string | null) => update.mutate({ race_key })
+  const setAlignment = (alignment_key: string | null) => update.mutate({ alignment_key })
+  const setLevel = (level: number) => track('Livello', sheet.level, Math.max(0, level), (x) => update.mutate({ level: x }))
+
   const lineage = (
-    <p className={styles.lineage}>
+    <div className={styles.lineage}>
       <span>{classesLabel(sheet.character_classes)}</span>
-      <span>{raceLabel(sheet.race_key)}</span>
-      <span>{alignment?.name ?? '—'}</span>
-    </p>
+      <span>
+        <RaceSelect value={sheet.race_key} onChange={setRace} inline />
+      </span>
+      <span>
+        <AlignmentSelect value={sheet.alignment_key} onChange={setAlignment} inline />
+      </span>
+    </div>
   )
 
   // Aspetto: sempre modificabile con un clic, come scrivere a matita sulla scheda
@@ -192,20 +203,6 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
     </dl>
   )
 
-  // Quando si può salire di livello la barra è verde e frizzante (bollicine che salgono), niente badge
-  const xpBar = (
-    <>
-      <ProgressBar
-        label="Esperienza del livello"
-        value={xp.inLevel}
-        max={xp.nextLevelCost}
-        tone={xp.canLevelUp ? 'success' : 'xp'}
-      />
-      {xp.canLevelUp &&
-        FIZZ_BUBBLES.map((style, i) => <i key={i} className={styles.fizzBubble} style={style} aria-hidden />)}
-    </>
-  )
-
   const levelRow = (
     <button type="button" className={styles.levelRow} onClick={() => setEditor('xp')} title="Livello ed esperienza">
       <span className={styles.level}>
@@ -214,7 +211,9 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
         <strong>{sheet.level}</strong>
         <EditMark characterId={sheet.id} filters={LEVEL_EDITS} />
       </span>
-      <span className={styles.xpTrack}>{xpBar}</span>
+      <span className={styles.xpTrack}>
+        <XpBar status={xp} />
+      </span>
       <span className={styles.xpText}>
         <span className={styles.xpLabel}>XP</span>
         {fmt(xp.inLevel)}
@@ -223,17 +222,22 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
     </button>
   )
 
-  const DetailsChevron = details ? CollapseIcon : ExpandIcon
-
   return (
     <>
       {/* ---------- Desktop / tablet ---------- */}
       <header className={styles.header}>
         <div className={styles.nameplate}>
-          {portrait(styles.portrait)}
+          <button type="button" className={styles.portraitButton} onClick={() => setPortraitOpen(true)} title="Ritratto" aria-label="Ritratto">
+            {portrait(styles.portrait)}
+            <span className={styles.portraitPen} aria-hidden>
+              <EditIcon />
+            </span>
+          </button>
           <div className={styles.identity}>
             <div className={styles.nameRow}>
-              <h1 className={styles.name}>{sheet.name}</h1>
+              <h1 className={styles.name}>
+                <TextField label="Nome" value={sheet.name} onCommit={setName} />
+              </h1>
               <EditMark characterId={sheet.id} filters={IDENTITY_EDITS} />
             </div>
             {lineage}
@@ -320,7 +324,7 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
       {/* ---------- Telefono: fascia compatta ---------- */}
       <header className={styles.band}>
         <div className={styles.bandTop}>
-          <button type="button" className={styles.bandId} onClick={() => setDetails((v) => !v)} aria-expanded={details}>
+          <button type="button" className={styles.bandId} onClick={() => setDrawer(true)} aria-haspopup="dialog">
             {portrait(styles.bandPortrait)}
             <span className={styles.bandText}>
               <span className={styles.bandName}>
@@ -332,7 +336,9 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
                 <small>Liv.</small>
                 <span className={styles.bandLevelNumber}>{sheet.level}</span>
                 <EditMark characterId={sheet.id} filters={LEVEL_EDITS} />
-                <span className={styles.bandXp}>{xpBar}</span>
+                <span className={styles.bandXp}>
+                  <XpBar status={xp} />
+                </span>
                 <span className={styles.xpText}>
                   <span className={styles.xpLabel}>XP</span>
                   {fmt(xp.inLevel)}
@@ -340,7 +346,7 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
                 </span>
               </span>
             </span>
-            <DetailsChevron aria-hidden className={styles.bandChevron} />
+            <DrawerIcon aria-hidden className={styles.bandDrawerIcon} />
           </button>
         </div>
 
@@ -373,17 +379,30 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
         </div>
 
         <AttributePills sheet={sheet} />
-
-        {details && (
-          <div className={styles.bandDetails}>
-            {lineage}
-            {looks}
-            {levelRow}
-          </div>
-        )}
       </header>
 
       {/* ---------- Finestre di modifica ---------- */}
+      <CharacterDrawer
+        open={drawer}
+        onClose={() => setDrawer(false)}
+        sheet={sheet}
+        portrait={portrait(styles.drawerPortrait)}
+        looks={looks}
+        onPortrait={setPortrait}
+        onName={setName}
+        onRace={setRace}
+        onAlignment={setAlignment}
+        xp={{ level: sheet.level, status: xp, onLevel: setLevel, onXp: changeXp }}
+        identityEdits={IDENTITY_EDITS}
+        levelEdits={LEVEL_EDITS}
+      />
+      <PortraitDialog
+        open={portraitOpen}
+        onClose={() => setPortraitOpen(false)}
+        value={sheet.portrait_url}
+        preview={portrait(styles.previewPortrait)}
+        onChange={setPortrait}
+      />
       <HpDialog
         open={editor === 'hp'}
         onClose={() => setEditor(null)}
@@ -400,7 +419,7 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
         onClose={() => setEditor(null)}
         level={sheet.level}
         status={xp}
-        onLevel={(level) => track('Livello', sheet.level, Math.max(0, level), (x) => update.mutate({ level: x }))}
+        onLevel={setLevel}
         onXp={changeXp}
       />
       <CounterDialog

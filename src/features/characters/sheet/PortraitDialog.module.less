@@ -1,0 +1,17 @@
+@import '../../../styles/tokens.less';
+
+// Anteprima grande al centro, sotto il link e Rimuovi
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: @space-3;
+
+  > :global(.input) {
+    width: 100%;
+  }
+}
+
+.remove {
+  align-self: flex-end;
+}

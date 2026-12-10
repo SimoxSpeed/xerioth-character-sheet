@@ -9,10 +9,12 @@
   transition: background-color 0.3s;
 }
 
+// Il binario (overflow: hidden, arrotondato) nasconde la parte spostata fuori a sinistra
 .fill {
+  width: 100%;
   height: 100%;
   border-radius: 999px;
-  transition: width 0.3s ease;
+  transition: transform 0.3s ease;
 }
 
 // Caricamento: un tratto lungo un terzo che va da un capo all'altro e torna

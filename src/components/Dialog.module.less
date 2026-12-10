@@ -38,6 +38,23 @@
   }
 }
 
+// Telefono, a schermo intero (es. il drawer del personaggio): tutta l'altezza, senza angoli
+.full-screen {
+  @media @bp-mobile {
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-width: 0;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+
+    .inner {
+      height: 100%;
+      max-height: none;
+    }
+  }
+}
+
 // Titolo (ed eventuale sottotitolo) a sinistra, ✕ in alto a destra centrata sulla prima riga del titolo
 .header {
   display: flex;

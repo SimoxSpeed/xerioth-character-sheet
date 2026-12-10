@@ -80,6 +80,37 @@
   }
 }
 
+// In linea (es. razza nell'intestazione): sembra testo, come i campi modificabili con un clic
+.wrap-inline {
+  display: inline-flex;
+  min-width: 0;
+
+  .trigger {
+    width: auto;
+    gap: 2px;
+    padding: 0 4px;
+    border: 1px dashed transparent;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+
+    &:hover,
+    &:focus-visible,
+    &[aria-expanded='true'] {
+      border-color: var(--frame);
+    }
+  }
+
+  .placeholder {
+    color: var(--text-muted);
+  }
+
+  .chevron {
+    width: 14px;
+    height: 14px;
+  }
+}
+
 // Elenco: popover nel livello più alto, posizione e altezza massima dal codice
 .popover {
   position: fixed;

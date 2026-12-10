@@ -1,0 +1,35 @@
+.bar {
+  position: relative;
+  display: block;
+}
+
+// Barra verde frizzante: bollicine che salgono e svaniscono
+.bubble {
+  position: absolute;
+  bottom: 1px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--success) 60%, white);
+  opacity: 0;
+  pointer-events: none;
+  animation: fizz 1.8s ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+@keyframes fizz {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px) scale(1);
+    opacity: 0;
+  }
+}

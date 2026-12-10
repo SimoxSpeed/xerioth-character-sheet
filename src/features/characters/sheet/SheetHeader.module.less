@@ -68,6 +68,61 @@
   }
 }
 
+// PC: il clic sul ritratto apre la finestra del link; al passaggio la matita in basso
+.portrait-button {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+
+  &:hover .portrait,
+  &:focus-visible .portrait {
+    border-color: var(--accent);
+  }
+
+  &:hover .portrait-pen,
+  &:focus-visible .portrait-pen {
+    opacity: 1;
+  }
+}
+
+.portrait-pen {
+  position: absolute;
+  inset: auto 3px 3px;
+  height: 34%;
+  display: grid;
+  place-items: center;
+  border-radius: 0 0 999px 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+
+  :global(.lucide) {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// Drawer del telefono e finestra del ritratto: lo stesso ritratto, più grande
+.drawer-portrait {
+  .portrait();
+  width: 72px !important;
+  height: 72px !important;
+  font-size: 34px !important;
+}
+
+.preview-portrait {
+  .portrait();
+  width: 140px !important;
+  height: 140px !important;
+  font-size: 64px !important;
+}
+
 .identity {
   display: flex;
   flex-direction: column;
@@ -102,7 +157,13 @@
   font-weight: 600;
   color: var(--accent);
 
-  span:not(:last-child)::after {
+  // Solo tra le tre voci, non dentro le select di razza e allineamento
+  > span {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  > span:not(:last-child)::after {
     content: '';
     display: inline-block;
     width: 5px;
@@ -202,40 +263,8 @@
 }
 
 .xp-track {
-  position: relative;
   flex: 1;
   min-width: 60px;
-}
-
-// Barra verde frizzante (telefono, si può salire di livello): bollicine che salgono e svaniscono
-.fizz-bubble {
-  position: absolute;
-  bottom: 1px;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--success) 60%, white);
-  opacity: 0;
-  pointer-events: none;
-  animation: fizz 1.8s ease-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    display: none;
-  }
-}
-
-@keyframes fizz {
-  0% {
-    transform: translateY(0) scale(0.6);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-14px) scale(1);
-    opacity: 0;
-  }
 }
 
 .xp-text {
@@ -593,12 +622,13 @@
 }
 
 .band-xp {
-  position: relative;
   flex: 1;
   min-width: 40px;
 }
 
-.band-chevron {
+// Persona con matita: il tocco apre il drawer del personaggio, dove tutto si modifica
+.band-drawer-icon {
+  flex: none;
   color: var(--text-muted);
 }
 
@@ -635,12 +665,4 @@
 // PF nella pillola: il numero lampeggia con danno e cura
 .chip-flash {
   border-radius: 4px;
-}
-
-.band-details {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 6px;
-  border-top: 1px dashed var(--frame-soft);
 }

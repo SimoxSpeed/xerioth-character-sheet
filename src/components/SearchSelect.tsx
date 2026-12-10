@@ -40,6 +40,8 @@ interface Props {
   action?: SearchSelectAction
   /** Comando attaccato a sinistra del campo (es. l'icona dell'oggetto nel Tipo): il campo allora non ripete l'icona della voce. */
   prefix?: ReactNode
+  /** In linea: sembra testo (tratteggio al passaggio), come i campi modificabili con un clic. */
+  inline?: boolean
 }
 
 /** Spazio minimo sotto il campo prima di aprire l'elenco verso l'alto. */
@@ -54,7 +56,7 @@ const EDGE = 8
  * finestre modali, mai tagliato dal loro scorrimento); clic fuori o Esc lo chiudono.
  * Tastiera: ↑↓ scelgono, Invio conferma.
  */
-export function SearchSelect({ value, onChange, groups, label, placeholder = 'Scegli…', action, prefix }: Props) {
+export function SearchSelect({ value, onChange, groups, label, placeholder = 'Scegli…', action, prefix, inline = false }: Props) {
   const id = useId()
   const popoverId = `${id}-popover`
   const listId = `${id}-list`
@@ -200,7 +202,7 @@ export function SearchSelect({ value, onChange, groups, label, placeholder = 'Sc
   const SelectedIcon = selected?.icon
 
   return (
-    <div className={prefix ? styles.wrapJoined : styles.wrap}>
+    <div className={inline ? styles.wrapInline : prefix ? styles.wrapJoined : styles.wrap}>
       {prefix}
       <button
         ref={triggerRef}

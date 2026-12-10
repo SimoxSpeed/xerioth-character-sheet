@@ -189,15 +189,6 @@
   }
 }
 
-.level-up {
-  margin: 0;
-  text-align: center;
-  font-family: @font-display;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--success);
-}
-
 .xp-line {
   display: flex;
   align-items: baseline;
@@ -214,6 +205,63 @@
   small {
     font-size: 16px;
     color: var(--text-soft);
+  }
+}
+
+// Livello e punti: uno sotto l'altro nella finestra, sulla stessa riga nel drawer
+.xp-head {
+  display: flex;
+  flex-direction: column;
+  gap: @space-4;
+}
+
+// Drawer del personaggio: stessi controlli della finestra, più raccolti
+.compact {
+  gap: @space-3;
+
+  .xp-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: @space-2;
+  }
+
+  .big {
+    align-self: auto;
+    gap: 6px;
+    padding: 0;
+
+    strong {
+      font-size: 32px;
+    }
+
+    small {
+      font-size: 16px;
+    }
+  }
+
+  .big-icon {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .step {
+    width: 34px;
+    height: 34px;
+    margin: 0;
+
+    :global(.lucide) {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .xp-line strong {
+    font-size: 22px;
+  }
+
+  .xp-line small {
+    font-size: 14px;
   }
 }
 
