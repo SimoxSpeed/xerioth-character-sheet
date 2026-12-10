@@ -20,6 +20,7 @@ export function NoRoll({ children, className }: { children: ReactNode; className
 /**
  * Avanzamento: linea sottile con i punti piccoli. Un clic sui punti apre il campo
  * per aggiungere o togliere punti (la scheda è sempre modificabile).
+ * Al MAX la scritta prende il posto della linea, nello stesso spazio.
  */
 export function ProgressLine({
   name,
@@ -27,14 +28,33 @@ export function ProgressLine({
   max,
   onChange,
   suggested,
+  maxed = false,
 }: {
   name: string
   value: number
   max: number | null
   onChange: (value: number) => void
   suggested?: number
+  maxed?: boolean
 }) {
   const [adjusting, setAdjusting] = useState(false)
+
+  if (maxed) {
+    return (
+      // La linea resta, invisibile, per tenere le stesse misure; sopra la scritta MAX
+      <span className={`${styles.line} ${styles.lineMaxed}`}>
+        <span className={styles.placeholder} aria-hidden inert>
+          <ProgressBar label={`Avanzamento ${name}`} value={value} max={max} />
+          <span className={styles.pointsArea}>
+            <span className={styles.points}>
+              {value.toLocaleString('it-IT')} / {max?.toLocaleString('it-IT') ?? '—'}
+            </span>
+          </span>
+        </span>
+        <span className={styles.maxLabel}>MAX</span>
+      </span>
+    )
+  }
 
   return (
     // Solo i punti (e il campo per aggiungerli) non tirano: la barra fa parte della riga

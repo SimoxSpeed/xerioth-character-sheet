@@ -15,6 +15,31 @@
   }
 }
 
+// Al MAX: la linea resta invisibile a tenere il posto, la scritta sopra, a sinistra
+.line-maxed {
+  position: relative;
+}
+
+.placeholder {
+  display: contents;
+  visibility: hidden;
+}
+
+.max-label {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 16px;
+}
+
 .points-area {
   display: inline-flex;
   flex: none;

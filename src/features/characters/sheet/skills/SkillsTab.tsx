@@ -277,16 +277,13 @@ function SkillItem({ sheet, skill }: ItemProps) {
           <span className={styles.main}>
             {nameBlock}
             {/* Al MAX la scritta prende il posto della barra */}
-            {skill.is_maxed ? (
-              <span className={styles.maxLine}>MAX</span>
-            ) : (
-              <ProgressLine
-                name={name}
-                value={skill.advancement}
-                max={nextCost}
-                onChange={(v) => update.mutate({ id: skill.id, patch: { advancement: v } })}
-              />
-            )}
+            <ProgressLine
+              name={name}
+              value={skill.advancement}
+              max={nextCost}
+              maxed={skill.is_maxed}
+              onChange={(v) => update.mutate({ id: skill.id, patch: { advancement: v } })}
+            />
           </span>
           {/* "Liv" sopra, il numero sotto: clic sul numero per modificarlo */}
           <span className={styles.levelPair}>

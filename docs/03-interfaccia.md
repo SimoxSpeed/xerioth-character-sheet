@@ -160,7 +160,7 @@ Destrezza                             LIV
 [MAX]                                  4   [dado] ⋯
 ```
 - Nome a sinistra (a capo solo tra parole, mai tagliato); a destra **Liv** sopra e livello grande sotto, centrati (NA tenue).
-- Avanzamento: linea sottile sotto il nome con i punti piccoli; al MAX la scritta **MAX** prende il posto della barra.
+- Avanzamento: linea sottile sotto il nome con i punti piccoli; al MAX la scritta **MAX** prende il posto della barra, nello stesso spazio: la riga non cambia altezza e non si sposta niente.
 - In fondo a destra, come nell'Inventario, **dado** (pannello del tiro) e **"⋯"**, sempre visibili, in posti fissi. Freccia della descrizione tenue, piena al passaggio.
 - Separatori leggeri tra le righe; la riga sotto il mouse si evidenzia, come nell'Inventario.
 - Clic sulla riga o freccia a destra: descrizione e controlli. **Niente requisiti**: la capacità è già posseduta (i requisiti si vedono solo nel catalogo, quando la si aggiunge).
@@ -173,7 +173,7 @@ Destrezza                             LIV
 ### 3. Poteri (Miracoli / Incantesimi / Poteri mentali)
 - Una linguetta sola; con più tipi di potere si sceglie il tipo in cima. Due classi dello stesso tipo condividono la sezione.
 - La scelta del tipo e la **barra** (ricerca, ordinamento, Lancio Rapido, Aggiungi) restano sempre in vista in alto, come nell'Inventario: scorre solo l'elenco sotto.
-- Ogni potere è una **riga** (stessa gerarchia delle capacità): nome intero in evidenza (badge "Speciale" / "Vortex"); sotto, la linea dell'avanzamento (al MAX la scritta **MAX** al suo posto); a destra **tre blocchi** in riquadri, sempre a vista:
+- Ogni potere è una **riga** (stessa gerarchia delle capacità): nome intero in evidenza (badge "Speciale" / "Vortex"); sotto, la linea dell'avanzamento (al MAX la scritta **MAX** al suo posto, nello stesso spazio, come nelle capacità); a destra **tre blocchi** in riquadri, sempre a vista:
   ```
   Fulmine Sacro     ╭─────╮╭────────────╮╭──────────────────────╮
   ▬▬▬──── 7 / 100   │ LIV ││COSTO LANCIO││RAGGIO  AREA   DURATA │

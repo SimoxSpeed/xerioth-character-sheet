@@ -288,17 +288,14 @@ function PowerCard({ sheet, power, section, quickPct, onEdit }: CardProps) {
           <EditMark characterId={sheet.id} filters={[{ type: 'power', id: power.id }]} />
         </div>
 
-        {power.is_maxed ? (
-          // Al MAX la scritta prende il posto della barra
-          <span className={styles.maxLine}>MAX</span>
-        ) : (
-          <ProgressLine
-            name={power.name}
-            value={power.advancement}
-            max={nextCost}
-            onChange={(v) => update.mutate({ id: power.id, patch: { advancement: v } })}
-          />
-        )}
+        {/* Al MAX la scritta prende il posto della barra */}
+        <ProgressLine
+          name={power.name}
+          value={power.advancement}
+          max={nextCost}
+          maxed={power.is_maxed}
+          onChange={(v) => update.mutate({ id: power.id, patch: { advancement: v } })}
+        />
       </div>
 
       <div className={styles.blocks}>
