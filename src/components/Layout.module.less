@@ -71,6 +71,17 @@
   overflow: hidden;
 }
 
+// Con la pagina a schermo fisso il body non va oltre lo schermo visibile: sul telefono 100vh è più alto
+// (non conta la barra dell'indirizzo) e trascinando sulle parti ferme scorreva tutta la pagina.
+// Niente rimbalzo né "trascina per ricaricare" fuori dalle colonne che scorrono.
+:global(html):has(.shell-fixed) {
+  overscroll-behavior: none;
+
+  :global(body) {
+    min-height: 0;
+  }
+}
+
 .topbar-static {
   .topbar();
   position: static;
