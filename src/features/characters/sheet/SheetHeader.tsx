@@ -325,20 +325,14 @@ export function SheetHeader({ sheet }: { sheet: CharacterSheet }) {
           </button>
         </div>
 
-        <button type="button" className={styles.bandHp} style={tone('var(--c-hp)')} onClick={() => setEditor('hp')}>
-          <HpIcon aria-hidden />
-          <span key={hpFlash?.n ?? 0} className={`${styles.bandHpValue} ${flashClass}`}>
-            <strong className={hp <= 0 ? styles.down : undefined}>{fmt(hp)}</strong>
-            <small>/ {fmt(hpMax ?? 0)}</small>
-            {sheet.temp_hp > 0 && <span className={styles.temp}>+{fmt(sheet.temp_hp)}</span>}
-            <EditMark characterId={sheet.id} filters={HP_EDITS} />
-          </span>
-          <span className={styles.bandHpBar}>
-            <ProgressBar label="Punti ferita" value={Math.max(0, hp)} max={(hpMax ?? 0) + sheet.temp_hp} tone="hp" />
-          </span>
-        </button>
-
         <div className={styles.bandChips}>
+          {/* PF: solo gli attuali, il resto nella finestra */}
+          <Chip icon={HpIcon} color="var(--c-hp)" label="Punti Ferita" onClick={() => setEditor('hp')}>
+            <span key={hpFlash?.n ?? 0} className={`${styles.chipFlash} ${flashClass} ${hp <= 0 ? styles.down : ''}`}>
+              {fmt(hp)}
+            </span>
+            <EditMark characterId={sheet.id} filters={HP_EDITS} />
+          </Chip>
           {resources.map((r) => (
             <Chip key={r.key} icon={r.icon} color={r.color} label={r.label} onClick={() => setEditor({ resource: r.key })}>
               {fmt(r.current)}

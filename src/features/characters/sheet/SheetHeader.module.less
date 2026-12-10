@@ -551,43 +551,6 @@
   color: var(--text-muted);
 }
 
-.band-hp {
-  display: flex;
-  align-items: center;
-  gap: @space-2;
-  padding: 5px 10px;
-  border: 1px solid color-mix(in srgb, var(--c-hp) 45%, var(--border));
-  border-left: 4px solid var(--c-hp);
-  border-radius: @radius-sm;
-  background: color-mix(in srgb, var(--c-hp) 7%, var(--surface));
-  color: var(--c-hp);
-  font: inherit;
-  cursor: pointer;
-}
-
-.band-hp-value {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  border-radius: 4px;
-  font-variant-numeric: tabular-nums;
-
-  strong {
-    font-family: @font-display;
-    font-size: 24px;
-    line-height: 1;
-  }
-
-  small {
-    color: var(--text-soft);
-    font-size: 14px;
-  }
-}
-
-.band-hp-bar {
-  flex: 1;
-}
-
 .band-chips {
   display: grid;
   grid-auto-flow: column;
@@ -613,6 +576,11 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: pointer;
+}
+
+// PF nella pillola: il numero lampeggia con danno e cura
+.chip-flash {
+  border-radius: 4px;
 }
 
 .band-details {
