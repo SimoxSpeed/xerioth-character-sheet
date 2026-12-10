@@ -62,6 +62,9 @@ export {
   UserPlus as InviteIcon,
   // Impostazioni e quantità
   Settings as SettingsIcon,
+  // Account: "Altro" della scheda su telefono
+  CircleUserRound as AccountIcon,
+  LogOut as SignOutIcon,
   ChevronUp as StepUpIcon,
   ChevronDown as StepDownIcon,
   MoveHorizontal as ScrubIcon,

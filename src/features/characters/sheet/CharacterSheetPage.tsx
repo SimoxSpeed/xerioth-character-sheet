@@ -10,22 +10,26 @@ import {
   useState,
 } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { journalQuery } from '../../journal/api'
 import { campaignFeedQuery, characterRollsQuery } from '../../dice/api'
 import { useCharacterSheet, type CharacterSheet } from '../api'
 import { useIsMaster } from '../../campaigns/api'
-import { useUser } from '../../auth/AuthProvider'
+import { useAuth, useUser, userDisplayName } from '../../auth/AuthProvider'
 import { useCharacterThreads, useCharacterThreadsRealtime } from '../../threads/api'
 import { useDiceRealtime } from '../../dice/api'
 import { DiceRoller, FreeRoller } from '../../dice/DiceRoller'
 import { Dialog } from '../../../components/Dialog'
 import {
+  AccountIcon,
   AskIcon,
+  BackIcon,
   DiceIcon,
   InventoryIcon,
   MoreIcon,
   PowersIcon,
+  SettingsIcon,
+  SignOutIcon,
   SkillsIcon,
   StoryIcon,
   TrainingIcon,
@@ -86,6 +90,7 @@ export function CharacterSheetPage() {
 function Sheet({ sheet }: { sheet: CharacterSheet }) {
   const [params, setParams] = useSearchParams()
   const user = useUser()
+  const { signOut } = useAuth()
   const isMaster = useIsMaster(sheet.campaign_id)
   const { data: threads } = useCharacterThreads(sheet.id)
   const [rollRequest, setRollRequest] = useState<(RollRequest & { n: number }) | null>(null)
@@ -268,6 +273,27 @@ function Sheet({ sheet }: { sheet: CharacterSheet }) {
                   {t.dot && <NewsDot />}
                 </button>
               ))}
+            </div>
+            {/* Su telefono l'intestazione dell'app non c'è: le sue voci stanno qui */}
+            <div className={styles.moreAccount}>
+              <p className={styles.moreUser}>
+                <AccountIcon aria-hidden />
+                <span>{userDisplayName(user)}</span>
+              </p>
+              <div className={styles.moreList}>
+                <Link to="/impostazioni" className={styles.moreItem}>
+                  <SettingsIcon aria-hidden />
+                  Impostazioni
+                </Link>
+                <Link to="/" className={styles.moreItem}>
+                  <BackIcon aria-hidden />
+                  Torna alle campagne
+                </Link>
+                <button type="button" className={styles.moreItem} onClick={signOut}>
+                  <SignOutIcon aria-hidden />
+                  Esci
+                </button>
+              </div>
             </div>
           </Dialog>
 

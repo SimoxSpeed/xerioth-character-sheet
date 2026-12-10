@@ -1,15 +1,15 @@
 import { Link, Outlet, useMatch } from 'react-router'
-import { useAuth } from '../features/auth/AuthProvider'
+import { useAuth, userDisplayName } from '../features/auth/AuthProvider'
 import { SettingsIcon } from './icons'
 import styles from './Layout.module.less'
 
 export function Layout() {
   const { user, signOut } = useAuth()
-  // La scheda personaggio occupa tutta la pagina; Impostazioni ha il pulsante Salva fisso in fondo.
+  // La scheda personaggio occupa tutta la pagina (su telefono senza intestazione: le sue voci
+  // sono in "Altro"); Impostazioni ha il pulsante Salva fisso in fondo.
   const isSheet = useMatch('/personaggi/:characterId') !== null
   const isSettings = useMatch('/impostazioni') !== null
-  const meta = user?.user_metadata as { display_name?: string; full_name?: string } | undefined
-  const name = meta?.display_name || meta?.full_name || user?.email
+  const name = userDisplayName(user)
 
   return (
     <div className={isSheet || isSettings ? styles.shellFixed : styles.shell}>

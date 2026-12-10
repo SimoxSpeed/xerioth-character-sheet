@@ -476,6 +476,7 @@
   font-size: 17px;
   font-weight: 700;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition: background @hover-time;
 
@@ -494,4 +495,34 @@
   .more-item();
   border-color: var(--frame);
   background: var(--accent-soft);
+}
+
+// Voci dell'intestazione dell'app, in fondo: nome dell'utente, Impostazioni, campagne, Esci
+.more-account {
+  margin-top: @space-3;
+  padding-top: @space-3;
+  border-top: 1px solid var(--frame-soft);
+}
+
+.more-user {
+  display: flex;
+  align-items: center;
+  gap: @space-2;
+  margin: 0 0 @space-2;
+  padding: 0 @space-3;
+  color: var(--text-soft);
+  font-size: 13px;
+
+  :global(.lucide) {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

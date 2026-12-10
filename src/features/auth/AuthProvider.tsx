@@ -46,6 +46,12 @@ export function useAuth(): AuthState {
   return ctx
 }
 
+/** Nome dell'utente da mostrare: quello scelto, quello di Google o l'email. */
+export function userDisplayName(user: User | null): string | undefined {
+  const meta = user?.user_metadata as { display_name?: string; full_name?: string } | undefined
+  return meta?.display_name || meta?.full_name || user?.email
+}
+
 /** Utente autenticato: da usare solo nelle pagine protette da <RequireAuth>. */
 export function useUser(): User {
   const { user } = useAuth()
